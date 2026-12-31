@@ -10,8 +10,8 @@ import { getScalePositions } from '../theory/scales';
 import { ProceduralGuitar } from './ProceduralGuitar';
 import { StringsLayer } from './StringsLayer';
 
-const DEFAULT_TARGET: [number, number, number] = [0.65, 0, 0];
-const DEFAULT_CAMERA: [number, number, number] = [0.65, 0.2, 6.2];
+const DEFAULT_TARGET: [number, number, number] = [-0.25, 0.05, 0];
+const DEFAULT_CAMERA: [number, number, number] = [-0.25, 0.25, 9.2];
 
 interface CameraRigProps {
   target: [number, number, number] | null;
@@ -59,7 +59,7 @@ function CameraRig({ target, position, resetNonce }: CameraRigProps) {
       enableDamping
       dampingFactor={0.07}
       minDistance={1.9}
-      maxDistance={10.5}
+      maxDistance={14}
       onStart={() => {
         goalPos.current = null;
         goalTarget.current = null;

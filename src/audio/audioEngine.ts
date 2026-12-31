@@ -66,17 +66,15 @@ class HybridAudioEngine {
     return chain;
   }
 
-  /**
-   * Optional sample-layer loader. If a local reference WAV/MP3 exists at
-   * /samples/<instrumentId>/open.wav, it will be cached and pitch-shifted.
-   * Otherwise seamlessly falls back to Karplus-Strong synthesis.
-   */
+  /** Optional sample mode (enable once real WAV files are placed in /public/samples/). */
+  public samplesEnabled = false;
+
   private async tryGetSampleBuffer(
     ctx: AudioContext,
     instrument: InstrumentDefinition,
     stringIndex: number,
   ): Promise<AudioBuffer | null> {
-    if (!instrument.audio.sampleBasePath) return null;
+    if (!this.samplesEnabled || !instrument.audio.sampleBasePath) return null;
     const key = `${instrument.id}:${stringIndex}`;
     if (this.sampleCache.has(key)) {
       return this.sampleCache.get(key) ?? null;
@@ -134,8 +132,7 @@ class HybridAudioEngine {
       return;
     }
 
-    // Trigger background sample probe once (non-blocking)
-    if (!this.sampleCache.has(`${instrument.id}:${stringIndex}`)) {
+    if (this.samplesEnabled && !this.sampleCache.has(`${instrument.id}:${stringIndex}`)) {
       void this.tryGetSampleBuffer(ctx, instrument, stringIndex);
     }
 

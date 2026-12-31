@@ -96,7 +96,7 @@ export function ExplorePanel() {
                 key={part.id}
                 type="button"
                 onClick={() => setSelectedPartId(part.id)}
-                className={`truncate rounded-lg px-2.5 py-1.5 text-left text-xs transition ${
+                className={`rounded-lg px-2 py-1.5 text-left text-[11px] leading-tight transition ${
                   active
                     ? 'bg-amber-500/25 font-medium text-amber-200 ring-1 ring-amber-400/50'
                     : 'bg-white/[0.04] text-slate-300 hover:bg-white/[0.09] hover:text-white'

@@ -212,14 +212,15 @@ export function ProceduralGuitar({
           {isHollow ? (
             <mesh
               position={[-0.78, -0.44, 0.032]}
-              rotation={[0, 0, -0.25]}
+              rotation={[0, 0, -0.35]}
+              scale={[1.25, 0.78, 1]}
               {...makeHandlers('pickguard')}
             >
-              <circleGeometry args={[0.29, 32, 0, Math.PI * 1.4]} />
+              <circleGeometry args={[0.25, 32]} />
               <meshStandardMaterial
                 color={instrument.materials.pickguard}
                 roughness={0.28}
-                metalness={0.1}
+                metalness={0.12}
                 {...emissiveFor('pickguard')}
               />
             </mesh>
@@ -227,9 +228,9 @@ export function ProceduralGuitar({
             <mesh position={[-0.86, -0.06, 0.044]} castShadow {...makeHandlers('pickguard')}>
               <boxGeometry args={[1.38, isBass ? 0.92 : 0.98, 0.024]} />
               <meshStandardMaterial
-                color={instrument.materials.pickguard}
-                roughness={0.32}
-                metalness={0.08}
+                color={instrument.bodyStyle === 'strat' ? '#dcd6c8' : instrument.materials.pickguard}
+                roughness={0.34}
+                metalness={0.1}
                 {...emissiveFor('pickguard')}
               />
             </mesh>
@@ -250,11 +251,11 @@ export function ProceduralGuitar({
                   castShadow
                   {...makeHandlers('pickups')}
                 >
-                  <boxGeometry args={[0.14, 0.62, 0.045]} />
+                  <boxGeometry args={[0.14, 0.62, 0.048]} />
                   <meshStandardMaterial
-                    color={i === 2 ? '#e2e8f0' : '#f1ede4'}
+                    color={i === 2 ? '#1e293b' : '#263142'}
                     roughness={0.28}
-                    metalness={0.12}
+                    metalness={0.25}
                     {...emissiveFor('pickups')}
                   />
                 </mesh>
