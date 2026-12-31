@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { getInstrument, listInstruments } from '../instruments/registry';
+import { formatNoteName, midiToFrequency } from '../theory/notes';
+import { CHORDS, formatChordSymbol, getChordFretsForStringCount } from '../theory/chords';
+import { getScalePositions } from '../theory/scales';
+import { generateQuizRound } from '../quiz/quizGenerator';
+import { LESSONS } from '../lessons/lessons';
+
+describe('Instrument Registry', () => {
+  it('registers all 4 guitar family instruments with unique part IDs', () => {
+    const all = listInstruments();
+    expect(all.map((i) => i.id).sort()).toEqual(['acoustic', 'bass', 'classical', 'electric']);
+    for (const inst of all) {
+      expect(inst.strings.length).toBeGreaterThanOrEqual(4);
+      const ids = inst.parts.map((p) => p.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+
+  it('gives bass guitar 4 strings and others 6 strings', () => {
+    expect(getInstrument('bass').strings).toHaveLength(4);
+    expect(getInstrument('acoustic').strings).toHaveLength(6);
+    expect(getInstrument('classical').strings).toHaveLength(6);
+    expect(getInstrument('electric').strings).toHaveLength(6);
+  });
+});
+
+describe('Music Theory Engine', () => {
+  it('converts MIDI note numbers to exact equal-temperament frequencies', () => {
+    expect(midiToFrequency(69)).toBeCloseTo(440, 4);
+    expect(midiToFrequency(57)).toBeCloseTo(220, 4);
+    expect(midiToFrequency(40)).toBeCloseTo(82.4069, 3);
+  });
+
+  it('formats notes in both C-D-E and Do-Re-Mi notations', () => {
+    expect(formatNoteName(60, 'letters', true)).toBe('C4');
+    expect(formatNoteName(60, 'solfege', true)).toBe('Do4');
+    expect(formatNoteName(64, 'solfege', false)).toBe('Mi');
+    expect(formatNoteName(67, 'solfege', false)).toBe('Sol');
+  });
+
+  it('provides 15 chords and adapts fret arrays for 4-string bass', () => {
+    expect(CHORDS.length).toBeGreaterThanOrEqual(15);
+    const em = CHORDS.find((c) => c.id === 'Em')!;
+    expect(getChordFretsForStringCount(em, 6)).toHaveLength(6);
+    expect(getChordFretsForStringCount(em, 4)).toHaveLength(4);
+    expect(formatChordSymbol(em, 'letters')).toBe('Em');
+    expect(formatChordSymbol(em, 'solfege')).toBe('Mim');
+  });
+
+  it('computes valid scale positions with root flags', () => {
+    const acoustic = getInstrument('acoustic');
+    const positions = getScalePositions(acoustic, 9, 'minor-pentatonic', 12);
+    expect(positions.length).toBeGreaterThan(10);
+    expect(positions.some((p) => p.isRoot)).toBe(true);
+    expect(positions.every((p) => p.fret >= 0 && p.fret <= 12)).toBe(true);
+  });
+});
+
+describe('Lessons & Quiz Generator', () => {
+  it('includes 4 guided lessons with non-empty steps', () => {
+    expect(LESSONS).toHaveLength(4);
+    for (const lesson of LESSONS) {
+      expect(lesson.steps.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('generates valid rounds for all 4 quiz types', () => {
+    const guitar = getInstrument('electric');
+    const types = ['anatomy', 'note', 'chord', 'ear'] as const;
+    for (const type of types) {
+      const round = generateQuizRound(type, guitar, 'tr', 'letters', 5);
+      expect(round).toHaveLength(5);
+      for (const q of round) {
+        if (type === 'anatomy') {
+          expect(q.targetPartId).toBeTruthy();
+        } else {
+          expect(q.options.some((o) => o.id === q.correctId)).toBe(true);
+        }
+      }
+    }
+  });
+});

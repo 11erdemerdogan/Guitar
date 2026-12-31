@@ -1,0 +1,149 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type {
+  InstrumentId,
+  Language,
+  NoteNotation,
+  StudioMode,
+} from '../instruments/types';
+import type { ScaleId } from '../theory/scales';
+import type { QuizType } from '../quiz/quizGenerator';
+
+export interface ActiveMarker {
+  stringIndex: number;
+  fret: number;
+  label?: string;
+  isRoot?: boolean;
+  color?: string;
+}
+
+interface StudioState {
+  // Core selections
+  instrumentId: InstrumentId;
+  mode: StudioMode;
+  language: Language;
+  notation: NoteNotation;
+  muted: boolean;
+  volume: number;
+
+  // 3D state
+  explodeAmount: number;
+  selectedPartId: string | null;
+  hoveredPartId: string | null;
+  cameraResetNonce: number;
+
+  // Play & Theory state
+  activeChordId: string | null;
+  activeScale: { rootPc: number; scaleId: ScaleId } | null;
+  lastPlayedNote: { stringIndex: number; fret: number; midi: number } | null;
+  highlightMarkers: ActiveMarker[];
+
+  // Progress persisted to localStorage
+  completedLessons: string[];
+  quizBestScores: Partial<Record<QuizType, number>>;
+
+  // Actions
+  setInstrumentId: (id: InstrumentId) => void;
+  setMode: (mode: StudioMode) => void;
+  setLanguage: (lang: Language) => void;
+  setNotation: (notation: NoteNotation) => void;
+  setMuted: (muted: boolean) => void;
+  setVolume: (volume: number) => void;
+
+  setExplodeAmount: (amount: number) => void;
+  setSelectedPartId: (id: string | null) => void;
+  setHoveredPartId: (id: string | null) => void;
+  triggerCameraReset: () => void;
+
+  setActiveChordId: (id: string | null) => void;
+  setActiveScale: (scale: { rootPc: number; scaleId: ScaleId } | null) => void;
+  setLastPlayedNote: (note: { stringIndex: number; fret: number; midi: number } | null) => void;
+  setHighlightMarkers: (markers: ActiveMarker[]) => void;
+
+  markLessonCompleted: (lessonId: string) => void;
+  recordQuizScore: (type: QuizType, score: number) => void;
+}
+
+export const useStudioStore = create<StudioState>()(
+  persist(
+    (set) => ({
+      instrumentId: 'acoustic',
+      mode: 'explore',
+      language: 'tr',
+      notation: 'letters',
+      muted: false,
+      volume: 0.75,
+
+      explodeAmount: 0,
+      selectedPartId: 'body',
+      hoveredPartId: null,
+      cameraResetNonce: 0,
+
+      activeChordId: 'Em',
+      activeScale: null,
+      lastPlayedNote: null,
+      highlightMarkers: [],
+
+      completedLessons: [],
+      quizBestScores: {},
+
+      setInstrumentId: (instrumentId) =>
+        set({
+          instrumentId,
+          selectedPartId: null,
+          hoveredPartId: null,
+          lastPlayedNote: null,
+          explodeAmount: 0,
+        }),
+      setMode: (mode) =>
+        set((state) => ({
+          mode,
+          explodeAmount: mode === 'explore' ? state.explodeAmount : 0,
+          selectedPartId: mode === 'explore' ? state.selectedPartId : null,
+          highlightMarkers: mode === 'quiz' ? [] : state.highlightMarkers,
+        })),
+      setLanguage: (language) => set({ language }),
+      setNotation: (notation) => set({ notation }),
+      setMuted: (muted) => set({ muted }),
+      setVolume: (volume) => set({ volume: Math.max(0, Math.min(1, volume)) }),
+
+      setExplodeAmount: (explodeAmount) =>
+        set({ explodeAmount: Math.max(0, Math.min(1, explodeAmount)) }),
+      setSelectedPartId: (selectedPartId) => set({ selectedPartId }),
+      setHoveredPartId: (hoveredPartId) => set({ hoveredPartId }),
+      triggerCameraReset: () =>
+        set((state) => ({ cameraResetNonce: state.cameraResetNonce + 1 })),
+
+      setActiveChordId: (activeChordId) =>
+        set({ activeChordId, activeScale: null }),
+      setActiveScale: (activeScale) =>
+        set({ activeScale, activeChordId: null }),
+      setLastPlayedNote: (lastPlayedNote) => set({ lastPlayedNote }),
+      setHighlightMarkers: (highlightMarkers) => set({ highlightMarkers }),
+
+      markLessonCompleted: (lessonId) =>
+        set((state) => ({
+          completedLessons: state.completedLessons.includes(lessonId)
+            ? state.completedLessons
+            : [...state.completedLessons, lessonId],
+        })),
+      recordQuizScore: (type, score) =>
+        set((state) => ({
+          quizBestScores: {
+            ...state.quizBestScores,
+            [type]: Math.max(state.quizBestScores[type] ?? 0, score),
+          },
+        })),
+    }),
+    {
+      name: 'guitar-3d-studio-v1',
+      partialize: (state) => ({
+        language: state.language,
+        notation: state.notation,
+        volume: state.volume,
+        completedLessons: state.completedLessons,
+        quizBestScores: state.quizBestScores,
+      }),
+    },
+  ),
+);
