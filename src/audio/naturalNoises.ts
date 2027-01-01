@@ -21,7 +21,8 @@ export class NaturalNoiseLayer {
       const d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) {
         const t = i / len;
-        d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 6.5);
+        const fadeIn = Math.min(1, i / 18);
+        d[i] = (Math.random() * 2 - 1) * fadeIn * Math.exp(-t * 6.5);
       }
       this.attackBuf = buf;
     }
@@ -82,7 +83,7 @@ export class NaturalNoiseLayer {
     bp.Q.setValueAtTime(1.6, now);
 
     const g = ctx.createGain();
-    g.gain.setValueAtTime(velocity * NATURAL_NOISE_GAIN, now);
+    g.gain.setValueAtTime(velocity * NATURAL_NOISE_GAIN * 0.42, now);
 
     src.connect(bp);
     bp.connect(g);

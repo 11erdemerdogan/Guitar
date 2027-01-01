@@ -9,43 +9,39 @@ export interface EffectChain {
 function makeDriveCurve(amount: number): Float32Array<ArrayBuffer> {
   const samples = 512;
   const curve = new Float32Array(samples) as Float32Array<ArrayBuffer>;
-  const k = Math.max(0.08, amount * 16);
+  const k = Math.max(0.05, amount * 8);
   for (let i = 0; i < samples; i++) {
     const x = (i * 2) / samples - 1;
-    // Soft warm tube-style waveshaping (smooth even at very low drive)
-    curve[i] = Math.tanh(x * (1 + k * 0.45)) / Math.tanh(1 + k * 0.45);
+    // Gentle warm tube-style soft saturation without harsh fizz
+    curve[i] = Math.tanh(x * (1 + k * 0.28)) / Math.tanh(1 + k * 0.28);
   }
   return curve;
 }
 
 /**
- * Generates a warm, silky wooden concert-hall impulse response with early
- * reflections and exponentially low-passed diffuse tail (no metallic hiss).
+ * Generates a smooth, dark wooden room impulse response with zero metallic ringing.
  */
-function createWarmHallImpulse(ctx: AudioContext, seconds = 1.8, decay = 2.6): AudioBuffer {
+function createWarmHallImpulse(ctx: AudioContext, seconds = 1.35, decay = 2.9): AudioBuffer {
   const sampleRate = ctx.sampleRate;
   const length = Math.floor(sampleRate * seconds);
   const impulse = ctx.createBuffer(2, length, sampleRate);
 
-  const earlyDelaysMs = [11, 19, 27, 38, 49, 63];
+  const earlyDelaysMs = [12, 21, 31, 43];
   for (let ch = 0; ch < 2; ch++) {
     const data = impulse.getChannelData(ch);
-    // Subtle early wooden room reflections
     for (let e = 0; e < earlyDelaysMs.length; e++) {
       const delaySamples = Math.floor(((earlyDelaysMs[e] + ch * 2.5) / 1000) * sampleRate);
       if (delaySamples < length) {
-        data[delaySamples] += (0.28 / (e + 1)) * (e % 2 === 0 ? 1 : -1);
+        data[delaySamples] += (0.18 / (e + 1)) * (e % 2 === 0 ? 1 : -1);
       }
     }
 
-    // Progressively darkened diffuse tail
     let lp = 0;
     for (let i = 0; i < length; i++) {
       const t = i / length;
-      const env = Math.pow(1 - t, decay) * Math.min(1, i / (sampleRate * 0.015));
-      const raw = (Math.random() * 2 - 1) * env * 0.36;
-      // Air absorption: reverb gets warmer & darker as tail decays
-      const cutoffAlpha = 0.08 + (1 - t) * 0.24;
+      const env = Math.pow(1 - t, decay) * Math.min(1, i / (sampleRate * 0.02));
+      const raw = (Math.random() * 2 - 1) * env * 0.28;
+      const cutoffAlpha = 0.07 + (1 - t) * 0.18;
       lp += cutoffAlpha * (raw - lp);
       data[i] += lp;
     }
@@ -54,14 +50,11 @@ function createWarmHallImpulse(ctx: AudioContext, seconds = 1.8, decay = 2.6): A
 }
 
 /**
- * Step 9: Compact 38ms 4x12 guitar speaker cabinet impulse response.
- * Models warm cabinet thump (~105 Hz), midrange speaker bark (~1.8 kHz),
- * and natural speaker cone roll-off above ~4.2 kHz so electric overdrive
- * never sounds like raw digital buzz. Ultra-light on mobile CPU.
+ * Compact 34ms guitar cabinet speaker IR (warm low-mid, smooth high roll-off).
  */
 function createCabinetImpulse(ctx: AudioContext): AudioBuffer {
   const sr = ctx.sampleRate;
-  const len = Math.floor(sr * 0.038);
+  const len = Math.floor(sr * 0.034);
   const buf = ctx.createBuffer(1, len, sr);
   const d = buf.getChannelData(0);
 
@@ -70,15 +63,12 @@ function createCabinetImpulse(ctx: AudioContext): AudioBuffer {
   let prev = 0;
   for (let i = 0; i < len; i++) {
     const t = i / sr;
-    const env = Math.exp(-t * 105) * Math.min(1, i / 12);
-    // Layered resonant modes approximating a miked 4x12 wooden cab
-    const cabBody = Math.sin(2 * Math.PI * 108 * t) * 0.42;
-    const coneMid = Math.sin(2 * Math.PI * 1780 * t) * 0.16 * Math.exp(-t * 180);
-    const noise = (Math.random() * 2 - 1) * 0.65;
-    const raw = (cabBody + coneMid + noise) * env;
-    // Gentle speaker bandpass shaping (~90Hz–4.2kHz)
-    lp += 0.34 * (raw - lp);
-    hp = 0.96 * (hp + lp - prev);
+    const env = Math.exp(-t * 115) * Math.min(1, i / 12);
+    const cabBody = Math.sin(2 * Math.PI * 110 * t) * 0.35;
+    const noise = (Math.random() * 2 - 1) * 0.45;
+    const raw = (cabBody + noise) * env;
+    lp += 0.28 * (raw - lp);
+    hp = 0.95 * (hp + lp - prev);
     prev = lp;
     d[i] = hp;
   }
@@ -91,74 +81,77 @@ export function createEffectChain(
   masterGainValue: number,
 ): EffectChain {
   const input = ctx.createGain();
+  // Safe input headroom so full 6-string chords never overload EQ/reverb
+  input.gain.value = 0.68;
+
   const isElectric = profile.drive > 0.1;
 
-  // Primary hollow-body / air-cavity resonance (or amp mid voicing on electric)
+  // Subtle, balanced acoustic body voicing (prevents stacked EQ clipping)
   const bodyFilter = ctx.createBiquadFilter();
   bodyFilter.type = 'peaking';
   bodyFilter.frequency.value = profile.bodyFreq;
-  bodyFilter.Q.value = Math.min(2.6, Math.max(0.9, profile.bodyQ));
-  bodyFilter.gain.value = isElectric ? 2.6 : 4.2;
+  bodyFilter.Q.value = Math.min(2.0, Math.max(0.8, profile.bodyQ));
+  bodyFilter.gain.value = isElectric ? 1.4 : 1.8;
 
-  // Secondary wooden top-plate resonance (~2.1x fundamental cavity mode)
   const plateFilter = ctx.createBiquadFilter();
   plateFilter.type = 'peaking';
   plateFilter.frequency.value = Math.min(950, profile.bodyFreq * 2.1);
-  plateFilter.Q.value = 1.6;
-  plateFilter.gain.value = isElectric ? 1.4 : 2.3;
+  plateFilter.Q.value = 1.4;
+  plateFilter.gain.value = isElectric ? 0.8 : 1.0;
 
-  // Warm low-mid fullness
   const warmthShelf = ctx.createBiquadFilter();
   warmthShelf.type = 'lowshelf';
-  warmthShelf.frequency.value = 180;
-  warmthShelf.gain.value = profile.bodyFreq < 150 ? 4.5 : 2.2;
+  warmthShelf.frequency.value = 160;
+  warmthShelf.gain.value = profile.bodyFreq < 150 ? 1.8 : 1.0;
 
-  // Gentle presence control to eliminate harsh digital fizz
   const presenceDip = ctx.createBiquadFilter();
   presenceDip.type = 'highshelf';
-  presenceDip.frequency.value = isElectric ? 3900 : 3200;
-  presenceDip.gain.value = isElectric ? -2.2 : -3.0;
-
-  const shaper = ctx.createWaveShaper();
-  shaper.curve = makeDriveCurve(profile.drive);
-  shaper.oversample = '2x';
+  presenceDip.frequency.value = isElectric ? 3800 : 3400;
+  presenceDip.gain.value = isElectric ? -2.0 : -1.8;
 
   const toneLPF = ctx.createBiquadFilter();
   toneLPF.type = 'lowpass';
-  toneLPF.frequency.value = profile.bodyFreq < 150 ? 1900 : isElectric ? 4600 : 5400;
-  toneLPF.Q.value = 0.65;
+  toneLPF.frequency.value = profile.bodyFreq < 150 ? 2200 : isElectric ? 4800 : 6200;
+  toneLPF.Q.value = 0.6;
 
   const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = profile.compressorThreshold;
-  compressor.knee.value = 22;
-  compressor.ratio.value = isElectric ? 3.2 : 2.6;
-  compressor.attack.value = isElectric ? 0.008 : 0.012;
+  compressor.threshold.value = Math.min(-14, profile.compressorThreshold);
+  compressor.knee.value = 24;
+  compressor.ratio.value = isElectric ? 3.0 : 2.4;
+  compressor.attack.value = 0.01;
   compressor.release.value = 0.22;
 
-  // Step 5: Balanced real-room convolution reverb strictly in the 15-25% wet window
-  const clampedWet = Math.max(0.15, Math.min(0.25, profile.reverbMix));
+  // Transparent safety brickwall limiter right before destination so audio never clips
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -2.5;
+  limiter.knee.value = 4;
+  limiter.ratio.value = 16;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.08;
+
+  // Clean room reverb (15–22% wet)
+  const clampedWet = Math.max(0.15, Math.min(0.22, profile.reverbMix));
   const dryGain = ctx.createGain();
-  dryGain.gain.value = 1 - clampedWet * 0.45;
+  dryGain.gain.value = 1 - clampedWet * 0.4;
 
   const wetGain = ctx.createGain();
-  wetGain.gain.value = clampedWet;
+  wetGain.gain.value = clampedWet * 0.85;
 
   const convolver = ctx.createConvolver();
-  // Compact 1.45s wooden room impulse response keeps mobile convolution CPU light
-  convolver.buffer = createWarmHallImpulse(ctx, 1.45, 2.75);
+  convolver.buffer = createWarmHallImpulse(ctx, 1.35, 2.9);
 
   const output = ctx.createGain();
-  output.gain.value = Math.max(0, Math.min(1, masterGainValue * profile.gain));
+  output.gain.value = Math.max(0, Math.min(0.9, masterGainValue * profile.gain));
 
   const disposables: AudioNode[] = [
     input,
     warmthShelf,
     bodyFilter,
     plateFilter,
-    shaper,
     presenceDip,
     toneLPF,
     compressor,
+    limiter,
     dryGain,
     wetGain,
     convolver,
@@ -166,7 +159,10 @@ export function createEffectChain(
   ];
 
   if (isElectric) {
-    // Step 9: compressor -> amp preamp -> 4x12 cabinet IR -> saturation -> delay + reverb
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = makeDriveCurve(profile.drive);
+    shaper.oversample = '2x';
+
     const cabConvolver = ctx.createConvolver();
     cabConvolver.buffer = createCabinetImpulse(ctx);
 
@@ -174,53 +170,54 @@ export function createEffectChain(
     delay.delayTime.value = 0.26;
     const delayLPF = ctx.createBiquadFilter();
     delayLPF.type = 'lowpass';
-    delayLPF.frequency.value = 2400;
+    delayLPF.frequency.value = 2300;
     const delayFeedback = ctx.createGain();
-    delayFeedback.gain.value = 0.24;
+    delayFeedback.gain.value = 0.2;
     const delayWet = ctx.createGain();
-    delayWet.gain.value = 0.14;
+    delayWet.gain.value = 0.1;
 
-    disposables.push(cabConvolver, delay, delayLPF, delayFeedback, delayWet);
+    disposables.push(shaper, cabConvolver, delay, delayLPF, delayFeedback, delayWet);
 
     input.connect(compressor);
     compressor.connect(warmthShelf);
     warmthShelf.connect(bodyFilter);
     bodyFilter.connect(plateFilter);
-    plateFilter.connect(cabConvolver);
-    cabConvolver.connect(shaper);
-    shaper.connect(presenceDip);
+    plateFilter.connect(shaper);
+    shaper.connect(cabConvolver);
+    cabConvolver.connect(presenceDip);
     presenceDip.connect(toneLPF);
 
-    // Dry + subtle ambient slapback delay + room reverb
     toneLPF.connect(dryGain);
-    dryGain.connect(output);
+    dryGain.connect(limiter);
 
     toneLPF.connect(delay);
     delay.connect(delayLPF);
     delayLPF.connect(delayFeedback);
     delayFeedback.connect(delay);
     delayLPF.connect(delayWet);
-    delayWet.connect(output);
+    delayWet.connect(limiter);
 
     toneLPF.connect(convolver);
     convolver.connect(wetGain);
-    wetGain.connect(output);
+    wetGain.connect(limiter);
   } else {
+    // Pure undistorted acoustic signal path (no WaveShaper!)
     input.connect(warmthShelf);
     warmthShelf.connect(bodyFilter);
     bodyFilter.connect(plateFilter);
-    plateFilter.connect(shaper);
-    shaper.connect(presenceDip);
+    plateFilter.connect(presenceDip);
     presenceDip.connect(toneLPF);
     toneLPF.connect(compressor);
 
     compressor.connect(dryGain);
-    dryGain.connect(output);
+    dryGain.connect(limiter);
 
     compressor.connect(convolver);
     convolver.connect(wetGain);
-    wetGain.connect(output);
+    wetGain.connect(limiter);
   }
+
+  limiter.connect(output);
 
   return {
     input,

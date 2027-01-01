@@ -407,119 +407,62 @@ class HybridAudioEngine {
   }
 
   /**
-   * Step 2: Equal-power 3-layer velocity crossfade (soft / medium / hard).
-   * - Soft layer (pp): warm low-passed body, gentler slower attack
-   * - Medium layer (mf): balanced natural recording
-   * - Hard layer (ff): crisp transient, brighter presence shelf & bite
-   * Note: FluidR3_GM provides 1 base recording per note, so layers are sculpted
-   * in parallel with minimal CPU cost (mobile-friendly, zero extra downloads).
+   * Plays a single phase-clean multi-sampled AudioBuffer per note.
+   * Velocity smoothly sculpts brightness, attack, and level without duplicating
+   * the same recording across parallel phase-shifting filters (which caused
+   * comb filtering, warble, and clipping on chords).
    */
   private playDecodedSample(
     ctx: AudioContext,
-    instrument: InstrumentDefinition,
+    _instrument: InstrumentDefinition,
     buffer: AudioBuffer,
     midi: number,
     durationSec: number,
     velocity: number,
   ): void {
-    const chain = this.getChain(ctx, instrument);
-    const rr = this.getNextRoundRobinVariant(instrument.id, midi);
-    const v = Math.max(0.05, Math.min(1, this.humanizeVelocity(velocity) * rr.gainMul));
+    const chain = this.getChain(ctx, _instrument);
+    const rr = this.getNextRoundRobinVariant(_instrument.id, midi);
+    const v = Math.max(0.08, Math.min(0.95, this.humanizeVelocity(velocity) * rr.gainMul));
     const now = ctx.currentTime;
 
-    // Step 7: Natural frequency-dependent decay — bass rings longer, high notes decay faster
-    const pitchScale = Math.max(0.55, Math.min(1.45, Math.pow(2, (56 - midi) / 28)));
+    // Natural frequency-dependent decay — bass rings longer, high notes decay faster
+    const pitchScale = Math.max(0.6, Math.min(1.4, Math.pow(2, (56 - midi) / 28)));
     const rawDecay = durationSec * pitchScale;
     const maxBufDur = Math.max(0.3, buffer.duration);
-    const decayDur = Math.max(0.28, Math.min(rawDecay, maxBufDur - 0.12, 4.8));
+    const decayDur = Math.max(0.3, Math.min(rawDecay, maxBufDur - 0.14, 4.5));
     const releaseFadeSec = 0.14;
     const totalDur = Math.min(maxBufDur, decayDur + releaseFadeSec);
+    const startOffset = Math.min(rr.startOffsetSec, Math.max(0, buffer.duration - 0.14));
 
-    // Equal-power crossfade weights across soft (0..0.55), medium (0.25..0.85), hard (0.55..1.0)
-    const softW = v < 0.55 ? Math.cos((v / 0.55) * (Math.PI * 0.5)) : 0;
-    const medW =
-      v < 0.5
-        ? Math.sin((v / 0.5) * (Math.PI * 0.5))
-        : v < 0.92
-          ? Math.cos(((v - 0.5) / 0.42) * (Math.PI * 0.5))
-          : 0;
-    const hardW = v > 0.5 ? Math.sin(((v - 0.5) / 0.5) * (Math.PI * 0.5)) : 0;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    // Exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
+    source.playbackRate.value = 1.0;
+    // Very subtle round-robin micro-variation so repeated notes sound natural yet in tune
+    source.detune.setValueAtTime(rr.detuneCents * 0.45, now);
 
-    const layers: Array<{
-      weight: number;
-      filterType: BiquadFilterType;
-      freq: number;
-      gainDb: number;
-      attackSec: number;
-    }> = [
-      { weight: softW, filterType: 'lowpass', freq: 1150 * rr.filterMul, gainDb: 0, attackSec: 0.018 },
-      { weight: medW, filterType: 'lowpass', freq: 4200 * rr.filterMul, gainDb: 0, attackSec: 0.005 },
-      { weight: hardW, filterType: 'highshelf', freq: 2400 * rr.filterMul, gainDb: 4.5, attackSec: 0.002 },
-    ];
+    // Single gentle velocity-sensitive lowpass filter (no parallel phase cancellation!)
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    const baseCutoff = 1600 + v * 5800;
+    filter.frequency.setValueAtTime(Math.min(9500, baseCutoff * rr.filterMul), now);
+    filter.Q.setValueAtTime(0.55, now);
 
-    const startOffset = Math.min(rr.startOffsetSec, Math.max(0, buffer.duration - 0.12));
+    // Click-free smooth attack -> natural exponential decay -> clean release fade
+    const gain = ctx.createGain();
+    const attackSec = 0.004 + (1 - v) * 0.012;
+    const peak = Math.max(0.001, v * 0.72);
+    const decayTarget = Math.max(0.0008, peak * 0.06);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + attackSec);
+    gain.gain.exponentialRampToValueAtTime(decayTarget, now + attackSec + decayDur);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur);
 
-    for (const layer of layers) {
-      if (layer.weight < 0.02) continue;
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      // Step 1: exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
-      source.playbackRate.value = 1.0;
-      // Step 3: subtle round-robin micro-detune (max ±2.4 cents)
-      source.detune.setValueAtTime(rr.detuneCents, now);
-
-      // Step 8: Expressive pitch bend/slide & delayed human vibrato (skip fixed-pitch piano)
-      if (instrument.family !== 'keyboard' && totalDur > 0.45) {
-        const isVocal =
-          instrument.id === 'oud' || instrument.id === 'ney' || instrument.id === 'clarinet';
-        const isLead = instrument.id === 'electric' || instrument.id === 'saz';
-        const scoopCents = isVocal ? -18 : isLead ? -9 : -4;
-        const scoopDur = isVocal ? 0.095 : 0.055;
-        const vibDepthCents = isVocal ? 13 : isLead ? 9.5 : 5.5;
-        const vibDelay = isVocal ? 0.22 : 0.28;
-        const vibRamp = 0.32;
-
-        source.detune.setValueAtTime(rr.detuneCents + scoopCents, now);
-        source.detune.linearRampToValueAtTime(rr.detuneCents, now + scoopDur);
-
-        const lfo = ctx.createOscillator();
-        const lfoGain = ctx.createGain();
-        // Slight per-note human rate variation (4.7–5.5 Hz)
-        lfo.frequency.setValueAtTime(4.7 + Math.random() * 0.8, now);
-        lfoGain.gain.setValueAtTime(0, now);
-        lfoGain.gain.setValueAtTime(0, now + vibDelay);
-        lfoGain.gain.linearRampToValueAtTime(vibDepthCents, now + vibDelay + vibRamp);
-        lfo.connect(lfoGain);
-        lfoGain.connect(source.detune);
-        lfo.start(now);
-        lfo.stop(now + totalDur + 0.05);
-      }
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = layer.filterType;
-      filter.frequency.setValueAtTime(layer.freq, now);
-      if (layer.filterType === 'highshelf') {
-        filter.gain.setValueAtTime(layer.gainDb, now);
-      } else {
-        filter.Q.setValueAtTime(0.65, now);
-      }
-
-      // Step 7: Fast click-free attack -> long exponential decay -> short release fade (no pop!)
-      const gain = ctx.createGain();
-      const peak = Math.max(0.001, v * layer.weight);
-      const decayTarget = Math.max(0.0008, peak * 0.04);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + layer.attackSec);
-      gain.gain.exponentialRampToValueAtTime(decayTarget, now + layer.attackSec + decayDur);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur);
-
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(chain.input);
-      source.start(now, startOffset);
-      source.stop(now + totalDur + 0.04);
-    }
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(chain.input);
+    source.start(now, startOffset);
+    source.stop(now + totalDur + 0.04);
   }
 
   public playNote(
