@@ -1,15 +1,20 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
+import { ChevronDown, ChevronUp, Flame, HelpCircle, Award, Sparkles } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { StageSkeleton } from './components/ui/StageSkeleton';
 import { Modal } from './components/ui/Modal';
 import { Accordion } from './components/ui/Accordion';
+import { ProgressRing } from './components/ui/ProgressRing';
+import { FlipCard } from './components/ui/FlipCard';
 import { ToastContainer, showToast } from './components/ui/Toast';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { GuitarScene } from './scene/GuitarScene';
 import { useStudioStore } from './store/useStudioStore';
 import { audioEngine } from './audio/audioEngine';
 import { haptic } from './utils/haptics';
+import { playSuccessChime, playUiClick } from './utils/uiSounds';
+import { triggerConfetti } from './utils/confetti';
+import { computeBadges, loadEngagement, recordActivity } from './utils/engagement';
 
 const ExplorePanel = lazy(() =>
   import('./components/ExplorePanel').then((m) => ({ default: m.ExplorePanel })),
@@ -25,6 +30,8 @@ const QuizPanel = lazy(() =>
 );
 
 export function App() {
+  const instrumentId = useStudioStore((s) => s.instrumentId);
+  const completedLessons = useStudioStore((s) => s.completedLessons);
   const mode = useStudioStore((s) => s.mode);
   const language = useStudioStore((s) => s.language);
   const theme = useStudioStore((s) => s.theme);
@@ -36,12 +43,15 @@ export function App() {
 
   const [mobilePanelOpen, setMobilePanelOpen] = useState(true);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<'progress' | 'help'>('progress');
+  const [engagement, setEngagement] = useState(() => loadEngagement());
   const [stageLoading, setStageLoading] = useState(true);
   const [quizHighlightPartId, setQuizHighlightPartId] = useState<string | null>(null);
   const anatomyCallbackRef = useRef<((partId: string) => void) | null>(null);
   const waitingForAnatomyRef = useRef(false);
   const lessonPartCallbackRef = useRef<((partId: string) => void) | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const prevLessonCountRef = useRef(completedLessons.length);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -55,6 +65,23 @@ export function App() {
     const id = window.setTimeout(() => setStageLoading(false), 320);
     return () => window.clearTimeout(id);
   }, []);
+
+  useEffect(() => {
+    setEngagement(recordActivity(instrumentId));
+  }, [instrumentId]);
+
+  useEffect(() => {
+    if (completedLessons.length > prevLessonCountRef.current) {
+      triggerConfetti();
+      playSuccessChime();
+      haptic([12, 30, 12]);
+      showToast(
+        language === 'tr' ? 'Harika! Yeni bir ders tamamlandı.' : 'Great! Lesson completed.',
+        'success',
+      );
+    }
+    prevLessonCountRef.current = completedLessons.length;
+  }, [completedLessons.length, language]);
 
   // Global keyboard shortcuts (Escape, ?, 1-4 mode switching, M mute, R reset camera)
   useEffect(() => {
@@ -307,26 +334,160 @@ export function App() {
         </div>
       </main>
 
-      {/* Subtle floating Help / Shortcuts trigger (desktop & mobile) */}
+      {/* Subtle floating Progress / Badges / Help trigger (desktop & mobile) */}
       <button
         type="button"
         onClick={() => {
           haptic(8);
+          playUiClick();
           setHelpOpen(true);
         }}
-        data-tooltip={language === 'tr' ? 'Kısayollar & Yardım (?)' : 'Shortcuts & Help (?)'}
-        aria-label={language === 'tr' ? 'Kısayollar ve yardım' : 'Shortcuts and help'}
-        className="print-hide studio-panel fixed bottom-3 right-3 z-20 flex h-9 w-9 items-center justify-center rounded-full text-amber-300 transition hover:scale-105 md:bottom-4 md:right-4"
+        data-tooltip={
+          language === 'tr' ? 'İlerleme, Rozetler & Yardım (?)' : 'Progress, Badges & Help (?)'
+        }
+        aria-label={
+          language === 'tr' ? 'İlerleme, rozetler ve yardım' : 'Progress, badges and help'
+        }
+        className="print-hide studio-panel fixed bottom-3 right-3 z-20 flex h-9 items-center gap-1.5 rounded-full px-2.5 text-amber-300 transition hover:scale-105 md:bottom-4 md:right-4"
       >
-        <HelpCircle className="h-4 w-4" aria-hidden="true" />
+        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="font-mono text-[11px] font-bold">{engagement.currentStreak}</span>
+        <HelpCircle className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
       </button>
 
       <Modal
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
-        title={language === 'tr' ? 'SYNTARA — Kısayollar & Yardım' : 'SYNTARA — Shortcuts & Help'}
+        title={language === 'tr' ? 'SYNTARA — İlerleme & Yardım' : 'SYNTARA — Progress & Help'}
       >
-        <Accordion items={helpItems} defaultOpenId="keys" />
+        <div
+          role="tablist"
+          className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-white/[0.05] p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={modalTab === 'progress'}
+            onClick={() => {
+              haptic(6);
+              playUiClick();
+              setModalTab('progress');
+            }}
+            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              modalTab === 'progress'
+                ? 'bg-amber-500 text-slate-950'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            {language === 'tr' ? 'Seri & Rozetler' : 'Streak & Badges'}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={modalTab === 'help'}
+            onClick={() => {
+              haptic(6);
+              playUiClick();
+              setModalTab('help');
+            }}
+            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              modalTab === 'help'
+                ? 'bg-amber-500 text-slate-950'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            {language === 'tr' ? 'Kısayollar & Yardım' : 'Shortcuts & Help'}
+          </button>
+        </div>
+
+        {modalTab === 'progress' ? (
+          <div className="scroll-reveal flex flex-col gap-3">
+            <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-3 ring-1 ring-white/[0.08]">
+              <ProgressRing
+                percent={Math.round((completedLessons.length / 8) * 100)}
+                size={60}
+                strokeWidth={6}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-white">
+                  <Flame className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                  <span>
+                    {engagement.currentStreak}{' '}
+                    {language === 'tr' ? 'günlük seri' : 'day streak'}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  {language === 'tr'
+                    ? `En iyi seri: ${engagement.bestStreak} gün · Keşfedilen: ${engagement.visitedInstruments.length}/9 enstrüman`
+                    : `Best streak: ${engagement.bestStreak} days · Explored: ${engagement.visitedInstruments.length}/9 instruments`}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-1.5">
+              {computeBadges(engagement, completedLessons.length).map((b) => (
+                <div
+                  key={b.id}
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 ring-1 ${
+                    b.unlocked
+                      ? 'bg-amber-500/10 ring-amber-400/35'
+                      : 'bg-white/[0.03] opacity-60 ring-white/[0.06]'
+                  }`}
+                >
+                  <Award
+                    className={`h-4 w-4 shrink-0 ${
+                      b.unlocked ? 'text-amber-300' : 'text-slate-500'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-white">
+                      {language === 'tr' ? b.labelTr : b.labelEn}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {language === 'tr' ? b.descTr : b.descEn}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <FlipCard
+              front={
+                language === 'tr'
+                  ? 'Günün İpucu: Daha gerçekçi akorlar nasıl çalınır?'
+                  : 'Daily Tip: How to make chords sound more natural?'
+              }
+              back={
+                language === 'tr'
+                  ? 'Her gün 5 dakika bile olsa ritmi yavaşlatıp tellere eşit ve temiz baskı uygula. Süreklilik hızdan her zaman daha kalıcıdır.'
+                  : 'Even 5 minutes a day at a slow tempo with clean, even pressure builds far better muscle memory than rushing.'
+              }
+              hintLabel={language === 'tr' ? 'Kartı çevirmek için tıkla' : 'Click to flip card'}
+            />
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerConfetti();
+                playSuccessChime();
+                haptic([10, 24, 10]);
+                showToast(
+                  language === 'tr' ? 'Böyle devam et!' : 'Keep up the great work!',
+                  'success',
+                );
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-400"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {language === 'tr' ? 'Kutlama Efekti Test Et' : 'Test Celebration'}
+            </button>
+          </div>
+        ) : (
+          <div className="scroll-reveal">
+            <Accordion items={helpItems} defaultOpenId="keys" />
+          </div>
+        )}
       </Modal>
 
       <ToastContainer />
