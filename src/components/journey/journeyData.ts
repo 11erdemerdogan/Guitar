@@ -96,7 +96,7 @@ export const ROADMAP_CHAPTERS: RoadmapChapter[] = [
     number: 6,
     title: 'Bölüm 6: Notaları Klavyede Özgürce Bul',
     subtitle: 'Tüm klavyede Do-Re-Mi haritası ve kulak geliştirme oyunları.',
-    status: 'coming-soon',
+    status: 'active',
     missionsCount: 7,
   },
   {
@@ -905,11 +905,153 @@ export const CHAPTER_5_MISSIONS: JourneyMission[] = [
   },
 ];
 
+export const CHAPTER_6_MISSIONS: JourneyMission[] = [
+  {
+    id: 'c6-m1-low-e',
+    number: 1,
+    kind: 'pitch-climb',
+    xp: 35,
+    title: 'Kalın Mi Telinde Notalar',
+    subtitle: 'Mi → Fa → Sol → La → Si',
+    instruction:
+      'En üstteki kalın telde beyaz notaları bulmayı öğren! Noktalı boşlukları (3, 5, 7) rehber olarak kullan.',
+    friendlyTip:
+      'Gitar üzerindeki beyaz noktalar (3, 5, 7, 9) gözün için yol tabelaları gibidir!',
+    notes: [
+      { stringIndex: 0, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 0, fret: 1, solfege: 'Fa', letter: 'F', finger: 1 },
+      { stringIndex: 0, fret: 3, solfege: 'Sol', letter: 'G', finger: 3 },
+      { stringIndex: 0, fret: 5, solfege: 'La', letter: 'A', finger: 1 },
+      { stringIndex: 0, fret: 7, solfege: 'Si', letter: 'B', finger: 3 },
+    ],
+  },
+  {
+    id: 'c6-m2-a-string',
+    number: 2,
+    kind: 'pitch-climb',
+    xp: 35,
+    title: 'La Telinde Notalar',
+    subtitle: 'La → Si → Do → Re → Mi',
+    instruction:
+      '2. telde de aynı mantık çalışır! Parlayan 5 doğal notaya sırayla dokunup yerlerini ezberle.',
+    friendlyTip:
+      'Si (2. boşluk) ve Do (3. boşluk) yan yanadır — aralarında boşluk yoktur!',
+    notes: [
+      { stringIndex: 1, fret: 0, solfege: 'La', letter: 'A' },
+      { stringIndex: 1, fret: 2, solfege: 'Si', letter: 'B', finger: 2 },
+      { stringIndex: 1, fret: 3, solfege: 'Do', letter: 'C', finger: 3 },
+      { stringIndex: 1, fret: 5, solfege: 'Re', letter: 'D', finger: 1 },
+      { stringIndex: 1, fret: 7, solfege: 'Mi', letter: 'E', finger: 3 },
+    ],
+  },
+  {
+    id: 'c6-m3-half-steps',
+    number: 3,
+    kind: 'melody',
+    xp: 40,
+    title: 'Sihirli Çiftler: Mi–Fa & Si–Do',
+    subtitle: 'Aralarında boşluk olmayan ikililer',
+    instruction:
+      'Gitar klavyesinin en büyük sırrı: Mi→Fa ve Si→Do daima yan yanadır (1 boşluk). Diğer tüm doğal notaların arasında 1 boşluk atlanır!',
+    friendlyTip:
+      'Bunu bildiğinde klavyedeki her notayı tek başına hesaplayıp bulabilirsin.',
+    notes: [
+      { stringIndex: 0, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 0, fret: 1, solfege: 'Fa', letter: 'F' },
+      { stringIndex: 1, fret: 2, solfege: 'Si', letter: 'B' },
+      { stringIndex: 1, fret: 3, solfege: 'Do', letter: 'C' },
+    ],
+  },
+  {
+    id: 'c6-m4-octave-trick',
+    number: 4,
+    kind: 'melody',
+    xp: 45,
+    title: 'Oktav Kısayolu!',
+    subtitle: '2 tel aşağı, 2 boşluk sağa',
+    instruction:
+      'Kalın Mi telinde bir nota bulduğunda, 2 tel aşağı ve 2 boşluk sağa gidersen AYNI notanın daha ince ikizini bulursun!',
+    friendlyTip:
+      'Önce Sol–Sol, sonra La–La, sonra Si–Si çiftlerine dokun ve seslerin nasıl ikiz olduğunu duy.',
+    notes: [
+      { stringIndex: 0, fret: 3, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 2, fret: 5, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 0, fret: 5, solfege: 'La', letter: 'A' },
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A' },
+      { stringIndex: 0, fret: 7, solfege: 'Si', letter: 'B' },
+      { stringIndex: 2, fret: 9, solfege: 'Si', letter: 'B' },
+    ],
+  },
+  {
+    id: 'c6-m5-fret12',
+    number: 5,
+    kind: 'string-tour',
+    xp: 40,
+    title: '12. Perde = Her Telin İkizi!',
+    subtitle: 'Çift noktalı yerde tüm notalar başa döner',
+    instruction:
+      'Klavyede çift nokta olan 12. boşluk her telin tam ince ikizidir (Mi, La, Re, Sol, Si, Mi). Hepsine sırayla dokun!',
+    friendlyTip:
+      '12. boşluktan sonrası aslında ilk 12 boşluğun birebir tekrarıdır!',
+    notes: [
+      { stringIndex: 0, fret: 12, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 1, fret: 12, solfege: 'La', letter: 'A' },
+      { stringIndex: 2, fret: 12, solfege: 'Re', letter: 'D' },
+      { stringIndex: 3, fret: 12, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 4, fret: 12, solfege: 'Si', letter: 'B' },
+      { stringIndex: 5, fret: 12, solfege: 'Mi', letter: 'E' },
+    ],
+  },
+  {
+    id: 'c6-m6-full-doremi',
+    number: 6,
+    kind: 'melody',
+    xp: 50,
+    title: 'Büyük Do–Re–Mi Merdiveni',
+    subtitle: '8 notalık tam dizi!',
+    instruction:
+      'Do’dan ince Do’ya kadar tüm beyaz notaları 3D gitarda ışıkları takip ederek çal!',
+    friendlyTip:
+      'Önce "Melodiyi Önce Dinle"ye bas, sonra kendi ritminle çal.',
+    notes: [
+      { stringIndex: 1, fret: 3, solfege: 'Do', letter: 'C' },
+      { stringIndex: 2, fret: 0, solfege: 'Re', letter: 'D' },
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 2, fret: 3, solfege: 'Fa', letter: 'F' },
+      { stringIndex: 3, fret: 0, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A' },
+      { stringIndex: 4, fret: 0, solfege: 'Si', letter: 'B' },
+      { stringIndex: 4, fret: 1, solfege: 'Do', letter: 'C' },
+    ],
+  },
+  {
+    id: 'c6-m7-quiz',
+    number: 7,
+    kind: 'chord-quiz',
+    xp: 60,
+    title: 'Bölüm 6 Finali: Kulak & Akor Kontrolü',
+    subtitle: 'Kulağını bir seviye yukarı taşı',
+    instruction:
+      'Öğrendiğin temel akorları sesinden ve 3D şeklinden doğru tahmin et ve Bölüm 6’yı bitir!',
+    friendlyTip:
+      'Artık klavyenin haritasını biliyorsun — sololara sadece bir adım kaldı!',
+    quizChords: [
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+      { id: 'E', solfege: 'Mi', letter: 'E' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+    ],
+  },
+];
+
 export function getChapterMissions(chapterNumber: number): JourneyMission[] {
   if (chapterNumber === 2) return CHAPTER_2_MISSIONS;
   if (chapterNumber === 3) return CHAPTER_3_MISSIONS;
   if (chapterNumber === 4) return CHAPTER_4_MISSIONS;
   if (chapterNumber === 5) return CHAPTER_5_MISSIONS;
+  if (chapterNumber === 6) return CHAPTER_6_MISSIONS;
   return CHAPTER_1_MISSIONS;
 }
 
