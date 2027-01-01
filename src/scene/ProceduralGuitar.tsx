@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { InstrumentDefinition } from '../instruments/types';
@@ -11,6 +11,13 @@ import {
   getNeckWidthAtX,
   getNutX,
 } from './geometryUtils';
+import {
+  createContactAoTexture,
+  createFretboardNormalMap,
+  createMahoganyGrainTexture,
+  createRoughnessMap,
+} from './proceduralTextures';
+import { FresnelRimMaterial } from './FresnelRimMaterial';
 
 interface ProceduralGuitarProps {
   instrument: InstrumentDefinition;
@@ -23,6 +30,7 @@ interface ProceduralGuitarProps {
 }
 
 const INLAY_FRETS = [3, 5, 7, 9, 12, 15, 17];
+const FRETBOARD_NORMAL_SCALE = new THREE.Vector2(1.45, 1.45);
 
 export function ProceduralGuitar({
   instrument,
@@ -71,8 +79,11 @@ export function ProceduralGuitar({
     return geo;
   }, [instrument.bodyStyle]);
 
+  const fretboardStartX =
+    instrument.bodyStyle === 'dreadnought' || instrument.bodyStyle === 'classical' ? -0.25 : 0.02;
+
   const fretboardGeometry = useMemo(() => {
-    const startX = instrument.bodyStyle === 'dreadnought' || instrument.bodyStyle === 'classical' ? -0.25 : 0.02;
+    const startX = fretboardStartX;
     const wStart = getNeckWidthAtX(instrument, startX) * 0.5;
     const wEnd = instrument.nutWidth * 0.5;
     const shape = new THREE.Shape();
@@ -81,11 +92,26 @@ export function ProceduralGuitar({
     shape.lineTo(nutX, -wEnd);
     shape.lineTo(startX, -wStart);
     shape.closePath();
-    return new THREE.ExtrudeGeometry(shape, {
+    const geo = new THREE.ExtrudeGeometry(shape, {
       depth: FRETBOARD_Z,
       bevelEnabled: false,
     });
-  }, [instrument, nutX]);
+
+    // Normalize UVs so u=0 is fretboardStartX, u=1 is nutX, v=[0..1] across width
+    const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    const spanX = Math.max(0.001, nutX - startX);
+    for (let i = 0; i < pos.count; i++) {
+      const px = pos.getX(i);
+      const py = pos.getY(i);
+      const halfW = getNeckWidthAtX(instrument, px) * 0.5;
+      const u = THREE.MathUtils.clamp((px - startX) / spanX, 0, 1);
+      const v = THREE.MathUtils.clamp(py / Math.max(0.001, halfW * 2) + 0.5, 0, 1);
+      uv.setXY(i, u, v);
+    }
+    uv.needsUpdate = true;
+    return geo;
+  }, [instrument, nutX, fretboardStartX]);
 
   const fretPositions = useMemo(() => {
     const list: Array<{ fret: number; x: number; width: number }> = [];
@@ -144,6 +170,78 @@ export function ProceduralGuitar({
   const isElectric = instrument.bodyStyle === 'strat';
   const isBass = instrument.bodyStyle === 'precision-bass';
 
+  const bodyWoodTexture = useMemo(() => {
+    const base = new THREE.Color(instrument.materials.bodyTop);
+    const mahogany = new THREE.Color('#7a3219');
+    // Blend toward true warm mahogany while keeping subtle identity per instrument
+    const mid = base.clone().lerp(mahogany, isHollow ? 0.58 : 0.72);
+    const light = mid.clone().multiplyScalar(1.48).lerp(new THREE.Color('#b86838'), 0.28);
+    const dark = mid.clone().multiplyScalar(0.38).lerp(new THREE.Color('#240c05'), 0.35);
+
+    const seed =
+      instrument.id === 'classical'
+        ? 42
+        : instrument.id === 'acoustic'
+          ? 77
+          : instrument.id === 'electric'
+            ? 108
+            : 155;
+
+    return createMahoganyGrainTexture({
+      size: 512,
+      seed,
+      lightHex: `#${light.getHexString()}`,
+      midHex: `#${mid.getHexString()}`,
+      darkHex: `#${dark.getHexString()}`,
+    });
+  }, [instrument.id, instrument.materials.bodyTop, isHollow]);
+
+  useEffect(() => {
+    return () => {
+      bodyWoodTexture.dispose();
+    };
+  }, [bodyWoodTexture]);
+
+  const fretboardNormalMap = useMemo(() => {
+    const spanX = Math.max(0.001, nutX - fretboardStartX);
+    const normalizedFrets = fretPositions
+      .map((fp) => (fp.x - fretboardStartX) / spanX)
+      .filter((u) => u >= 0 && u <= 1)
+      .sort((a, b) => a - b);
+    // Append nut end (1.0) so fret bay 1 is included
+    normalizedFrets.push(1.0);
+
+    return createFretboardNormalMap({
+      width: 1024,
+      height: 256,
+      seed: instrument.id === 'classical' ? 211 : instrument.id === 'acoustic' ? 239 : 277,
+      normalizedFretPositions: normalizedFrets,
+      stringCount: instrument.strings.length,
+    });
+  }, [instrument.id, instrument.strings.length, nutX, fretboardStartX, fretPositions]);
+
+  useEffect(() => {
+    return () => {
+      fretboardNormalMap.dispose();
+    };
+  }, [fretboardNormalMap]);
+
+  const bodyRoughnessMap = useMemo(() => createRoughnessMap('glossy-body', 512, 307), []);
+  const neckRoughnessMap = useMemo(() => createRoughnessMap('satin-neck', 256, 353), []);
+  const chromeRoughnessMap = useMemo(() => createRoughnessMap('chrome-hardware', 256, 401), []);
+  const aoRectTexture = useMemo(() => createContactAoTexture('rect', 128), []);
+  const aoRoundTexture = useMemo(() => createContactAoTexture('round', 128), []);
+
+  useEffect(() => {
+    return () => {
+      bodyRoughnessMap.dispose();
+      neckRoughnessMap.dispose();
+      chromeRoughnessMap.dispose();
+      aoRectTexture.dispose();
+      aoRoundTexture.dispose();
+    };
+  }, [bodyRoughnessMap, neckRoughnessMap, chromeRoughnessMap, aoRectTexture, aoRoundTexture]);
+
   const tunerPositions = useMemo(() => {
     if (isHollow) {
       return [
@@ -172,12 +270,20 @@ export function ProceduralGuitar({
       {/* BODY */}
       <group ref={setRef('body')}>
         <mesh geometry={bodyGeometry} castShadow receiveShadow {...makeHandlers('body')}>
-          <meshStandardMaterial
-            color={instrument.materials.bodyTop}
-            roughness={isHollow ? 0.36 : 0.18}
-            metalness={isHollow ? 0.06 : 0.22}
+          <meshPhysicalMaterial
+            color="#ffffff"
+            map={bodyWoodTexture}
+            roughness={1}
+            roughnessMap={bodyRoughnessMap}
+            metalness={isHollow ? 0.04 : 0.14}
+            clearcoat={isHollow ? 0.65 : 0.92}
+            clearcoatRoughness={isHollow ? 0.12 : 0.07}
             {...emissiveFor('body')}
           />
+        </mesh>
+        {/* Fresnel rim lighting separating the dark body silhouette from the stage */}
+        <mesh geometry={bodyGeometry} raycast={() => null}>
+          <FresnelRimMaterial color="#7dd3fc" power={2.9} intensity={0.95} />
         </mesh>
         {isHollow && (
           <mesh position={[-0.62, 0, -instrument.bodyDepth + 0.02]}>
@@ -217,90 +323,180 @@ export function ProceduralGuitar({
               {...makeHandlers('pickguard')}
             >
               <circleGeometry args={[0.25, 32]} />
-              <meshStandardMaterial
-                color={instrument.materials.pickguard}
-                roughness={0.28}
-                metalness={0.12}
-                {...emissiveFor('pickguard')}
+              <meshPhysicalMaterial
+                color="#7c2d12"
+                roughness={0.22}
+                metalness={0.02}
+                transparent
+                opacity={0.82}
+                ior={1.5}
+                clearcoat={0.9}
+                clearcoatRoughness={0.1}
+                emissive="#c2410c"
+                emissiveIntensity={0.18}
+                {...(selectedPartId === 'pickguard' || hoveredPartId === 'pickguard' || highlightPartId === 'pickguard'
+                  ? emissiveFor('pickguard')
+                  : {})}
               />
             </mesh>
           ) : (
-            <mesh position={[-0.86, -0.06, 0.044]} castShadow {...makeHandlers('pickguard')}>
-              <boxGeometry args={[1.38, isBass ? 0.92 : 0.98, 0.024]} />
-              <meshStandardMaterial
-                color={instrument.bodyStyle === 'strat' ? '#dcd6c8' : instrument.materials.pickguard}
-                roughness={0.34}
-                metalness={0.1}
-                {...emissiveFor('pickguard')}
-              />
-            </mesh>
+            <>
+              <mesh position={[-0.86, -0.06, 0.046]} raycast={() => null}>
+                <planeGeometry args={[1.56, isBass ? 1.1 : 1.16]} />
+                <meshBasicMaterial
+                  map={aoRectTexture}
+                  transparent
+                  opacity={0.55}
+                  depthWrite={false}
+                />
+              </mesh>
+              <mesh position={[-0.86, -0.06, 0.044]} castShadow {...makeHandlers('pickguard')}>
+                <boxGeometry args={[1.38, isBass ? 0.92 : 0.98, 0.024]} />
+                <meshPhysicalMaterial
+                  color={instrument.bodyStyle === 'strat' ? '#f3e5c8' : '#b45309'}
+                  roughness={0.24}
+                  metalness={0.02}
+                  transparent
+                  opacity={0.88}
+                  ior={1.49}
+                  clearcoat={0.82}
+                  clearcoatRoughness={0.12}
+                  emissive={instrument.bodyStyle === 'strat' ? '#d49a52' : '#b45309'}
+                  emissiveIntensity={0.14}
+                  {...(selectedPartId === 'pickguard' || hoveredPartId === 'pickguard' || highlightPartId === 'pickguard'
+                    ? emissiveFor('pickguard')
+                    : {})}
+                />
+              </mesh>
+            </>
           )}
         </group>
       )}
 
-      {/* PICKUPS (Electric & Bass) */}
+      {/* PICKUPS (Electric & Bass) with contact ambient occlusion crevices */}
       {(isElectric || isBass) && (
         <group ref={setRef('pickups')}>
           {isElectric ? (
             <>
               {[-0.42, -0.82, -1.2].map((px, i) => (
-                <mesh
-                  key={px}
-                  position={[px, 0, 0.072]}
-                  rotation={[0, 0, i === 2 ? -0.14 : 0]}
-                  castShadow
-                  {...makeHandlers('pickups')}
-                >
-                  <boxGeometry args={[0.14, 0.62, 0.048]} />
-                  <meshStandardMaterial
-                    color={i === 2 ? '#1e293b' : '#263142'}
-                    roughness={0.28}
-                    metalness={0.25}
-                    {...emissiveFor('pickups')}
-                  />
-                </mesh>
+                <group key={px} position={[px, 0, 0]} rotation={[0, 0, i === 2 ? -0.14 : 0]}>
+                  <mesh position={[0, 0, 0.058]} raycast={() => null}>
+                    <planeGeometry args={[0.28, 0.78]} />
+                    <meshBasicMaterial
+                      map={aoRectTexture}
+                      transparent
+                      opacity={0.78}
+                      depthWrite={false}
+                    />
+                  </mesh>
+                  <mesh position={[0, 0, 0.072]} castShadow {...makeHandlers('pickups')}>
+                    <boxGeometry args={[0.14, 0.62, 0.048]} />
+                    <meshStandardMaterial
+                      color={i === 2 ? '#1e293b' : '#263142'}
+                      roughness={0.28}
+                      metalness={0.25}
+                      {...emissiveFor('pickups')}
+                    />
+                  </mesh>
+                </group>
               ))}
             </>
           ) : (
             <>
-              <mesh position={[-0.78, 0.14, 0.076]} castShadow {...makeHandlers('pickups')}>
-                <boxGeometry args={[0.19, 0.28, 0.055]} />
-                <meshStandardMaterial color="#17191f" roughness={0.35} {...emissiveFor('pickups')} />
-              </mesh>
-              <mesh position={[-0.98, -0.14, 0.076]} castShadow {...makeHandlers('pickups')}>
-                <boxGeometry args={[0.19, 0.28, 0.055]} />
-                <meshStandardMaterial color="#17191f" roughness={0.35} {...emissiveFor('pickups')} />
-              </mesh>
+              <group position={[-0.78, 0.14, 0]}>
+                <mesh position={[0, 0, 0.058]} raycast={() => null}>
+                  <planeGeometry args={[0.32, 0.42]} />
+                  <meshBasicMaterial
+                    map={aoRectTexture}
+                    transparent
+                    opacity={0.82}
+                    depthWrite={false}
+                  />
+                </mesh>
+                <mesh position={[0, 0, 0.076]} castShadow {...makeHandlers('pickups')}>
+                  <boxGeometry args={[0.19, 0.28, 0.055]} />
+                  <meshStandardMaterial color="#17191f" roughness={0.35} {...emissiveFor('pickups')} />
+                </mesh>
+              </group>
+              <group position={[-0.98, -0.14, 0]}>
+                <mesh position={[0, 0, 0.058]} raycast={() => null}>
+                  <planeGeometry args={[0.32, 0.42]} />
+                  <meshBasicMaterial
+                    map={aoRectTexture}
+                    transparent
+                    opacity={0.82}
+                    depthWrite={false}
+                  />
+                </mesh>
+                <mesh position={[0, 0, 0.076]} castShadow {...makeHandlers('pickups')}>
+                  <boxGeometry args={[0.19, 0.28, 0.055]} />
+                  <meshStandardMaterial color="#17191f" roughness={0.35} {...emissiveFor('pickups')} />
+                </mesh>
+              </group>
             </>
           )}
         </group>
       )}
 
-      {/* CONTROLS (Volume / Tone knobs) */}
+      {/* CONTROLS (Translucent amber knobs with subsurface scattering + radial contact AO) */}
       {(isElectric || isBass) && (
         <group ref={setRef('controls')}>
           {[-1.12, -1.36, -1.6].slice(0, isBass ? 2 : 3).map((cx, i) => (
-            <mesh
-              key={cx}
-              position={[cx, -0.46 - i * 0.04, 0.082]}
-              rotation={[Math.PI / 2, 0, 0]}
-              castShadow
-              {...makeHandlers('controls')}
-            >
-              <cylinderGeometry args={[0.068, 0.075, 0.075, 24]} />
-              <meshStandardMaterial
-                color={isBass ? '#cbd5e1' : '#f8fafc'}
-                roughness={0.25}
-                metalness={isBass ? 0.85 : 0.15}
-                {...emissiveFor('controls')}
-              />
-            </mesh>
+            <group key={cx} position={[cx, -0.46 - i * 0.04, 0]}>
+              <mesh position={[0, 0, 0.059]} raycast={() => null}>
+                <planeGeometry args={[0.24, 0.24]} />
+                <meshBasicMaterial
+                  map={aoRoundTexture}
+                  transparent
+                  opacity={0.62}
+                  depthWrite={false}
+                />
+              </mesh>
+              {/* Inner gold/brass potentiometer shaft visible through translucent amber */}
+              <mesh position={[0, 0, 0.074]} rotation={[Math.PI / 2, 0, 0]} raycast={() => null}>
+                <cylinderGeometry args={[0.028, 0.036, 0.045, 16]} />
+                <meshStandardMaterial color="#f5b84c" metalness={0.88} roughness={0.22} />
+              </mesh>
+              {/* Outer translucent amber dome with subsurface glow */}
+              <mesh
+                position={[0, 0, 0.084]}
+                rotation={[Math.PI / 2, 0, 0]}
+                castShadow
+                {...makeHandlers('controls')}
+              >
+                <cylinderGeometry args={[0.068, 0.078, 0.08, 24]} />
+                <meshPhysicalMaterial
+                  color="#f59e0b"
+                  roughness={0.14}
+                  metalness={0.0}
+                  transparent
+                  opacity={0.76}
+                  ior={1.52}
+                  clearcoat={1}
+                  clearcoatRoughness={0.07}
+                  emissive="#d97706"
+                  emissiveIntensity={0.42}
+                  {...(selectedPartId === 'controls' || hoveredPartId === 'controls' || highlightPartId === 'controls'
+                    ? emissiveFor('controls')
+                    : {})}
+                />
+              </mesh>
+            </group>
           ))}
         </group>
       )}
 
-      {/* BRIDGE & SADDLE */}
+      {/* BRIDGE & SADDLE with contact AO */}
       <group ref={setRef('bridge')}>
+        <mesh position={[BRIDGE_X - 0.06, 0, isHollow ? 0.031 : 0.047]} raycast={() => null}>
+          <planeGeometry args={[isHollow ? 0.42 : 0.52, instrument.bridgeWidth * 1.78]} />
+          <meshBasicMaterial
+            map={aoRectTexture}
+            transparent
+            opacity={0.65}
+            depthWrite={false}
+          />
+        </mesh>
         <mesh position={[BRIDGE_X - 0.06, 0, 0.045]} castShadow {...makeHandlers('bridge')}>
           <boxGeometry
             args={[
@@ -311,8 +507,9 @@ export function ProceduralGuitar({
           />
           <meshStandardMaterial
             color={isHollow ? '#2c1810' : instrument.materials.hardware}
-            roughness={isHollow ? 0.5 : 0.22}
-            metalness={isHollow ? 0.05 : 0.88}
+            roughness={isHollow ? 0.54 : 1}
+            roughnessMap={isHollow ? undefined : chromeRoughnessMap}
+            metalness={isHollow ? 0.04 : 0.94}
             {...emissiveFor('bridge')}
           />
         </mesh>
@@ -320,14 +517,15 @@ export function ProceduralGuitar({
           <boxGeometry args={[0.032, instrument.bridgeWidth * 0.96, 0.035]} />
           <meshStandardMaterial
             color={isHollow ? '#f5efe2' : '#e2e8f0'}
-            roughness={0.25}
-            metalness={isHollow ? 0.05 : 0.9}
+            roughness={isHollow ? 0.28 : 1}
+            roughnessMap={isHollow ? undefined : chromeRoughnessMap}
+            metalness={isHollow ? 0.04 : 0.95}
             {...emissiveFor('bridge')}
           />
         </mesh>
       </group>
 
-      {/* NECK */}
+      {/* NECK (matte satin) */}
       <group ref={setRef('neck')}>
         <mesh
           position={[neckLength * 0.5 - 0.02, 0, -0.085]}
@@ -338,10 +536,15 @@ export function ProceduralGuitar({
           <boxGeometry args={[neckLength + 0.08, instrument.nutWidth * 1.04, 0.17]} />
           <meshStandardMaterial
             color={instrument.materials.neck}
-            roughness={0.42}
-            metalness={0.04}
+            roughness={1}
+            roughnessMap={neckRoughnessMap}
+            metalness={0.02}
             {...emissiveFor('neck')}
           />
+        </mesh>
+        <mesh position={[neckLength * 0.5 - 0.02, 0, -0.085]} raycast={() => null}>
+          <boxGeometry args={[neckLength + 0.08, instrument.nutWidth * 1.04, 0.17]} />
+          <FresnelRimMaterial color="#7dd3fc" power={3.1} intensity={0.62} />
         </mesh>
       </group>
 
@@ -350,8 +553,10 @@ export function ProceduralGuitar({
         <mesh geometry={fretboardGeometry} castShadow receiveShadow {...makeHandlers('fretboard')}>
           <meshStandardMaterial
             color={instrument.materials.fretboard}
-            roughness={0.55}
-            metalness={0.05}
+            normalMap={fretboardNormalMap}
+            normalScale={FRETBOARD_NORMAL_SCALE}
+            roughness={0.44}
+            metalness={0.06}
             {...emissiveFor('fretboard')}
           />
         </mesh>
@@ -365,11 +570,23 @@ export function ProceduralGuitar({
               <group key={f} position={[cx, 0, FRETBOARD_Z + 0.004]}>
                 <mesh position={[0, 0.085, 0]}>
                   <circleGeometry args={[0.024, 16]} />
-                  <meshStandardMaterial color={instrument.materials.inlay} roughness={0.3} />
+                  <meshStandardMaterial
+                    color={instrument.materials.inlay}
+                    emissive="#ffe4a0"
+                    emissiveIntensity={1.65}
+                    toneMapped={false}
+                    roughness={0.25}
+                  />
                 </mesh>
                 <mesh position={[0, -0.085, 0]}>
                   <circleGeometry args={[0.024, 16]} />
-                  <meshStandardMaterial color={instrument.materials.inlay} roughness={0.3} />
+                  <meshStandardMaterial
+                    color={instrument.materials.inlay}
+                    emissive="#ffe4a0"
+                    emissiveIntensity={1.65}
+                    toneMapped={false}
+                    roughness={0.25}
+                  />
                 </mesh>
               </group>
             );
@@ -377,7 +594,13 @@ export function ProceduralGuitar({
           return (
             <mesh key={f} position={[cx, 0, FRETBOARD_Z + 0.004]}>
               <circleGeometry args={[0.026, 16]} />
-              <meshStandardMaterial color={instrument.materials.inlay} roughness={0.3} />
+              <meshStandardMaterial
+                color={instrument.materials.inlay}
+                emissive="#ffe4a0"
+                emissiveIntensity={1.65}
+                toneMapped={false}
+                roughness={0.25}
+              />
             </mesh>
           );
         })}
@@ -390,8 +613,9 @@ export function ProceduralGuitar({
             <boxGeometry args={[0.018, width, 0.022]} />
             <meshStandardMaterial
               color="#dce3ec"
-              metalness={0.92}
-              roughness={0.22}
+              metalness={0.96}
+              roughness={1}
+              roughnessMap={chromeRoughnessMap}
               {...emissiveFor('frets')}
             />
           </mesh>
@@ -404,8 +628,8 @@ export function ProceduralGuitar({
           <boxGeometry args={[0.055, instrument.nutWidth * 1.02, 0.055]} />
           <meshStandardMaterial
             color="#f5efe2"
-            roughness={0.28}
-            metalness={0.05}
+            roughness={0.32}
+            metalness={0.04}
             {...emissiveFor('nut')}
           />
         </mesh>
@@ -422,10 +646,19 @@ export function ProceduralGuitar({
         >
           <meshStandardMaterial
             color={isHollow ? instrument.materials.bodySide : instrument.materials.neck}
-            roughness={0.36}
-            metalness={0.06}
+            roughness={1}
+            roughnessMap={isHollow ? bodyRoughnessMap : neckRoughnessMap}
+            metalness={0.04}
             {...emissiveFor('headstock')}
           />
+        </mesh>
+        <mesh
+          geometry={headstockGeometry}
+          position={[nutX + 0.01, 0, 0.02]}
+          rotation={[0, 0.11, 0]}
+          raycast={() => null}
+        >
+          <FresnelRimMaterial color="#7dd3fc" power={2.8} intensity={0.78} />
         </mesh>
       </group>
 
@@ -442,8 +675,9 @@ export function ProceduralGuitar({
               <cylinderGeometry args={[0.026, 0.026, 0.12, 16]} />
               <meshStandardMaterial
                 color={instrument.materials.hardware}
-                metalness={0.9}
-                roughness={0.2}
+                metalness={0.95}
+                roughness={1}
+                roughnessMap={chromeRoughnessMap}
                 {...emissiveFor(isHollow ? 'tuners' : 'headstock')}
               />
             </mesh>
@@ -452,8 +686,9 @@ export function ProceduralGuitar({
               <boxGeometry args={[isBass ? 0.11 : 0.075, 0.095, 0.03]} />
               <meshStandardMaterial
                 color={instrument.materials.hardware}
-                metalness={0.85}
-                roughness={0.24}
+                metalness={0.92}
+                roughness={1}
+                roughnessMap={chromeRoughnessMap}
                 {...emissiveFor(isHollow ? 'tuners' : 'headstock')}
               />
             </mesh>

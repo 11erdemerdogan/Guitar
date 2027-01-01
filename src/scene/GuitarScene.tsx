@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, OrbitControls } from '@react-three/drei';
+import {
+  ContactShadows,
+  Environment,
+  MeshReflectorMaterial,
+  OrbitControls,
+} from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { getInstrument } from '../instruments/registry';
@@ -9,6 +14,11 @@ import { CHORDS, getChordFretsForStringCount } from '../theory/chords';
 import { getScalePositions } from '../theory/scales';
 import { ProceduralGuitar } from './ProceduralGuitar';
 import { StringsLayer } from './StringsLayer';
+import { StageCaustics } from './StageCaustics';
+import { VolumetricHaze } from './VolumetricHaze';
+import { StageProps } from './StageProps';
+import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
 
 const DEFAULT_TARGET: [number, number, number] = [-0.25, 0.05, 0];
 const DEFAULT_CAMERA: [number, number, number] = [-0.25, 0.25, 9.2];
@@ -65,6 +75,35 @@ function CameraRig({ target, position, resetNonce }: CameraRigProps) {
         goalTarget.current = null;
       }}
     />
+  );
+}
+
+function StageSpotlight() {
+  const target = useMemo(() => {
+    const obj = new THREE.Object3D();
+    obj.position.set(0.2, -0.05, 0);
+    return obj;
+  }, []);
+
+  return (
+    <>
+      <primitive object={target} />
+      <spotLight
+        position={[-6.2, 6.4, 5.4]}
+        target={target}
+        intensity={48}
+        color="#ffe6c0"
+        angle={0.46}
+        penumbra={0.86}
+        distance={26}
+        decay={1.45}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.025}
+        shadow-radius={5.5}
+      />
+    </>
   );
 }
 
@@ -140,29 +179,29 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
   return (
     <div className="relative h-full w-full">
       <Canvas
-        shadows
+        shadows="percentage"
         dpr={[1, 2]}
+        gl={{
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 0.9,
+        }}
         camera={{ position: DEFAULT_CAMERA, fov: 42, near: 0.1, far: 100 }}
         onPointerMissed={() => {
           if (mode === 'explore') setSelectedPartId(null);
         }}
       >
-        <color attach="background" args={['#0b0d12']} />
-        <fog attach="fog" args={['#0b0d12', 12, 24]} />
+        <color attach="background" args={['#080a10']} />
+        <fogExp2 attach="fog" args={['#080a10', 0.042]} />
 
-        {/* Studio 3-point lighting */}
-        <ambientLight intensity={0.42} />
-        <directionalLight
-          position={[5, 6, 7]}
-          intensity={1.55}
-          color="#fff4e0"
-          castShadow
-          shadow-mapSize={[2048, 2048]}
-        />
-        <directionalLight position={[-6, -3, 4]} intensity={0.55} color="#a7d2ff" />
-        <pointLight position={[1, 2.5, 4.5]} intensity={1.1} color="#ffd9a0" />
+        {/* Subtle ambient + cool fill so the upper-left stage spotlight drives the mood */}
+        <ambientLight intensity={0.22} />
+        <StageSpotlight />
+        <VolumetricHaze />
+        <directionalLight position={[6, -1.5, 4.5]} intensity={0.42} color="#9bc4f0" />
+        <pointLight position={[-1.8, 1.4, 3.8]} intensity={0.55} color="#ffd49a" />
 
-        <Environment preset="studio" environmentIntensity={0.48} />
+        <Environment preset="studio" environmentIntensity={0.38} />
 
         <group position={[0, -0.05, 0]}>
           <ProceduralGuitar
@@ -194,12 +233,39 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
           />
         </group>
 
+        {/* Glossy stage floor with real-time planar reflections */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.3, 0]} receiveShadow>
+          <planeGeometry args={[42, 42]} />
+          <MeshReflectorMaterial
+            resolution={256}
+            blur={[0, 0]}
+            mixBlur={0}
+            mixStrength={1.08}
+            mirror={0.58}
+            roughness={0.42}
+            metalness={0.42}
+            color="#0a0d14"
+            depthScale={0.9}
+            minDepthThreshold={0.4}
+            maxDepthThreshold={1.35}
+          />
+        </mesh>
+
+        {/* Vintage tube amp & effects pedalboard with emissive pilot light & LEDs */}
+        <StageProps />
+
+        {/* Animated light caustics shimmering beneath the guitar */}
+        <StageCaustics />
+
+        {/* Smooth ambient occlusion contact shadow beneath the guitar (baked once for speed) */}
         <ContactShadows
-          position={[0.6, -1.35, 0]}
-          opacity={0.45}
-          scale={12}
-          blur={2.4}
-          far={4}
+          position={[0.35, -1.29, 0]}
+          frames={1}
+          opacity={0.62}
+          scale={14}
+          blur={2.8}
+          far={4.2}
+          color="#020305"
         />
 
         <CameraRig
@@ -207,6 +273,12 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
           position={mode === 'explore' && selectedPart ? selectedPart.cameraPosition : null}
           resetNonce={cameraResetNonce}
         />
+
+        {/* Selective post-processing bloom + cinematic ACES Filmic tone mapping */}
+        <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType}>
+          <Bloom mipmapBlur levels={3} luminanceThreshold={1.58} intensity={0.48} />
+          <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        </EffectComposer>
       </Canvas>
     </div>
   );
