@@ -3,6 +3,7 @@ import { midiToFrequency } from '../theory/notes';
 import { createEffectChain, type EffectChain } from './effects';
 import { synthesizeKarplusStrongBuffer } from './karplusStrong';
 import { MultiSampleLibrary } from './sampleLibrary';
+import { NaturalNoiseLayer } from './naturalNoises';
 
 type StringPluckListener = (instrumentId: InstrumentId, stringIndex: number, fret: number) => void;
 
@@ -10,6 +11,8 @@ class HybridAudioEngine {
   private ctx: AudioContext | null = null;
   private sampleCache = new Map<string, AudioBuffer | null>();
   private multiSamples = new MultiSampleLibrary();
+  private naturalNoises = new NaturalNoiseLayer();
+  private lastFretByString = new Map<string, number>();
   private chains = new Map<InstrumentId, EffectChain>();
   private roundRobinCounters = new Map<string, number>();
   private masterVolume = 0.72;
@@ -500,6 +503,27 @@ class HybridAudioEngine {
 
     const midi = str.midi + fret;
     const freq = midiToFrequency(midi);
+    const chain = this.getChain(ctx, instrument);
+
+    // Step 6: Quiet natural noises (~-18 dB under the note)
+    this.naturalNoises.triggerAttack(ctx, chain.input, instrument, velocity);
+    const stringKey = `${instrument.id}:${stringIndex}`;
+    const prevFret = this.lastFretByString.get(stringKey);
+    if (
+      instrument.family === 'string' &&
+      str.wound &&
+      prevFret !== undefined &&
+      Math.abs(fret - prevFret) >= 3
+    ) {
+      this.naturalNoises.triggerPositionSqueak(ctx, chain.input, velocity, fret > prevFret);
+    }
+    this.lastFretByString.set(stringKey, fret);
+    this.naturalNoises.triggerRelease(
+      ctx,
+      chain.input,
+      ctx.currentTime + Math.max(0.35, instrument.audio.decay - 0.1),
+      velocity,
+    );
 
     // Step 1: Use exact per-note real recording if loaded (zero pitch shifting)
     if (this.multiSamplesEnabled) {
@@ -515,8 +539,6 @@ class HybridAudioEngine {
     if (this.playSynthesizedVoice(ctx, instrument, freq, instrument.audio.decay, velocity)) {
       return;
     }
-
-    const chain = this.getChain(ctx, instrument);
 
     const cachedSample = this.sampleCache.get(`${instrument.id}:${stringIndex}`);
     if (cachedSample) {
