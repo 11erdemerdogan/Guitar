@@ -75,7 +75,7 @@ export const ROADMAP_CHAPTERS: RoadmapChapter[] = [
     number: 3,
     title: 'Bölüm 3: Gerçek Şarkılara Eşlik',
     subtitle: '4 akorlu popüler şarkılar, metronomla hızlanma ve akor geçiş oyunları.',
-    status: 'coming-soon',
+    status: 'active',
     missionsCount: 8,
   },
   {
@@ -456,8 +456,165 @@ export const CHAPTER_2_MISSIONS: JourneyMission[] = [
   },
 ];
 
+export const CHAPTER_3_MISSIONS: JourneyMission[] = [
+  {
+    id: 'c3-m1-la',
+    number: 1,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'La Majör (A)',
+    subtitle: 'Üç parmak yan yana!',
+    instruction:
+      'La akorunda üç parmak da 2. boşlukta yan yana oturur. Parlayan 3 noktayı 3D gitarda bul ve tüm telleri tara!',
+    friendlyTip:
+      'En üstteki kalın Mi teline vurmadan 5 tel tararsan La sesi çok temiz ve dolgun çıkar.',
+    chordId: 'A',
+    chordLabel: 'La (A)',
+    notes: [
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E', finger: 1 },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A', finger: 2 },
+      { stringIndex: 4, fret: 2, solfege: 'Do#', letter: 'C#', finger: 3 },
+    ],
+  },
+  {
+    id: 'c3-m2-mi',
+    number: 2,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'Mi Majör (E)',
+    subtitle: 'Mim akoruna 1 parmak ekle!',
+    instruction:
+      'Zaten bildiğin Mim (Em) akoruna sadece işaret parmağını (1) ekleyince güçlü ve parlak Mi (E) akorunu elde edersin!',
+    friendlyTip:
+      '6 telin tamamı tınlar — bileğini rahat bırakıp güvenle tara!',
+    chordId: 'E',
+    chordLabel: 'Mi (E)',
+    notes: [
+      { stringIndex: 3, fret: 1, solfege: 'Sol#', letter: 'G#', finger: 1 },
+      { stringIndex: 1, fret: 2, solfege: 'Si', letter: 'B', finger: 2 },
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E', finger: 3 },
+    ],
+  },
+  {
+    id: 'c3-m3-rem',
+    number: 3,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'Re Minör (Dm)',
+    subtitle: 'Sıcak ve duygusal üçgen',
+    instruction:
+      'Re minör en alttaki 4 telde kurulur ve şarkılara çok güzel bir duygusal derinlik katar. 3 parlayan noktayı bul ve tara!',
+    friendlyTip:
+      'Üstteki kalın 2 teli atla — sadece ince 4 teli taraman yeterli.',
+    chordId: 'Dm',
+    chordLabel: 'Rem (Dm)',
+    notes: [
+      { stringIndex: 5, fret: 1, solfege: 'Fa', letter: 'F', finger: 1 },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A', finger: 2 },
+      { stringIndex: 4, fret: 3, solfege: 'Re', letter: 'D', finger: 3 },
+    ],
+  },
+  {
+    id: 'c3-m4-switch-da',
+    number: 4,
+    kind: 'chord-switch',
+    xp: 40,
+    title: 'Geçiş Oyunu: Re ↔ La',
+    subtitle: 'Aynı el hareketiyle hızlan!',
+    instruction:
+      'Re (D) ve La (A) arasında 6 temiz geçiş yap. Her dokunuşta 3D gitardaki şekil değişimini gözünle takip et!',
+    friendlyTip:
+      'İki akorda da işaret parmağın 2. boşlukta kalıyor — bu senin gizli kısayolun.',
+    switchPair: [
+      { id: 'D', solfege: 'Re', letter: 'D' },
+      { id: 'A', solfege: 'La', letter: 'A' },
+    ],
+  },
+  {
+    id: 'c3-m5-emotional-song',
+    number: 5,
+    kind: 'rhythm-strum',
+    xp: 45,
+    title: 'Duygusal Şarkı Eşliği',
+    subtitle: 'Lam → Re → Sol → Do',
+    instruction:
+      'Yavaş ve sıcak bir şarkı yürüyüşü! Başlat’a basıp aşağı–yukarı vuruş oklarıyla eşlik et.',
+    friendlyTip:
+      'Her akorun ilk vuruşunu (1) biraz daha güçlü çalarsan şarkı anında canlılaşır.',
+    chordId: 'Am',
+    strumArrows: ['↓', '↓', '↑', '↓', '↑'],
+    songSequence: [
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+    ],
+  },
+  {
+    id: 'c3-m6-campfire-strum',
+    number: 6,
+    kind: 'rhythm-strum',
+    xp: 50,
+    title: 'Kamp Ateşi Ritmi!',
+    subtitle: '↓ ↓ ↑ ↑ ↓ ↑ kalıbı',
+    instruction:
+      'Gitaristlerin en çok kullandığı efsane ritim! Başlat’a bas ve 6 vuruşluk dalga hareketini dinleyip takip et.',
+    friendlyTip:
+      'Yukarı vuruşlarda bileğini gevşek tut ve sadece en alttaki ince tellere hafifçe dokun.',
+    chordId: 'G',
+    strumArrows: ['↓', '↓', '↑', '↑', '↓', '↑'],
+    songSequence: [
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+    ],
+  },
+  {
+    id: 'c3-m7-pop-marathon',
+    number: 7,
+    kind: 'first-song',
+    xp: 55,
+    title: 'Pop Maratonu: Do → Sol → Lam → Mim',
+    subtitle: '4 akoru kesintisiz çal!',
+    instruction:
+      'Artık gerçek bir gitarist gibi 4 akorlu şarkı çalıyorsun! Vuruş ışıklarını takip edip sonuna kadar git.',
+    friendlyTip:
+      'Geçişlerde bir anlık duraklaman çok normal — sağ elin ritmi tutmaya devam etsin.',
+    chordId: 'C',
+    chordLabel: 'Do → Sol → Lam → Mim',
+    songSequence: [
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+    ],
+  },
+  {
+    id: 'c3-m8-quiz',
+    number: 8,
+    kind: 'chord-quiz',
+    xp: 65,
+    title: 'Bölüm 3 Finali: Şarkı Akorlarını Tanı!',
+    subtitle: 'Yeni öğrendiğin akorları test et',
+    instruction:
+      'Çalınan ve 3D gitarda görünen akoru doğru tahmin et. Bölüm 3’ü tamamla ve bir sonraki bölüme hazırlan!',
+    friendlyTip:
+      'Majör akorlar parlak ve mutlu, minör akorlar (Mim, Lam, Rem) daha sıcak ve duygusal duyulur.',
+    quizChords: [
+      { id: 'A', solfege: 'La', letter: 'A' },
+      { id: 'E', solfege: 'Mi', letter: 'E' },
+      { id: 'Dm', solfege: 'Rem', letter: 'Dm' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+    ],
+  },
+];
+
 export function getChapterMissions(chapterNumber: number): JourneyMission[] {
   if (chapterNumber === 2) return CHAPTER_2_MISSIONS;
+  if (chapterNumber === 3) return CHAPTER_3_MISSIONS;
   return CHAPTER_1_MISSIONS;
 }
 
