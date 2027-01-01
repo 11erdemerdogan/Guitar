@@ -11,10 +11,28 @@ class HybridAudioEngine {
   private sampleCache = new Map<string, AudioBuffer | null>();
   private multiSamples = new MultiSampleLibrary();
   private chains = new Map<InstrumentId, EffectChain>();
+  private roundRobinCounters = new Map<string, number>();
   private masterVolume = 0.72;
   private muted = false;
   private listeners = new Set<StringPluckListener>();
   private activeTimers: number[] = [];
+
+  /**
+   * Step 3: Cycles through 4 subtle round-robin alternate takes per note so
+   * repeated taps never produce the robotic "machine-gun" effect.
+   */
+  private getNextRoundRobinVariant(instrumentId: InstrumentId, midi: number) {
+    const key = `${instrumentId}:${Math.round(midi)}`;
+    const idx = this.roundRobinCounters.get(key) ?? 0;
+    this.roundRobinCounters.set(key, (idx + 1) % 4);
+    const variants = [
+      { detuneCents: 0, filterMul: 1.0, startOffsetSec: 0, gainMul: 1.0 },
+      { detuneCents: -2.4, filterMul: 0.9, startOffsetSec: 0.0018, gainMul: 0.95 },
+      { detuneCents: 2.1, filterMul: 1.12, startOffsetSec: 0, gainMul: 1.03 },
+      { detuneCents: -1.2, filterMul: 0.84, startOffsetSec: 0.0026, gainMul: 0.92 },
+    ];
+    return variants[idx];
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -386,11 +404,13 @@ class HybridAudioEngine {
     ctx: AudioContext,
     instrument: InstrumentDefinition,
     buffer: AudioBuffer,
+    midi: number,
     durationSec: number,
     velocity: number,
   ): void {
     const chain = this.getChain(ctx, instrument);
-    const v = Math.max(0.05, Math.min(1, velocity));
+    const rr = this.getNextRoundRobinVariant(instrument.id, midi);
+    const v = Math.max(0.05, Math.min(1, velocity * rr.gainMul));
     const now = ctx.currentTime;
     const playDur = Math.max(durationSec, Math.min(buffer.duration, 4.5));
 
@@ -411,10 +431,12 @@ class HybridAudioEngine {
       gainDb: number;
       attackSec: number;
     }> = [
-      { weight: softW, filterType: 'lowpass', freq: 1150, gainDb: 0, attackSec: 0.02 },
-      { weight: medW, filterType: 'lowpass', freq: 4200, gainDb: 0, attackSec: 0.006 },
-      { weight: hardW, filterType: 'highshelf', freq: 2400, gainDb: 4.5, attackSec: 0.002 },
+      { weight: softW, filterType: 'lowpass', freq: 1150 * rr.filterMul, gainDb: 0, attackSec: 0.02 },
+      { weight: medW, filterType: 'lowpass', freq: 4200 * rr.filterMul, gainDb: 0, attackSec: 0.006 },
+      { weight: hardW, filterType: 'highshelf', freq: 2400 * rr.filterMul, gainDb: 4.5, attackSec: 0.002 },
     ];
+
+    const startOffset = Math.min(rr.startOffsetSec, Math.max(0, buffer.duration - 0.1));
 
     for (const layer of layers) {
       if (layer.weight < 0.02) continue;
@@ -423,6 +445,8 @@ class HybridAudioEngine {
       source.buffer = buffer;
       // Step 1: exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
       source.playbackRate.value = 1.0;
+      // Step 3: subtle round-robin micro-detune (max ±2.4 cents)
+      source.detune.value = rr.detuneCents;
 
       const filter = ctx.createBiquadFilter();
       filter.type = layer.filterType;
@@ -443,7 +467,7 @@ class HybridAudioEngine {
       source.connect(filter);
       filter.connect(gain);
       gain.connect(chain.input);
-      source.start(now);
+      source.start(now, startOffset);
       source.stop(now + playDur + 0.04);
     }
   }
@@ -470,7 +494,7 @@ class HybridAudioEngine {
     if (this.multiSamplesEnabled) {
       const realBuf = this.multiSamples.getCached(instrument.id, midi);
       if (realBuf) {
-        this.playDecodedSample(ctx, instrument, realBuf, instrument.audio.decay, velocity);
+        this.playDecodedSample(ctx, instrument, realBuf, midi, instrument.audio.decay, velocity);
         return;
       }
       // Queue exact note download immediately so the very next pluck uses the real recording
@@ -543,7 +567,7 @@ class HybridAudioEngine {
       if (Math.abs(freqHz - exactFreq) <= 0.35) {
         const realBuf = this.multiSamples.getCached(instrument.id, midi);
         if (realBuf) {
-          this.playDecodedSample(ctx, instrument, realBuf, durationSec, velocity);
+          this.playDecodedSample(ctx, instrument, realBuf, midi, durationSec, velocity);
           return;
         }
         void this.multiSamples.loadNote(ctx, instrument.id, midi);
