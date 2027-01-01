@@ -55,10 +55,26 @@ export interface PracticeScheduleItem {
   minutes: number;
 }
 
+export interface LessonSection {
+  heading: LocalizedText;
+  content: LocalizedText;
+}
+
+export interface ComparisonTable {
+  headers: LocalizedText[];
+  rows: LocalizedText[][];
+}
+
 export interface LessonStep {
   id: string;
   title: LocalizedText;
   body: LocalizedText;
+  /** Structured multi-paragraph handbook sections for textbook-grade depth */
+  sections?: LessonSection[];
+  /** Optional structured comparison table (e.g. tonewoods, pickups, modes, chord functions) */
+  comparisonTable?: ComparisonTable;
+  /** Checkable mastery criteria for the step */
+  checklist?: LocalizedText[];
   tip?: LocalizedText;
   goal?: LocalizedText;
   /** Interval formula or harmonic explanation shown in Hatalar & Teori tab */

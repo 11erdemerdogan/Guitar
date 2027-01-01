@@ -18,27 +18,32 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
     id: 'caged-diatonic',
     number: 9,
     level: 'advanced',
-    title: { tr: 'CAGED, Diyatonik Akorlar & Fonksiyonel Armoni', en: 'CAGED, Diatonic Chords & Harmonic Function' },
+    title: { tr: 'CAGED, Diyatonik Harmonizasyon & Fonksiyonel Armoni', en: 'CAGED, Diatonic Harmony & Functions' },
     summary: {
-      tr: 'Open Music Theory’den I–ii–iii–IV–V–vi–vii° harmonizasyonu, Tonik/Subdominant/Dominant işlevleri ve CAGED klavye haritası.',
-      en: 'Connect diatonic major harmonization (I–ii–iii–IV–V–vi–vii°), harmonic functions, and CAGED anchors.',
+      tr: 'Open Music Theory’den majör gamın 7 derecesi, Tonik/Predominant/Dominant işlev tablosu ve CAGED bağlantıları.',
+      en: 'Master the 7 diatonic chords of major keys, harmonic functions, and CAGED neck connections.',
     },
-    durationMinutes: 12,
+    durationMinutes: 14,
     sources: [SRC_OMT, SRC_BERKLEE],
     steps: [
       {
         id: 'cg-1',
-        title: { tr: 'Diyatonik Harmonizasyon (Do Majör)', en: 'Diatonic Chords in C Major' },
+        title: { tr: 'Diyatonik Derece ve İşlev Tablosu (C Majör)', en: 'Diatonic Scale Degrees & Functions' },
         body: {
-          tr: 'Majör gamın her derecesi üzerine üçlüler dizdiğinizde şu sabit şablon doğar: I (Maj) – ii (min) – iii (min) – IV (Maj) – V (Maj) – vi (min) – vii° (eksik). Tonik grubu (I, vi) istikrar, Subdominant (ii, IV) hareket, Dominant (V, vii°) güçlü çözüm gerilimi üretir.',
-          en: 'Stacking thirds on each major-scale degree produces: I – ii – iii – IV – V – vi – vii°. Tonic (I, vi) feels like home, Predominant (ii, IV) builds motion, and Dominant (V, vii°) pulls strongly home.',
+          tr: 'Majör gamın her derecesine üçlüler ekleyerek kurulan 7 akor, tüm pop, rock ve caz armonisinin iskeletidir. Bu tabloyu bir kez ezberlediğinizde 12 tonda da aynı Roma rakamlarıyla şarkı analiz edebilirsiniz.',
+          en: 'Harmonizing the major scale yields 7 core chords with distinct functional jobs across every key.',
         },
-        theory: {
-          formula: 'I(C) – ii(Dm) – iii(Em) – IV(F) – V(G) – vi(Am) – vii°(Bdim)',
-          explanation: {
-            tr: 'Herhangi bir tonda akor yürüyüşü analiz ederken bu derece tablosu evrensel anahtardır.',
-            en: 'This Roman-numeral blueprint works in all 12 major keys.',
-          },
+        comparisonTable: {
+          headers: [{ tr: 'Derece', en: 'Degree' }, { tr: 'C Majör', en: 'In C Major' }, { tr: 'Tür', en: 'Quality' }, { tr: 'İşlev', en: 'Function' }],
+          rows: [
+            [{ tr: 'I', en: 'I' }, { tr: 'C / Cmaj7', en: 'C / Cmaj7' }, { tr: 'Majör', en: 'Major' }, { tr: 'Tonik (Ev)', en: 'Tonic' }],
+            [{ tr: 'ii', en: 'ii' }, { tr: 'Dm / Dm7', en: 'Dm / Dm7' }, { tr: 'Minör', en: 'Minor' }, { tr: 'Predominant', en: 'Predominant' }],
+            [{ tr: 'iii', en: 'iii' }, { tr: 'Em / Em7', en: 'Em / Em7' }, { tr: 'Minör', en: 'Minor' }, { tr: 'Tonik (zayıf)', en: 'Tonic' }],
+            [{ tr: 'IV', en: 'IV' }, { tr: 'F / Fmaj7', en: 'F / Fmaj7' }, { tr: 'Majör', en: 'Major' }, { tr: 'Predominant', en: 'Predominant' }],
+            [{ tr: 'V', en: 'V' }, { tr: 'G / G7', en: 'G / G7' }, { tr: 'Dominant', en: 'Dominant' }, { tr: 'Gerilim / Çözüm', en: 'Dominant' }],
+            [{ tr: 'vi', en: 'vi' }, { tr: 'Am / Am7', en: 'Am / Am7' }, { tr: 'Minör', en: 'Minor' }, { tr: 'Göreceli Minör', en: 'Tonic Rel.' }],
+            [{ tr: 'vii°', en: 'vii°' }, { tr: 'Bdim', en: 'Bdim' }, { tr: 'Eksik', en: 'Dim' }, { tr: 'Dominant', en: 'Dominant' }],
+          ],
         },
         chordId: 'C',
         demoProgression: ['C', 'Dm', 'G7', 'C'],
@@ -46,27 +51,20 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
       },
       {
         id: 'cg-2',
-        title: { tr: 'CAGED Bağlantı Noktaları', en: 'CAGED Movable Anchors' },
+        title: { tr: 'CAGED Şekillerini Kök Notalarla Birleştirmek', en: 'Linking CAGED via Root Octaves' },
         body: {
-          tr: 'C, A, G, E ve D açık şekillerinin her biri bir sonraki şekle ortak kök notalar üzerinden bağlanır. Tüm klavyede tek bir gamı ezberlemek yerine bu beş şekli takip edin.',
-          en: 'Each CAGED shape interlocks with its neighbor via shared root notes, mapping chords and scales together.',
+          tr: 'C, A, G, E ve D açık şekilleri klavye boyunca sırayla birbirine geçer. Her şekli tek başına ezberlemek yerine bir şeklin en tiz kök notasının, sonraki şeklin başlangıcı olduğunu görün.',
+          en: 'Treat C–A–G–E–D as one continuous chain linked by shared octave roots across the neck.',
         },
         scale: { rootPc: 0, scaleId: 'major' },
       },
     ],
     quiz: [
       {
-        question: { tr: 'Fonksiyonel armonide hangi derece en güçlü "çözülme gerilimini" taşır?', en: 'Which function carries the strongest pull back to Tonic (I)?' },
-        options: [
-          { tr: 'Dominant (V / V7)', en: 'Dominant (V / V7)' },
-          { tr: 'Tonik (I)', en: 'Tonic (I)' },
-          { tr: 'Göreceli minör (vi)', en: 'Relative minor (vi)' },
-        ],
+        question: { tr: 'Majör tonalitede ii ve IV derecelerinin armonik işlevi nedir?', en: 'What harmonic function do ii and IV serve in a major key?' },
+        options: [{ tr: 'Predominant (hazırlık/hareket)', en: 'Predominant (motion toward V)' }, { tr: 'Yalnızca Tonik', en: 'Tonic only' }, { tr: 'Dominant', en: 'Dominant' }],
         correctIndex: 0,
-        explanation: {
-          tr: 'V7 içindeki triton aralığı doğrudan I akoruna çözülmek ister.',
-          en: 'The tritone inside V7 naturally resolves inward to I.',
-        },
+        explanation: { tr: 'ii ve IV akorları genellikle V dominant gerilimine hazırlık yapar.', en: 'ii and IV typically lead smoothly into V (dominant).' },
       },
     ],
   },
@@ -76,65 +74,45 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
     level: 'advanced',
     title: { tr: 'Modlar: Dorian, Phrygian & Mixolydian', en: 'Modes: Dorian, Phrygian & Mixolydian' },
     summary: {
-      tr: 'Aynı kök notada karakteristik tek bir aralık değişikliğiyle caz, flamenko ve rock renkleri üretin.',
-      en: 'Use modal characteristic notes to shift mood cleanly over the same root pitch.',
+      tr: 'Open Music Theory & Berklee modal perspektifiyle tek bir karakteristik aralık değişiminin tüm atmosferi nasıl dönüştürdüğünü inceleyin.',
+      en: 'Compare modal formulas side-by-side and target each mode’s signature color tone.',
     },
-    durationMinutes: 12,
+    durationMinutes: 14,
     sources: [SRC_OMT, SRC_BERKLEE],
     steps: [
       {
         id: 'mod-1',
-        title: { tr: 'Dorian Modu (Parlak Minör: Doğal 6)', en: 'Dorian Mode (Raised 6th)' },
+        title: { tr: 'Modal Karşılaştırma Tablosu (Karakter Notaları)', en: 'Modal Comparison Table' },
         body: {
-          tr: 'D Dorian, C Majör ile aynı notaları içerir ancak merkez D notasıdır. Doğal minörden tek farkı olan büyük 6 (B notası), Dm7 üzerinde zarif bir funk/caz rengi verir.',
-          en: 'D Dorian shares notes with C major but centers on D. The bright natural 6th (B) shines over Dm7 grooves.',
+          tr: 'Modları yalnızca "C majörün 2. derecesi" olarak ezberlemek doğaçlamada yetmez. Doğru yöntem her modu aynı kök notaya göre hangi karakteristik aralıkla ayrıldığını duymaktır.',
+          en: 'Hear modes in parallel (same root) rather than only relative parents so their emotional colors jump out immediately.',
         },
-        theory: {
-          formula: '1 – 2 – b3 – 4 – 5 – 6 – b7',
-          explanation: { tr: 'Karakteristik nota: Büyük 6 (6).', en: 'Signature color tone: natural 6th.' },
+        comparisonTable: {
+          headers: [{ tr: 'Mod', en: 'Mode' }, { tr: 'Formül', en: 'Formula' }, { tr: 'İmza Nota', en: 'Color Tone' }, { tr: 'Önerilen Akor', en: 'Best Over' }],
+          rows: [
+            [{ tr: 'Dorian', en: 'Dorian' }, { tr: '1-2-b3-4-5-6-b7', en: '1-2-b3-4-5-6-b7' }, { tr: 'Doğal 6', en: 'Natural 6' }, { tr: 'm7 (Dm7)', en: 'm7 (Dm7)' }],
+            [{ tr: 'Phrygian', en: 'Phrygian' }, { tr: '1-b2-b3-4-5-b6-b7', en: '1-b2-b3-4-5-b6-b7' }, { tr: 'b2', en: 'Flat 2' }, { tr: 'm / Esus', en: 'm / E vamp' }],
+            [{ tr: 'Mixolydian', en: 'Mixolydian' }, { tr: '1-2-3-4-5-6-b7', en: '1-2-3-4-5-6-b7' }, { tr: 'b7', en: 'Flat 7' }, { tr: '7 (G7)', en: 'Dom7 (G7)' }],
+          ],
         },
         scale: { rootPc: 2, scaleId: 'dorian' },
       },
       {
         id: 'mod-2',
-        title: { tr: 'Phrygian Modu (Flamenko: b2)', en: 'Phrygian Mode (Signature b2)' },
+        title: { tr: 'E Phrygian & G Mixolydian Uygulaması', en: 'Applying E Phrygian & G Mixolydian' },
         body: {
-          tr: 'E kökünün hemen yarım ses üstündeki Fa (b2) notası Phrygian’ın karanlık İspanyol/flamenko ve metal gerilimini yaratır.',
-          en: 'F sitting a single half-step above E creates Phrygian’s unmistakable Spanish and metal bite.',
-        },
-        theory: {
-          formula: '1 – b2 – b3 – 4 – 5 – b6 – b7',
-          explanation: { tr: 'Karakteristik nota: Bemol 2 (b2).', en: 'Signature color tone: flat 2nd.' },
+          tr: 'E Phrygian’da Fa (b2) notasının Mi köküne sürtünmesini, G Mixolydian’da ise Fa (b7) notasının G7 akoruyla tam kaynaşmasını 3D klavyede duyun.',
+          en: 'Contrast F pulling half-step down to E in Phrygian against F defining the dominant snap of G7 in Mixolydian.',
         },
         scale: { rootPc: 4, scaleId: 'phrygian' },
-      },
-      {
-        id: 'mod-3',
-        title: { tr: 'Mixolydian Modu (Dominant: b7)', en: 'Mixolydian Mode (Signature b7)' },
-        body: {
-          tr: 'G Mixolydian, G7 akorunun tüm notalarını kapsar; majör parlaklıkla blues-rock özgürlüğünü birleştirir.',
-          en: 'G Mixolydian outlines G7 seamlessly—bright major body with a soulful b7.',
-        },
-        theory: {
-          formula: '1 – 2 – 3 – 4 – 5 – 6 – b7',
-          explanation: { tr: 'Karakteristik nota: Bemol 7 (b7).', en: 'Signature color tone: flat 7th.' },
-        },
-        scale: { rootPc: 7, scaleId: 'mixolydian' },
       },
     ],
     quiz: [
       {
-        question: { tr: 'Dorian modunu doğal minörden ayıran karakteristik derece hangisidir?', en: 'Which degree separates Dorian from natural minor?' },
-        options: [
-          { tr: 'Yükseltilmiş (doğal) 6. derece', en: 'Raised (natural) 6th degree' },
-          { tr: 'Bemol 2. derece', en: 'Flat 2nd degree' },
-          { tr: 'Majör 7. derece', en: 'Major 7th degree' },
-        ],
+        question: { tr: 'G7 (Dominant 7) akoru üzerinde en doğal tınlayan mod hangisidir?', en: 'Which mode outlines a G7 dominant chord most naturally?' },
+        options: [{ tr: 'G Mixolydian', en: 'G Mixolydian' }, { tr: 'G Phrygian', en: 'G Phrygian' }, { tr: 'G Locrian', en: 'G Locrian' }],
         correctIndex: 0,
-        explanation: {
-          tr: 'Doğal 6. derece Dorian’ın parlak minör rengini oluşturur.',
-          en: 'The natural 6th defines Dorian’s upbeat minor color.',
-        },
+        explanation: { tr: 'Mixolydian majör 3’lü ve b7 içerdiği için dominant 7 akoruna tam oturur.', en: 'Mixolydian contains both the major 3rd and flat 7th of a dominant chord.' },
       },
     ],
   },
@@ -142,29 +120,38 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
     id: 'attack-and-tone',
     number: 11,
     level: 'advanced',
-    title: { tr: 'Artikülasyon, Attack & Ton Arayışı', en: 'Articulation, Attack & Tone Quest' },
+    title: { tr: 'Artikülasyon, Attack Cihazları & Ton Arayışı', en: 'Articulation, Attack Devices & Tone' },
     summary: {
-      tr: 'Berklee (Thaddeus Hogarth) & Wikibooks: pena yönü, hybrid picking, hammer-on/pull-off, slide, vibrato ve 5-yollu manyetik seçici.',
-      en: 'Shape personal tone with pick direction, hybrid picking, legato, slides, vibrato, and 5-way pickup switching.',
+      tr: 'Berklee (Thaddeus Hogarth) & Wikibooks: pena yönü, hybrid picking, legato teknikleri ve 5-yollu manyetik seçici.',
+      en: 'Sculpt signature tone through pick direction, hybrid picking, legato, slides, and 5-way pickup switching.',
     },
-    durationMinutes: 10,
+    durationMinutes: 12,
     sources: [SRC_BERKLEE, SRC_WIKI],
     steps: [
       {
         id: 'at-1',
-        title: { tr: 'Attack Cihazları & Legato Teknikleri', en: 'Attack Devices & Legato' },
+        title: { tr: 'Attack Cihazları (Hogarth Ton Analizi)', en: 'Attack Devices (Hogarth Method)' },
         body: {
-          tr: 'Thaddeus Hogarth’a göre bir notanın ilk saniyesindeki "attack" çıkarılırsa hangi gitaristin çaldığını anlamak neredeyse imkansızlaşır. Yukarı/aşağı pena vuruşu, hybrid picking (pena + orta/yüzük parmak), hammer-on (yumuşak legato yükseliş), pull-off (tel çekerek iniş) ve slide, kişisel tonunuzu belirleyen asıl araçlardır.',
-          en: 'Hogarth notes that removing a note’s initial attack erases a player’s identity. Combine up/down picking, hybrid picking, hammer-ons, pull-offs, and slides to sculpt your personal voice.',
+          tr: 'Bir gitar notasında ilk saniyedeki atağı çıkarırsanız kimin çaldığını anlamak neredeyse imkansızlaşır. Asıl kişisel ton pahalı pedallarda değil; tele nasıl saldırdığınızdadır (attack).',
+          en: 'Personal tone lives inside the first moment of string attack—long before pedals or amps come into play.',
+        },
+        comparisonTable: {
+          headers: [{ tr: 'Teknik', en: 'Technique' }, { tr: 'Uygulama', en: 'Execution' }, { tr: 'Ton Etkisi', en: 'Sonic Result' }],
+          rows: [
+            [{ tr: 'Up/Down Pick', en: 'Pick Direction' }, { tr: 'Yukarı vs aşağı açı', en: 'Down vs upstroke' }, { tr: 'Belirgin atak farkı', en: 'Articulate contrast' }],
+            [{ tr: 'Hybrid Picking', en: 'Hybrid Picking' }, { tr: 'Pena + m/a parmak', en: 'Pick + m/a fingers' }, { tr: 'Geniş, yaylı doku', en: 'Snappy banjo-like pop' }],
+            [{ tr: 'Hammer-on / Pull-off', en: 'Legato' }, { tr: 'Sol elle çarpma/çekme', en: 'Fretting-hand attack' }, { tr: 'Yumuşak, akıcı geçiş', en: 'Smooth vocal phrasing' }],
+            [{ tr: 'Slide', en: 'Slide' }, { tr: 'Parmağı telde kaydırma', en: 'Glide into target fret' }, { tr: 'İfade dolu glissando', en: 'Expressive pitch sweep' }],
+          ],
         },
         chordId: 'Am7',
       },
       {
         id: 'at-2',
-        title: { tr: '5-Yollu Manyetik Anahtarı (Elektro)', en: '5-Way Pickup Selector (Electric)' },
+        title: { tr: '5-Yollu Manyetik Seçici (Elektro Gitar)', en: '5-Way Pickup Selector' },
         body: {
-          tr: 'Wikibooks’taki 5 pozisyon: (1) Sap manyetiği — sıcak ve yuvarlak solo tonu; (2) Sap + Orta — camsı funk/blues; (3) Orta — dengeli; (4) Orta + Köprü — parlak "quack"; (5) Köprü — keskin, güçlü rock/lead tonu.',
-          en: 'Standard 5-way Strat switching: (1) Neck = warm/round; (2) Neck+Middle = glassy funk; (3) Middle = balanced; (4) Middle+Bridge = bright quack; (5) Bridge = cutting lead.',
+          tr: 'Wikibooks Elektro Gitar rehberindeki 5 standart pozisyon: (1) Sap — sıcak/yuvarlak solo; (2) Sap+Orta — camsı funk; (3) Orta — dengeli; (4) Orta+Köprü — parlak "quack"; (5) Köprü — keskin rock/lead.',
+          en: 'Standard 5-way switching runs from warm neck (1) through glassy out-of-phase funk blends (2 & 4) to cutting bridge lead (5).',
         },
         focusPartId: 'pickups',
         explodeAmount: 0.35,
@@ -172,17 +159,10 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
     ],
     quiz: [
       {
-        question: { tr: 'Hybrid picking tekniğinde hangi araçlar birlikte kullanılır?', en: 'What does hybrid picking combine?' },
-        options: [
-          { tr: 'Pena + sağ elin diğer parmakları (orta/yüzük)', en: 'A pick + right-hand fingers (middle/ring)' },
-          { tr: 'İki pena aynı anda', en: 'Two picks at once' },
-          { tr: 'Sadece sol el tapping', en: 'Left-hand tapping only' },
-        ],
+        question: { tr: 'Elektro gitarda en sıcak ve yuvarlak solo tonu hangi manyetik pozisyonundan alınır?', en: 'Which pickup position generally gives the warmest, roundest solo tone?' },
+        options: [{ tr: 'Sap manyetiği (Neck)', en: 'Neck pickup' }, { tr: 'Köprü manyetiği (Bridge)', en: 'Bridge pickup' }, { tr: 'Jack çıkışı', en: 'Output jack' }],
         correctIndex: 0,
-        explanation: {
-          tr: 'Başparmak-işaret parmağı penayı tutarken orta ve yüzük parmağı ince telleri çeker.',
-          en: 'Pick held by thumb/index while middle and ring fingers pluck upper strings.',
-        },
+        explanation: { tr: 'Sap manyetiği telin ortasına yakın geniş titreşim bölgesini okur.', en: 'The neck pickup senses wider, warmer fundamental string motion.' },
       },
     ],
   },
@@ -192,21 +172,21 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
     level: 'advanced',
     title: { tr: 'Ritmik Çeşitlendirme, ii–V–I & Doğaçlama', en: 'Rhythmic Variation, ii–V–I & Improvisation' },
     summary: {
-      tr: 'Berklee (Hogarth) motivik geliştirme: es/boşluk bırakma, üçlemeler ve chord tone (1-3-5-7) üzerinde bekleme + Dm7→G7→Cmaj7.',
-      en: 'Turn scales into music using space, rhythmic motifs, repetition, and chord-tone resolutions over ii–V–I.',
+      tr: 'Berklee (Hogarth) motivik geliştirme ve Open Music Theory ses iletimi (F→E, B→C triton çözümü) ile müzikal solo kurun.',
+      en: 'Build melodic solos over Dm7–G7–Cmaj7 using rests, motifs, triplets, and tritone voice leading.',
     },
-    durationMinutes: 12,
+    durationMinutes: 14,
     sources: [SRC_BERKLEE, SRC_OMT],
     steps: [
       {
         id: 'jz-1',
-        title: { tr: 'ii–V–I Ses İletimi (Voice Leading)', en: 'ii–V–I Voice Leading (Dm7–G7–Cmaj7)' },
+        title: { tr: 'ii–V–I Ses İletimi (Triton Çözümü)', en: 'ii–V–I Voice Leading' },
         body: {
-          tr: 'Open Music Theory’de belirtildiği gibi G7 içindeki F (b7) yarım ses inerek Cmaj7’nin E (3) notasına, B (3) ise yarım ses çıkarak C (1) notasına çözülür. Bu zıt yönlü yarım ses hareketi en tatmin edici armonik çözümdür.',
-          en: 'In Dm7–G7–Cmaj7, G7’s tritone resolves cleanly: F steps down to E (Cmaj7’s 3rd) while B steps up to C (the root).',
+          tr: 'C majörde Dm7 (ii) → G7 (V) → Cmaj7 (I) yürüyüşü tüm caz ve modern müziğin temel cümlesidir. Sihri, G7 içindeki F (b7) ile B (3) notalarının oluşturduğu gergin tritonun yarım ses adımlarla Cmaj7 içindeki E (3) ve C (1) notalarına çözülmesidir.',
+          en: 'The magic of Dm7–G7–Cmaj7 is guide-tone voice leading: G7’s F (b7) resolves down a half-step to E while B (3) resolves up a half-step to C.',
         },
         drill: {
-          label: { tr: '4 tur dinleyip F→E ve B→C çözümünü takip edin', en: 'Loop 4 times tracking F→E and B→C resolutions' },
+          label: { tr: '4 tur dinleyip F→E ve B→C hareketini takip edin', en: 'Loop 4 times tracking F→E and B→C' },
           targetReps: 4,
           bpm: 68,
         },
@@ -216,27 +196,40 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
       },
       {
         id: 'jz-2',
-        title: { tr: 'Ritmik Çeşitlendirme ile Solo Kurma', en: 'Rhythmic Motif Development' },
+        title: { tr: 'Hogarth’ın 4 Adımlı Solo Geliştirme Yöntemi', en: 'Hogarth’s 4-Step Motif Method' },
         body: {
-          tr: 'Thaddeus Hogarth’ın 4 adımlı yöntemi: (1) Gam notalarının arasına mutlaka es (sessizlik/boşluk) ekleyin. (2) Tek bir ritim motifini (ör. dörtlük + iki sekizlik) tekrarlayın. (3) Süsleyici üçlemeler katın. (4) Uzun beklemeleri akor tonlarında (1, 3, 5 veya 7) yapın.',
-          en: 'Hogarth’s 4 tools to escape scale-exercise solos: (1) Add rests/space. (2) Repeat a short rhythmic motif. (3) Add ornamental triplets. (4) Sustain chord tones (1, 3, 5, 7).',
+          tr: 'Gamları düz çalmak egzersiz gibi duyulur. Bir gam cümlesini müziğe dönüştürmek için şu 4 aracı uygulayın:',
+          en: 'Transform plain scale runs into memorable solos with these four tools:',
         },
+        sections: [
+          {
+            heading: { tr: '1. Es (Boşluk) Bırakın & 2. Ritim Motifi Seçin', en: '1. Add Rests & 2. Rhythmic Motifs' },
+            content: {
+              tr: 'Solodaki sessizlik notalar kadar önemlidir. Basit bir ritim kalıbını (ör. dörtlük + iki sekizlik) seçip aynı kalıbı farklı notalarla tekrarlayın.',
+              en: 'Space gives listeners time to breathe. Repeat a short rhythm like quarter + two eighths across new pitches.',
+            },
+          },
+          {
+            heading: { tr: '3. Üçleme (Triplet) & 4. Akor Tonu Sustain', en: '3. Triplets & 4. Sustain Chord Tones' },
+            content: {
+              tr: 'Ölçü başlarına süsleyici üçlemeler ekleyin. Uzun beklediğiniz (sustain) notaları mutlaka alttaki akorun 1, 3, 5 veya 7. derecelerinden seçin.',
+              en: 'Sprinkle ornamental triplets for swing and sustain chord tones (1, 3, 5, 7) for strong harmonic resolution.',
+            },
+          },
+        ],
+        checklist: [
+          { tr: 'Her 2 ölçüde en az 1 vuruş es (sessizlik) bıraktım', en: 'Left at least 1 beat of rest every 2 bars' },
+          { tr: 'Uzun notalarımı akor tonu (1-3-5-7) üzerinde bitirdim', en: 'Landed sustained notes on chord tones (1-3-5-7)' },
+        ],
         scale: { rootPc: 0, scaleId: 'major' },
       },
     ],
     quiz: [
       {
-        question: { tr: 'Solo atarken uzun sürdürülen (sustain) notalar için en güvenli seçim hangileridir?', en: 'Which notes sound strongest when sustained during a solo?' },
-        options: [
-          { tr: 'Akor tonları (1, 3, 5 veya 7)', en: 'Chord tones (1, 3, 5, or 7)' },
-          { tr: 'Sadece kromatik geçiş notaları', en: 'Only chromatic passing notes' },
-          { tr: 'Her zaman en tiz perde', en: 'Always the highest fret' },
-        ],
+        question: { tr: 'G7 → Cmaj7 çözümünde G7’deki F ve B notaları hangi notalara çözülür?', en: 'In G7 → Cmaj7, where do F and B resolve?' },
+        options: [{ tr: 'F → E ve B → C', en: 'F → E and B → C' }, { tr: 'F → G ve B → A', en: 'F → G and B → A' }, { tr: 'İkisi de D’ye gider', en: 'Both move to D' }],
         correctIndex: 0,
-        explanation: {
-          tr: 'Akor tonları alttaki armoniyle tam uyum içinde tınlar ve cümleye kararlılık verir.',
-          en: 'Chord tones lock smoothly into the underlying harmony.',
-        },
+        explanation: { tr: 'Triton aralığı zıt yönlü yarım ses hareketiyle (F→E, B→C) Cmaj7’ye çözülür.', en: 'The tritone resolves in contrary half-steps into Cmaj7’s root and 3rd.' },
       },
     ],
   },

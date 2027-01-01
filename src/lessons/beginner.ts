@@ -22,68 +22,110 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
     id: 'anatomy-basics',
     number: 1,
     level: 'beginner',
-    title: { tr: 'Anatomi, Akort, Action & Entonasyon', en: 'Anatomy, Tuning, Action & Intonation' },
+    title: { tr: 'Anatomi, Tonewood, Akort, Action & Entonasyon', en: 'Anatomy, Tonewood, Tuning, Action & Intonation' },
     summary: {
-      tr: 'Gitarın sesi nasıl ürettiğini, doğru tel yüksekliğini (action), 12. perde entonasyon kontrolünü ve güvenilir akort tekniğini öğrenin.',
-      en: 'Understand how guitar components shape tone, check string action and 12th-fret intonation, and build reliable tuning habits.',
+      tr: 'Wikibooks Guitar & JustinGuitar Grade 1 Modül 0 temeliyle gitarın tüm parçalarını, ağaç rezonansını, tel yüksekliğini (action), 12. perde entonasyonunu ve akort tekniğini detaylı öğrenin.',
+      en: 'A thorough guide covering guitar anatomy, tonewoods, action, 12th-fret intonation, and reliable tuning habits.',
     },
-    durationMinutes: 12,
+    durationMinutes: 15,
     sources: [SRC_WIKI, SRC_JUSTIN],
     practiceSchedule: [
-      { task: { tr: '3D anatomi parçalarını tek tek inceleme', en: 'Inspect all 3D anatomy parts' }, minutes: 3 },
-      { task: { tr: 'Standart akort (E-A-D-G-B-E) alttan yukarı kontrol', en: 'Tune up to pitch (E-A-D-G-B-E)' }, minutes: 3 },
-      { task: { tr: '12. perde oktav & cızırtı testi (her telde)', en: '12th-fret octave & buzz check per string' }, minutes: 4 },
+      { task: { tr: '3D modelde her parçayı patlatılmış görünümle incele', en: 'Inspect every 3D part in exploded view' }, minutes: 4 },
+      { task: { tr: 'Standart akort (E-A-D-G-B-E) alttan yukarı uygula', en: 'Tune up to pitch (E-A-D-G-B-E)' }, minutes: 4 },
+      { task: { tr: '6 telin her birinde 12. perde entonasyon & cızırtı testi', en: '12th-fret octave & buzz check per string' }, minutes: 4 },
+      { task: { tr: 'Oturma duruşu & sol el bilek açısı kontrolü', en: 'Posture & fretting-wrist alignment check' }, minutes: 3 },
     ],
     steps: [
       {
         id: 'anat-1',
-        title: { tr: 'Gövde, Ağaç & Rezonans Fiziği', en: 'Body, Tonewood & Resonance' },
+        title: { tr: 'Gitar Tipleri & Gövde Ağaçları (Tonewood)', en: 'Guitar Types & Tonewoods' },
         body: {
-          tr: 'Wikibooks kaynaklarına göre gövde üç bölgeden oluşur: üst kasa (upper bout), bel (waist) ve alt kasa (lower bout). Akustik/klasik gitarda ladin (spruce) parlak ve güçlü bir projeksiyon, sedir (cedar) daha sıcak bir ton, maun (mahogany) ise dolgun orta frekanslar üretir. Elektro gitarda gövde şekli ve ağaç türü sustain üzerinde etkilidir, asıl sinyali manyetikler taşır.',
-          en: 'A guitar body consists of upper bout, waist, and lower bout. Spruce tops project brightly, cedar warms the tone, and mahogany emphasizes rich mids. On solid-body electrics, sustain comes from body density while magnetic pickups capture string vibration.',
+          tr: 'Bir gitarın sesi üç temel faktörün birleşimidir: gövde şekli (dreadnought, klasik, solid-body), ağaç türü ve tel yapısı. Wikibooks Guitar el kitabında gövde üç kısma ayrılır: üst kasa (upper bout), bel (waist) ve alt kasa (lower bout).',
+          en: 'Guitar sound comes from three elements: body geometry, wood species (tonewood), and string construction. Every guitar body divides into the upper bout, waist, and lower bout.',
         },
-        goal: {
-          tr: '3D modeli döndürüp gövde, sap ve kafa birleşim yerlerini (heel/joint) inceleyin.',
-          en: 'Orbit the 3D guitar and locate the body, neck joint (heel), and headstock.',
+        sections: [
+          {
+            heading: { tr: '1. Akustik Çelik Tel vs Klasik Naylon Tel', en: '1. Steel-String Acoustic vs Nylon Classical' },
+            content: {
+              tr: 'Çelik telli akustik gitarlar (flat-top) parlak, güçlü ve metalik bir tını verir; pop, folk ve eşlik için idealdir. Klasik (İspanyol) gitarların sapı daha geniştir ve düşük gerginlikli naylon teller kullanır; bu yüzden yeni başlayanların parmak uçlarını daha az yorar ve sıcak, yuvarlak bir ton üretir.',
+              en: 'Steel-string acoustics project brightly and cut through ensembles. Classical guitars use a wider flat neck with lower-tension nylon strings for a warm, mellow sound and gentler fingertip feel.',
+            },
+          },
+          {
+            heading: { tr: '2. Elektro Gitar Manyetikleri', en: '2. Electric Guitar Pickups' },
+            content: {
+              tr: 'Elektro gitarda akustik bir rezonans kutusu yerine dolu gövde (solid body) vardır. Tel titreşimi manyetik bobinlerle elektrik sinyaline çevrilir. Single-coil manyetikler parlak ve net; iki bobinli Humbucker manyetikler dip gürültüsünü kesip daha kalın, sıcak ve yüksek çıkışlı ton üretir.',
+              en: 'Solid-body electrics convert string motion magnetically. Single-coils sound bright and articulate; dual-coil humbuckers cancel hum and drive amplifiers warmer and thicker.',
+            },
+          },
+        ],
+        comparisonTable: {
+          headers: [
+            { tr: 'Ağaç (Tonewood)', en: 'Tonewood' },
+            { tr: 'Kullanım Alanı', en: 'Typical Use' },
+            { tr: 'Ton Karakteri', en: 'Tone Character' },
+          ],
+          rows: [
+            [{ tr: 'Ladin (Spruce)', en: 'Spruce' }, { tr: 'Akustik üst kapak', en: 'Acoustic top' }, { tr: 'Parlak, geniş dinamik aralık', en: 'Bright, strong projection' }],
+            [{ tr: 'Sedir (Cedar)', en: 'Cedar' }, { tr: 'Klasik / fingerstyle', en: 'Classical / fingerstyle' }, { tr: 'Sıcak, yumuşak atak', en: 'Warm, mellow response' }],
+            [{ tr: 'Maun (Mahogany)', en: 'Mahogany' }, { tr: 'Gövde / sap', en: 'Back/sides/neck' }, { tr: 'Dolgun orta frekans, uzun sustain', en: 'Thick mids, strong sustain' }],
+            [{ tr: 'Akçaağaç (Maple)', en: 'Maple' }, { tr: 'Elektro sap / kapak', en: 'Electric neck/top' }, { tr: 'Keskin tiz, sıkı bas', en: 'Snappy highs, tight lows' }],
+            [{ tr: 'Kızılağaç (Alder)', en: 'Alder' }, { tr: 'Strat tipi gövde', en: 'Strat-style body' }, { tr: 'Dengeli, temiz üst-mid', en: 'Balanced across spectrum' }],
+          ],
         },
         instrumentNotes: {
           acoustic: {
-            tr: 'Akustik çelik tellerde gövde içindeki truss rod yüksek tel gerginliğini dengeler; sağ kolunuzu üst kapağa bastırmayın.',
-            en: 'A steel-string truss rod counteracts string tension; keep your forearm light on the top so it resonates freely.',
+            tr: 'Akustik gitarda sağ kolunuzu gövdenin üst kenarına yaslayın, ancak üst kapağı boğmayın.',
+            en: 'Rest your right forearm on the upper edge without pressing heavily on the soundboard.',
           },
           classical: {
-            tr: 'Klasik gitarda naylon tellerin gerginliği düşüktür; çoğu klasik gitarda truss rod bulunmaz ve sol bacakta 45° eğimle tutulur.',
-            en: 'Nylon strings exert lower tension, so most classical guitars omit a truss rod. Angle the neck ~45° on your left leg.',
+            tr: 'Klasik gitarda gitarı sol bacağınıza koyup sapı ~45° yukarı eğmek tüm perdelere dik açıyla ulaşmanızı sağlar.',
+            en: 'Rest on your left leg at a ~45° angle so your left wrist stays straight.',
           },
           electric: {
-            tr: 'Manyetikler bobin ve mıknatısla tel titreşimini elektrik sinyaline çevirir. Single-coil parlak ve net; Humbucker gürültüsüz ve kalındır.',
-            en: 'Single-coil pickups deliver bright snap; dual-coil humbuckers cancel hum with warmer, thicker output.',
+            tr: 'İnce tel ve düşük action sayesinde bend ve hızlı legato teknikleri çok daha az güç ister.',
+            en: 'Thinner strings and lower action make bends and legato require less pressure.',
           },
           bass: {
-            tr: 'Bas gitar standart gitardan bir oktav pes (E1-A1-D2-G2) akort edilir ve uzun skala (genellikle 34 inç) kalın tellerin temiz tınlamasını sağlar.',
-            en: 'Bass is tuned one octave below guitar (E1-A1-D2-G2) with a longer scale length for tight low-end pitch.',
+            tr: 'Bas gitarda standart 4 tel (E1-A1-D2-G2) gitardan bir oktav pestir; mutlaka dengeli bir askı kullanın.',
+            en: '4-string bass sits one octave lower than guitar; always support its weight with a strap.',
           },
         },
         explodeAmount: 0.72,
       },
       {
         id: 'anat-2',
-        title: { tr: 'Action (Tel Yüksekliği) & Entonasyon', en: 'Action & 12th-Fret Intonation' },
+        title: { tr: 'Action (Tel Yüksekliği) & 12. Perde Entonasyonu', en: 'Action & 12th-Fret Intonation' },
         body: {
-          tr: 'Action, tellerin perde çubuklarına olan yüksekliğidir. Çok yüksekse bare akorlar parmakları yorar; çok alçaksa teller cızırdar (fret buzz). Entonasyon ise gitarın tüm klavyede doğru tınlamasıdır: boş teli çalın, ardından aynı telin 12. perdesini çalın. İkisi tam bir oktav ve akortlu olmalıdır. Eğer 12. perde tiz kalıyorsa köprü eşiği (saddle) saptan uzaklaştırılır.',
-          en: 'Action is the height of strings above the frets. Too high causes fatigue; too low causes fret buzz. Intonation ensures accuracy up the neck: compare the open string against fret 12. If fret 12 reads sharp, move the bridge saddle slightly back.',
+          tr: 'Wikibooks bakım bölümüne göre iki ayar çalım konforunu doğrudan belirler: Action ve Entonasyon. Akordu doğru bir gitar bile entonasyonu bozuksa 5. perdeden sonra akortsuz tınlar.',
+          en: 'Two setup concepts determine whether a guitar feels effortless and sounds in tune everywhere: Action and Intonation.',
         },
+        sections: [
+          {
+            heading: { tr: 'Action (Tel Yüksekliği) Testi', en: 'Checking Action' },
+            content: {
+              tr: 'Tellerin perde çubuklarına olan dikey mesafesidir. Action çok yüksekse özellikle 1.–5. perdelerde bare akorlar elinizi çabuk yorar. Çok alçaksa teller titreşirken diğer perdelere çarpar ve cızırdar (fret buzz). Elektro gitarda köprü vidalarıyla kolayca ayarlanır; akustikte luthier eşik altını düzeltir.',
+              en: 'Action is string height over frets. Too high causes hand fatigue on barre chords; too low creates fret buzz. Adjustable via bridge screws on electrics; adjusted at the saddle by a luthier on acoustics.',
+            },
+          },
+          {
+            heading: { tr: 'Entonasyon Kontrolü (3 Adım)', en: '3-Step Intonation Check' },
+            content: {
+              tr: '1) Her teli boş olarak akort cihazıyla tam akortlayın. 2) Aynı telin 12. perdesine hafifçe basıp çalın (veya 12. perde doğal armoniğini dinleyin). 3) 12. perde tiz (sharp) çıkıyorsa tel çok kısadır — köprü eşiğini saptan uzaklaştırın; pes (flat) çıkıyorsa sapa yaklaştırın.',
+              en: '1) Tune the open string accurately. 2) Play fret 12 cleanly and read your tuner. 3) If fret 12 is sharp, lengthen the string by moving the saddle away from the neck; if flat, move it closer.',
+            },
+          },
+        ],
         theory: {
           formula: 'f(n) = f₀ × 2^(n/12)  |  n = 12 → 2 × f₀',
           explanation: {
-            tr: '12. perde telin titreşen boyunu tam yarıya indirir; bu nedenle frekans tam 2 katına çıkar.',
-            en: 'Fret 12 divides the vibrating string exactly in half, doubling its frequency.',
+            tr: '12. perde tel uzunluğunu tam yarıya böler; fiziksel olarak boş telin tam iki katı frekans (1 oktav) vermelidir.',
+            en: 'Fret 12 halves the vibrating string length, doubling frequency to an exact octave.',
           },
         },
         challenge: {
           type: 'part',
           prompt: { tr: 'Sıra Sende: 3D modelde Köprü (Bridge) parçasına tıklayın.', en: 'Your Turn: Click the Bridge on the 3D guitar.' },
-          hint: { tr: 'Entonasyon vidalarının ve tel bağlama bloğunun olduğu parça.', en: 'Where the saddle and string anchors live on the lower bout.' },
           targetPartId: 'bridge',
         },
         focusPartId: 'bridge',
@@ -91,68 +133,62 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
       },
       {
         id: 'anat-3',
-        title: { tr: 'Parmak Ucu Acısı, Nasır ve Doğru Basış', en: 'Finger Pain, Calluses & Clean Fretting' },
+        title: { tr: 'Standart Akort, Üst Eşik & Parmak Sağlığı', en: 'Standard Tuning, Nut Slots & Finger Health' },
         body: {
-          tr: 'JustinGuitar Grade 1’de vurgulandığı gibi ilk haftalarda parmak uçlarının ağrıması tamamen normaldir. Uzun tek seanslar yerine günde 15–20 dakikalık düzenli pratik nasırların güvenle oluşmasını sağlar. Temiz ses için parmağınızı perde boşluğunun ortasına değil, metal çubuğun hemen gerisine dik açıyla koyun.',
-          en: 'Sore fingertips are normal early on. Short daily 15–20 minute sessions build calluses much faster than one long weekend session. Fretting right behind the metal fret wire minimizes required finger pressure.',
+          tr: 'JustinGuitar Grade 1 Modül 0’ın ilk kuralı: Her pratikten önce akort yapın! Akortsuz gitar kulağınızı yanlış eğitir.',
+          en: 'Rule #1 of beginner training: always tune before practicing. Playing out of tune trains your ear incorrectly.',
         },
-        mistakes: [
+        sections: [
           {
-            problem: { tr: 'Tel cızırtısı ve parmakların gereğinden fazla sıkılması', en: 'Fret buzz & squeezing too hard' },
-            fix: { tr: 'Başparmağı sapın arkasına ortalayın ve sadece sesi temiz çıkaracak kadar hafif basınç uygulayın.', en: 'Center your thumb behind the neck and use only the minimum pressure needed for a clear ring.' },
+            heading: { tr: 'Güvenilir Akort Rutini (E–A–D–G–B–E)', en: 'Reliable Tuning Routine' },
+            content: {
+              tr: 'Kalından inceye tel isimleri: E2 (Mi) – A2 (La) – D3 (Re) – G3 (Sol) – B3 (Si) – E4 (Mi). Akort ederken notaya daima biraz gevşekten (pest) yukarı doğru sıkarak yaklaşın. Böylece burgu dişlilerindeki boşluk kilitlenir. Üst eşik (nut) oluklarına kurşun kalem grafiti sürmek telin takılmasını önler.',
+              en: 'From thickest to thinnest: E2–A2–D3–G3–B3–E4. Always tune UP into pitch from slightly flat to remove gear slack. Light pencil graphite in nut grooves stops strings from binding.',
+            },
           },
+          {
+            heading: { tr: 'İlk Haftalarda Parmak Acısını Yönetme', en: 'Managing Early Fingertip Soreness' },
+            content: {
+              tr: 'Günde 15–20 dakikalık düzenli seanslar, haftada bir 2 saatlik seanstan kat kat verimlidir. Parmağınızı perde boşluğunun ortasına değil, metal perde çubuğunun hemen gerisine koyarsanız %40 daha az güçle cızırtısız ses alırsınız.',
+              en: 'Daily 15–20 minute sessions build protective calluses faster and safer than long weekend marathons. Fretting right behind the fret wire takes far less pressure.',
+            },
+          },
+        ],
+        checklist: [
+          { tr: 'Tüm 6 tel (E-A-D-G-B-E) alttan yukarı sıkarak akortlandı', en: 'All 6 strings tuned upward to pitch' },
+          { tr: 'Her telin 12. perdesi boş telle aynı oktavı veriyor', en: '12th fret matches open string octave' },
+          { tr: 'Parmağımı metal perde çubuğunun hemen gerisine dik basabiliyorum', en: 'I can fret cleanly right behind each fret wire' },
         ],
         challenge: {
           type: 'note',
-          prompt: { tr: 'Sıra Sende: En kalın telde (T1) 3. perdeye (Sol / G) tıklayın.', en: 'Your Turn: Click fret 3 (G) on the lowest E string.' },
+          prompt: { tr: 'Sıra Sende: En kalın E telinde (T1) 3. perdeye (Sol / G) tıklayın.', en: 'Your Turn: Click fret 3 (G) on the lowest E string.' },
           targetStringIndex: 0,
           targetFret: 3,
         },
         focusPartId: 'frets',
         explodeAmount: 0.12,
       },
-      {
-        id: 'anat-4',
-        title: { tr: 'Güvenilir Akort & Üst Eşik Bakımı', en: 'Reliable Tuning & Nut Slots' },
-        body: {
-          tr: 'Tellerin üst eşik (nut) oluklarında sıkışması akort kaçmasının en yaygın nedenidir. Her pratik öncesi akort yaparken notaya daima alttan (gevşekten) yukarı doğru sıkarak yaklaşın. (İpucu: Bir yumuşak kurşun kalemin grafiti üst eşik oluklarını kayganlaştırır.)',
-          en: 'Strings sticking in nut slots cause many tuning issues. Always tune UP into pitch from slightly flat so gears stay taut. (Tip: soft pencil graphite lightly lubricates nut slots.)',
-        },
-        challenge: {
-          type: 'part',
-          prompt: { tr: 'Sıra Sende: 3D modelde Kafa (Headstock) bölgesine tıklayın.', en: 'Your Turn: Click the Headstock on the 3D model.' },
-          targetPartId: 'headstock',
-        },
-        focusPartId: 'headstock',
-        explodeAmount: 0.18,
-      },
     ],
     quiz: [
       {
-        question: { tr: 'Gitarın 12. perdesi boş tele göre tiz (sharp) çalıyorsa sorun nedir?', en: 'If fret 12 sounds sharp compared to the open string, what needs adjusting?' },
+        question: { tr: '12. perde boş tele göre tiz (sharp) çıkıyorsa nasıl düzeltilir?', en: 'If fret 12 is sharp vs the open string, how is it fixed?' },
         options: [
-          { tr: 'Entonasyon (köprü eşiği biraz geriye alınmalı)', en: 'Intonation (move bridge saddle slightly back)' },
-          { tr: 'Pickguard değiştirilmeli', en: 'Replace the pickguard' },
-          { tr: 'Sadece yeni pena kullanılmalı', en: 'Use a thinner pick' },
+          { tr: 'Köprü eşiği (saddle) saptan biraz geriye alınır', en: 'Move the bridge saddle slightly away from the neck' },
+          { tr: 'Pickguard değiştirilir', en: 'Replace the pickguard' },
+          { tr: 'Pena açısı değiştirilir', en: 'Angle the pick differently' },
         ],
         correctIndex: 0,
-        explanation: {
-          tr: 'Entonasyon ayarı köprü eşiğinin yatay mesafesini ayarlayarak klavye boyunca akordu eşitler.',
-          en: 'Adjusting saddle length corrects intonation across all frets.',
-        },
+        explanation: { tr: 'Teli hafifçe uzatmak 12. perdenin tizliğini düşürüp boş telle eşitler.', en: 'Lengthening the string flattens fret 12 back into tune.' },
       },
       {
-        question: { tr: 'Akort yaparken en kararlı yöntem hangisidir?', en: 'Which tuning habit holds pitch best?' },
+        question: { tr: 'Üst eşik (nut) oluklarında tel sıkışmasını önlemek için hangi ev yöntemi kullanılır?', en: 'What simple household trick lubricates sticky nut slots?' },
         options: [
-          { tr: 'Notaya yukarıdan gevşeterek inmek', en: 'Tune down from sharp' },
-          { tr: 'Notaya alttan (gevşekten) sıkarak çıkmak', en: 'Always tune up from slightly flat' },
-          { tr: 'Haftada sadece bir kez akort etmek', en: 'Tune only once a week' },
+          { tr: 'Yumuşak kurşun kalem grafiti', en: 'Soft pencil graphite' },
+          { tr: 'Su sürmek', en: 'Water droplets' },
+          { tr: 'Yapıştırıcı sürmek', en: 'Glue' },
         ],
-        correctIndex: 1,
-        explanation: {
-          tr: 'Alttan yukarı sıkarak gelmek burgu dişlilerindeki boşluğu alır.',
-          en: 'Tuning upward eliminates gear slack in the tuning machines.',
-        },
+        correctIndex: 0,
+        explanation: { tr: 'Grafit kuru ve güvenli bir kayganlaştırıcı olarak akort kararlılığını artırır.', en: 'Graphite acts as a dry lubricant so strings slide smoothly when tuning.' },
       },
     ],
   },
@@ -162,94 +198,103 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
     level: 'beginner',
     title: { tr: '8 Temel Açık Akor (JustinGuitar Grade 1)', en: '8 Essential Open Chords (Grade 1)' },
     summary: {
-      tr: 'D, A, E, Em, Am, C, G ve Dm açık akorlarını 2D şemalar, parmak açıları ve tek-tel netlik testleriyle öğrenin.',
-      en: 'Master D, A, E, Em, Am, C, G, and Dm with 2D diagrams, finger angles, and single-string clarity checks.',
+      tr: 'D, A, E, Em, Am, C, G ve Dm akorlarının her birini tel-tel parmak yerleşimi, susturma kuralları ve 1 Dakika Geçişleriyle öğrenin.',
+      en: 'Detailed finger-by-finger instruction for D, A, E, Em, Am, C, G, and Dm with muting rules and 1-Minute Changes.',
     },
-    durationMinutes: 15,
-    sources: [SRC_JUSTIN, SRC_WIKI],
+    durationMinutes: 18,
+    sources: [SRC_JUSTIN, SRC_WIKI, SRC_OMT],
     practiceSchedule: [
-      { task: { tr: 'Her akorda tek tek tel kontrolü (cızırtı yok)', en: 'Single-string clarity test per chord' }, minutes: 5 },
-      { task: { tr: '1 Dakika Geçiş: D ↔ A (hedef 30+)', en: '1-Min Changes: D ↔ A (goal 30+)' }, minutes: 3 },
-      { task: { tr: '1 Dakika Geçiş: Em ↔ Am (hedef 30+)', en: '1-Min Changes: Em ↔ Am (goal 30+)' }, minutes: 3 },
-      { task: { tr: 'Temel 4 vuruşlu şarkı eşliği', en: '4-beat song accompaniment' }, minutes: 5 },
+      { task: { tr: 'Her akor için tel-tel netlik testi (arpej çekerek)', en: 'String-by-string clarity test per chord' }, minutes: 5 },
+      { task: { tr: '1 Dakika Geçiş: D ↔ A ve E ↔ Am', en: '1-Min Changes: D ↔ A and E ↔ Am' }, minutes: 5 },
+      { task: { tr: '1 Dakika Geçiş: Am ↔ C ve G ↔ C', en: '1-Min Changes: Am ↔ C and G ↔ C' }, minutes: 5 },
+      { task: { tr: '2 akorlu şarkıda 4/4 eşlik', en: '2-chord song accompaniment' }, minutes: 5 },
     ],
     steps: [
       {
-        id: 'oc-d',
-        title: { tr: 'D Majör & Ortak Parmak (Anchor)', en: 'D Major & Anchor Finger' },
+        id: 'oc-d-a',
+        title: { tr: 'Aşama 1: D & A Majör (Ortak İşaret Parmağı)', en: 'Stage 1: D & A Major (Anchor Finger)' },
         body: {
-          tr: 'JustinGuitar Grade 1 ilk olarak D ve A akorlarını öğretir çünkü aralarında işaret parmağı (1) ortak bir bağlantı kurar. D akorunda G-2 (1), ince E-2 (2) ve B-3 (3) perdelerine basın. Kalın E ve A telleri (×) çalınmaz; taramayı 4. telden (D) başlatın.',
-          en: 'Start with D and A—they share finger 1 as an anchor! For D: G-2 (1), high E-2 (2), B-3 (3). Skip E and A strings (×).',
+          tr: 'JustinGuitar Grade 1 Modül 1’in temeli D ve A akorlarıdır çünkü yüzlerce şarkıyı hemen çalmanızı sağlar ve işaret parmağı (1) ikisinde de G telinde ortak rehber görevi görür.',
+          en: 'D and A are the cornerstone first chords—they unlock dozens of songs immediately while sharing finger 1 on the G string as a pivot.',
         },
+        sections: [
+          {
+            heading: { tr: 'D Majör (Sadece ince 4 tel: × × O 1 3 2)', en: 'D Major (Top 4 strings only)' },
+            content: {
+              tr: '• İşaret (1): G teli 2. perde (A notası)\n• Orta (2): ince E teli 2. perde (F# notası)\n• Yüzük (3): B teli 3. perde (D notası)\n• Kalın E ve A telleri (×) çalınmaz; taramayı 4. telden (D) başlatın.',
+              en: '• Finger 1: G fret 2 (A)\n• Finger 2: high E fret 2 (F#)\n• Finger 3: B fret 3 (D)\n• Skip low E & A (×); strum from open D.',
+            },
+          },
+          {
+            heading: { tr: 'A Majör (5 tel: × O 1 2 3 O)', en: 'A Major (5 strings)' },
+            content: {
+              tr: '• İşaret (1): G teli 2. perde — dikkat: JustinGuitar orta boşluğu korumak için 1. parmağı D yerine G teline yerleştirmeyi önerir!\n• Orta (2): D teli 2. perde\n• Yüzük (3): B teli 2. perde. Kalın E teli susturulur (×).',
+              en: '• Place fingers compactly across D, G, and B at fret 2 (or anchor finger 1 on G fret 2 so D↔A switches glide effortlessly). Mute low E (×).',
+            },
+          },
+        ],
         theory: {
-          formula: '1 – 3 – 5  (D – F# – A)',
+          formula: 'D: D–F#–A (1–3–5)  |  A: A–C#–E (1–3–5)',
           explanation: {
-            tr: 'Majör üçlü F#, ince E telinin 2. perdesinde yer alır ve parlak rengi verir.',
-            en: 'F# on the high E string defines D major’s bright sound.',
+            tr: 'Her iki majör triad da altta Majör 3’lü (4 yarım ses), üstte Minör 3’lü (3 yarım ses) içerir.',
+            en: 'Both major triads stack a major 3rd (4 semitones) under a minor 3rd (3 semitones).',
           },
         },
         oneMinuteChange: { chordA: 'D', chordB: 'A', targetChanges: 30 },
         chordId: 'D',
       },
       {
-        id: 'oc-a',
-        title: { tr: 'A Majör (Kompakt Parmak Dizilimi)', en: 'A Major (Stacked Fingers)' },
-        body: {
-          tr: 'D, G ve B tellerinin 2. perdesine işaret (1), orta (2) ve yüzük (3) parmaklarınızı yerleştirin. En kalın E teli susturulur (×). D↔A geçişinde 1. parmağınızı G telinde kaydırmayı deneyin.',
-          en: 'Stack fingers on D, G, and B at fret 2, muting low E (×). Keep finger 1 close to the G string when switching D↔A.',
-        },
-        chordId: 'A',
-      },
-      {
         id: 'oc-e-em',
-        title: { tr: 'E Majör & Em (1 Parmaklık Fark)', en: 'E Major & Em (1-Finger Difference)' },
+        title: { tr: 'Aşama 2: E Majör & Em (Tek Parmaklık Dönüşüm)', en: 'Stage 2: E Major & Em (1-Finger Shift)' },
         body: {
-          tr: 'E majör ve Em arasındaki tek fark işaret parmağıdır (G teli 1. perde). Em’den E’ye geçerken sadece işaret parmağını koyup kaldırarak iki temel akoru birden kazanırsınız. Tüm 6 tel tınlar.',
-          en: 'The only difference between Em and E is your index finger on G fret 1! Both chords ring all 6 strings open and bold.',
+          tr: 'Tüm 6 telin dolgunça tınladığı en güçlü açık akor çiftidir. Em’den E’ye geçerken yalnızca işaret parmağını G telinin 1. perdesine indirip kaldırırsınız.',
+          en: 'Both chords ring all 6 strings open. The only difference is placing or lifting finger 1 on G fret 1.',
         },
-        theory: {
-          formula: 'E: 1-3-5 (E-G#-B)  |  Em: 1-b3-5 (E-G-B)',
-          explanation: {
-            tr: 'Tek bir yarım seslik fark (G# → G) akorun ruh halini parlaktan hüzünlüye çevirir.',
-            en: 'Lowering the 3rd by one half-step (G# → G) turns major into minor.',
-          },
+        comparisonTable: {
+          headers: [{ tr: 'Akor', en: 'Chord' }, { tr: 'Notalar (1–3–5)', en: 'Notes' }, { tr: '3. Derece', en: '3rd' }, { tr: 'Hissiyat', en: 'Mood' }],
+          rows: [
+            [{ tr: 'E Majör', en: 'E Major' }, { tr: 'E – G# – B', en: 'E – G# – B' }, { tr: 'G# (M3)', en: 'G# (M3)' }, { tr: 'Parlak, güçlü', en: 'Bright, heroic' }],
+            [{ tr: 'Em (Minör)', en: 'Em (Minor)' }, { tr: 'E – G – B', en: 'E – G – B' }, { tr: 'G (m3)', en: 'G (m3)' }, { tr: 'Sıcak, hüzünlü', en: 'Warm, reflective' }],
+          ],
         },
         oneMinuteChange: { chordA: 'E', chordB: 'Am', targetChanges: 30 },
         chordId: 'E',
       },
       {
         id: 'oc-am-c',
-        title: { tr: 'Am & C Majör (Ortak İki Parmak)', en: 'Am & C Major (Two Shared Fingers)' },
+        title: { tr: 'Aşama 3: Am & C Majör (İki Ortak Parmak)', en: 'Stage 3: Am & C Major (Two Anchors)' },
         body: {
-          tr: 'Am ve C arasında 1. (B-1) ve 2. (D-2) parmaklar hiç yer değiştirmez! Sadece yüzük parmağınız (3) G-2 ile A-3 arasında hareket eder. Kalın E teli her iki akorda da susturulur.',
-          en: 'Fingers 1 (B-1) and 2 (D-2) stay completely planted between Am and C! Only finger 3 hops between G-2 and A-3.',
+          tr: 'Am akorunda D-2 (2), G-2 (3), B-1 (1) basılır. C akoruna geçerken 1. (B-1) ve 2. (D-2) parmaklarınız KLAVYEDE SABİT KALIR; sadece 3. parmak G-2’den A-3’e zıplar.',
+          en: 'Keep fingers 1 (B-1) and 2 (D-2) completely planted between Am and C; only finger 3 jumps from G-2 to A-3.',
         },
-        chordId: 'C',
+        checklist: [
+          { tr: 'Am’de kalın E teli (×) susturuldu', en: 'Low E string muted on Am' },
+          { tr: 'C’de ince E teli cızırtısız ve açık tınlıyor', en: 'High E rings clearly on C' },
+          { tr: 'Am ↔ C geçişinde 1. ve 2. parmak kalkmıyor', en: 'Fingers 1 & 2 stay anchored during Am ↔ C' },
+        ],
         oneMinuteChange: { chordA: 'Am', chordB: 'C', targetChanges: 30 },
+        chordId: 'C',
       },
       {
         id: 'oc-g-dm',
-        title: { tr: 'G Majör & Dm (8 Akor Tamamlandı)', en: 'G Major & Dm (Full Set of 8)' },
+        title: { tr: 'Aşama 4: G Majör & Dm (8’li Set Tamam)', en: 'Stage 4: G Major & Dm (Complete Set of 8)' },
         body: {
-          tr: 'G majör 6 telin tamamıyla dolgun tınlar; Dm (Re minör) ise ince 4 telde üçgen bir şekil kurar (G-2, B-3, ince E-1). Bu 8 açık akorla yüzlerce pop, rock ve folk şarkısını çalabilirsiniz.',
-          en: 'G rings big across all 6 strings; Dm creates a tight triangle on the top 4 strings. These 8 open chords unlock hundreds of songs.',
+          tr: 'G majörde 3. perdedeki kalın ve ince E telleri iki oktavlık bir Sol (G) çerçevesi kurar. Dm (Re Minör) ise ince 4 telde üçgen bir şekil oluşturur (G-2, B-3, ince E-1).',
+          en: 'G spans two octaves across the outer E strings; Dm forms a tight triangle on the top 4 strings (G-2, B-3, E-1).',
         },
         chordId: 'Dm',
       },
     ],
     quiz: [
       {
-        question: { tr: 'E majör ile Em (Mi minör) arasındaki tek nota farkı nedir?', en: 'What single note separates E major from E minor?' },
+        question: { tr: 'Am ↔ C geçişinde hangi parmaklar klavyeden kalkmadan sabit kalır?', en: 'Which fingers stay anchored between Am and C?' },
         options: [
-          { tr: 'G# (majör 3’lü) yerine G (minör 3’lü)', en: 'G# (major 3rd) lowered to G (minor 3rd)' },
-          { tr: 'Kök nota E yerine F', en: 'Root E raised to F' },
-          { tr: 'Beşli B yerine C', en: 'Fifth B raised to C' },
+          { tr: 'İşaret (1) ve Orta (2) parmaklar', en: 'Index (1) and Middle (2)' },
+          { tr: 'Yüzük (3) ve Serçe (4) parmaklar', en: 'Ring (3) and Pinky (4)' },
+          { tr: 'Tüm parmaklar havaya kalkar', en: 'All fingers lift off' },
         ],
         correctIndex: 0,
-        explanation: {
-          tr: '3. derecenin yarım ses pesleşmesi her majör triadı minöre çevirir.',
-          en: 'Lowering the 3rd by one semitone converts any major triad into minor.',
-        },
+        explanation: { tr: 'Her iki akorda da B-1 (1) ve D-2 (2) birebir aynı yerdedir.', en: 'Both chords share B-1 and D-2 identically.' },
       },
     ],
   },
@@ -257,26 +302,27 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
     id: 'chord-transitions',
     number: 3,
     level: 'beginner',
-    title: { tr: 'Akor Geçişleri, 1 Dakika Egzersizi & Rutin', en: 'Chord Changes, 1-Min Drill & Routine' },
+    title: { tr: 'Akor Geçişleri & Günlük 20 Dk Pratik Rutini', en: 'Chord Transitions & 20-Min Daily Routine' },
     summary: {
-      tr: 'JustinGuitar’ın ünlü 1 Dakika Akor Değişim yöntemi ve günlük 20 dakikalık çalışma programıyla hızlanın.',
-      en: 'Accelerate smooth switching using the 1-Minute Changes drill and a structured 20-minute daily routine.',
+      tr: 'Open Music Theory işlevsel armonisi ve JustinGuitar’ın 20 dakikalık çalışma şablonuyla kesintisiz şarkı eşliğine geçin.',
+      en: 'Combine functional harmony with a proven 20-minute daily practice plan for seamless song playing.',
     },
-    durationMinutes: 10,
+    durationMinutes: 12,
     sources: [SRC_JUSTIN, SRC_OMT],
     practiceSchedule: [
-      { task: { tr: 'Isınma ve akort kontrolü', en: 'Warmup & tuning check' }, minutes: 2 },
-      { task: { tr: '1 Dakika Geçiş: G ↔ C & C ↔ D', en: '1-Min Changes: G ↔ C & C ↔ D' }, minutes: 5 },
-      { task: { tr: 'Em → G → D → C kesintisiz metronomlu döngü', en: 'Continuous Em → G → D → C loop' }, minutes: 8 },
-      { task: { tr: 'Serbest şarkı / keyifli çalım', en: 'Fun song play-along' }, minutes: 5 },
+      { task: { tr: 'Akort + 1 dk parmak ısıtma', en: 'Tune + 1-min finger warmup' }, minutes: 2 },
+      { task: { tr: '1 Dakika Geçiş: G ↔ C (30+)', en: '1-Min Changes: G ↔ C (30+)' }, minutes: 4 },
+      { task: { tr: '1 Dakika Geçiş: C ↔ D (30+)', en: '1-Min Changes: C ↔ D (30+)' }, minutes: 4 },
+      { task: { tr: 'I–V–vi–IV yürüyüşü (metronomlu)', en: 'I–V–vi–IV loop with metronome' }, minutes: 5 },
+      { task: { tr: 'Sevdiğiniz 1 şarkıyla eşlik', en: 'Play along to 1 favorite song' }, minutes: 5 },
     ],
     steps: [
       {
         id: 'tr-1',
-        title: { tr: '1 Dakika Geçiş Kuralı (Hedef: 30–60)', en: 'The 1-Minute Changes Rule (Goal: 30–60)' },
+        title: { tr: '1 Dakika Geçiş Protokolü (G ↔ C)', en: '1-Minute Changes Protocol (G ↔ C)' },
         body: {
-          tr: 'Kronometreyi 60 saniyeye kurun ve iki akor arasında mümkün olduğunca temiz gidip gelin. 30 geçişe ulaştığınızda temel akıcılığa, 60 geçişe ulaştığınızda şarkı hızına hazırsınız demektir.',
-          en: 'Set a 60-second timer and alternate cleanly between two chords. Hitting 30/min unlocks basic fluency; 60/min feels effortless in real songs.',
+          tr: '60 saniyelik kronometreyi başlatın ve her TEMİZ geçişte +1 butonuna basın. Hızlı ama kirli çalmak kas hafızasını yanlış eğitir; "yavaş = akıcı, akıcı = hızlı".',
+          en: 'Start the 60s timer and tap +1 only for CLEAN switches. Slow practice builds accurate muscle memory: slow is smooth, smooth is fast.',
         },
         oneMinuteChange: { chordA: 'G', chordB: 'C', targetChanges: 30 },
         chordId: 'G',
@@ -285,16 +331,16 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
       },
       {
         id: 'tr-2',
-        title: { tr: 'Klasik Yürüyüş: I – V – vi – IV (C–G–Am–F)', en: 'Classic Loop: I – V – vi – IV (C–G–Am–F)' },
+        title: { tr: 'İşlevsel Armoni: I – V – vi – IV', en: 'Functional Harmony: I – V – vi – IV' },
         body: {
-          tr: 'Open Music Theory’de işlevsel armoniyle açıklanan bu döngü, tonik (I) istikrarından dominant (V) gerilimine, ardından göreceli minör (vi) ve subdominant (IV) rengine akar.',
-          en: 'In functional harmony, I establishes home, V builds pull, vi adds emotional contrast, and IV sets up the smooth return.',
+          tr: 'Open Music Theory’de her akorun yürüyüşte bir görevi vardır: I (Tonik) = ev/istikrar, V (Dominant) = çözülmek isteyen gerilim, vi = duygusal göreceli minör, IV (Predominant) = hazırlık.',
+          en: 'Every chord carries a role: I (Tonic) feels like home, V (Dominant) pulls strongly home, vi adds contrast, and IV prepares the turnaround.',
         },
         theory: {
-          formula: 'I (Tonic) → V (Dom) → vi (Tonic rel.) → IV (Predom)',
+          formula: 'I(C) → V(G) → vi(Am) → IV(F)',
           explanation: {
-            tr: 'Bir akor yürüyüşündeki “duygu”, akorların tek tek isimlerinden çok birbirlerine göre işlevlerinden doğar.',
-            en: 'A progression’s emotional arc comes from harmonic function rather than isolated chord names.',
+            tr: 'Bu 4 akor sırasını değiştirerek onlarca klasik pop ve rock yürüyüşü elde edebilirsiniz (ör. vi–IV–I–V).',
+            en: 'Rotating the same four chords (e.g. vi–IV–I–V) creates dozens of hit progressions.',
           },
         },
         strumPattern: [
@@ -313,17 +359,14 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
     ],
     quiz: [
       {
-        question: { tr: '1 Dakika Geçiş egzersizinde bir sonraki modüle geçmek için temel hedef nedir?', en: 'What is a typical Grade 1 benchmark in 1-Minute Changes?' },
+        question: { tr: 'C – G – Am – F yürüyüşünde "ev / çözüm" hissini veren Tonik akor hangisidir?', en: 'Which chord acts as Tonic (home) in C – G – Am – F?' },
         options: [
-          { tr: 'Dakikada en az 30 temiz geçiş', en: 'At least 30 clean changes per minute' },
-          { tr: 'Dakikada 5 geçiş', en: '5 changes per minute' },
-          { tr: 'Hız önemsizdir', en: 'Speed never matters' },
+          { tr: 'C (I)', en: 'C (I)' },
+          { tr: 'G (V)', en: 'G (V)' },
+          { tr: 'F (IV)', en: 'F (IV)' },
         ],
         correctIndex: 0,
-        explanation: {
-          tr: '30/dk temel şarkı eşliği için güvenli bir eşiktir; sonraki hedef 60/dk’dır.',
-          en: '30 clean changes per minute is the baseline for smooth song accompaniment.',
-        },
+        explanation: { tr: 'Do majör tonalitesinde I derecesi (C) merkez ve istikrar noktasıdır.', en: 'In C major, the I chord (C) is home base.' },
       },
     ],
   },
@@ -333,18 +376,26 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
     level: 'beginner',
     title: { tr: 'Ritim, Ghost Strum & Ton Bölgeleri', en: 'Rhythm, Ghost Strum & Tone Zones' },
     summary: {
-      tr: 'Berklee’den Sul Tasto / Normale / Ponticello ton bölgelerini ve kesintisiz sağ el sarkaç tekniğini öğrenin.',
-      en: 'Learn Berklee right-hand tone zones (Sul Tasto, Normale, Ponticello) and continuous pendulum strumming.',
+      tr: 'Berklee Guitar Handbook’tan Sul Tasto / Normale / Ponticello ton kontrolü ve 4/4 sağ el sarkaç tekniği.',
+      en: 'Apply Berklee tone zones (Sul Tasto, Normale, Ponticello) with pendulum 4/4 strumming patterns.',
     },
-    durationMinutes: 10,
+    durationMinutes: 12,
     sources: [SRC_BERKLEE, SRC_JUSTIN],
     steps: [
       {
         id: 'rhy-1',
-        title: { tr: 'Sağ El Ton Bölgeleri (Doğal EQ)', en: 'Right-Hand Tone Zones (Natural EQ)' },
+        title: { tr: '3 Sağ El Ton Bölgesi (Doğal EQ)', en: '3 Right-Hand Tone Zones' },
         body: {
-          tr: 'Berklee Guitar Handbook’a göre akustik/klasik gitarda manyetik anahtarı yerine sağ elin yerini değiştirirsiniz: (1) Sul Tasto (klavyeye yakın): daha sıcak, yuvarlak ve tatlı ton. (2) Normale (ses deliği/orta): dengeli günlük ton. (3) Ponticello (köprüye yakın): parlak, keskin ve net ton.',
-          en: 'Just like an electric pickup switch, move your strumming hand for tone: Sul Tasto (over fretboard) = warm/sweet; Normale (soundhole edge) = balanced; Ponticello (near bridge) = bright/crisp.',
+          tr: 'Berklee eğitmeni Abigail Aronson Zocher, akustik gitarda ton kontrolünü klasik müzikteki 3 bölgeye ayırır. Elektro gitarda manyetik anahtarı ne yapıyorsa akustikte sağ elin pozisyonu aynı şeyi yapar.',
+          en: 'Just like switching pickups on electric guitar, shifting your right hand across three zones sculpts warmth vs brightness acoustically.',
+        },
+        comparisonTable: {
+          headers: [{ tr: 'Bölge', en: 'Zone' }, { tr: 'Konum', en: 'Position' }, { tr: 'Ses Karakteri', en: 'Sound' }],
+          rows: [
+            [{ tr: 'Sul Tasto', en: 'Sul Tasto' }, { tr: 'Klavyeye yakın', en: 'Over fretboard' }, { tr: 'Sıcak, tatlı, yuvarlak', en: 'Warm, sweet, round' }],
+            [{ tr: 'Normale', en: 'Normale' }, { tr: 'Ses deliği kenarı', en: 'Soundhole edge' }, { tr: 'Dengeli, dolgun', en: 'Balanced daily tone' }],
+            [{ tr: 'Ponticello', en: 'Ponticello' }, { tr: 'Köprüye yakın', en: 'Near bridge' }, { tr: 'Parlak, keskin, net', en: 'Bright, crisp, biting' }],
+          ],
         },
         strumPattern: [
           { label: '1', direction: 'down', accent: true },
@@ -363,8 +414,8 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
         id: 'rhy-2',
         title: { tr: 'Ghost Strum & Kamp Ateşi Kalıbı', en: 'Ghost Strum & Classic Pattern' },
         body: {
-          tr: '1 – 2 – & – (3) – & – 4 – & kalıbında 3. vuruşun aşağı hareketinde bileğiniz havada sallanır ancak tellere değmez. Metronomu açıp bu "hayalet vuruşu" içselleştirin.',
-          en: 'In 1 – 2 – & – (3) – & – 4 – &, your wrist still drops on beat 3 without touching strings. Turn on the metronome to lock it in.',
+          tr: '1 – 2 – & – (3) – & – 4 – & ritminde 3. vuruşun aşağısında bileğiniz durmaz; havada hareket ederek zamanlamayı korur. Vuruş oklarını ve sesli metronomu birlikte kullanın.',
+          en: 'On beat 3, your wrist continues downward through the air without contacting strings, keeping your internal pulse locked.',
         },
         strumPattern: [
           { label: '1', direction: 'down', accent: true },
@@ -376,7 +427,7 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
           { label: '&', direction: 'up' },
         ],
         drill: {
-          label: { tr: '72 BPM’de 4 tam ölçü kesintisiz çalın', en: 'Play 4 consecutive bars at 72 BPM' },
+          label: { tr: '72 BPM’de 4 tam ölçü kesintisiz çalın', en: 'Strum 4 straight bars at 72 BPM' },
           targetReps: 4,
           bpm: 72,
         },
@@ -387,17 +438,14 @@ export const BEGINNER_LESSONS: LessonDefinition[] = [
     ],
     quiz: [
       {
-        question: { tr: 'Daha sıcak ve yuvarlak bir ton için sağ eliniz nerede çalmalıdır?', en: 'Where should you strum for the warmest, sweetest tone?' },
+        question: { tr: 'Daha parlak ve keskin (sharp) bir akustik ton için hangi bölgede çalınır?', en: 'Which right-hand zone produces the brightest, sharpest tone?' },
         options: [
-          { tr: 'Köprüye çok yakın (Ponticello)', en: 'Right next to the bridge (Ponticello)' },
-          { tr: 'Klavyeye yakın (Sul Tasto)', en: 'Near the fretboard (Sul Tasto)' },
-          { tr: 'Üst eşiğin arkasında', en: 'Behind the nut' },
+          { tr: 'Ponticello (köprüye yakın)', en: 'Ponticello (near the bridge)' },
+          { tr: 'Sul Tasto (klavyeye yakın)', en: 'Sul Tasto (near fretboard)' },
+          { tr: 'Kafa arkasında', en: 'Behind headstock' },
         ],
-        correctIndex: 1,
-        explanation: {
-          tr: 'Sul Tasto (klavye yakını) tiz harmonikleri yumuşatıp yuvarlak bir ses verir.',
-          en: 'Playing sul tasto emphasizes warmer fundamental resonance.',
-        },
+        correctIndex: 0,
+        explanation: { tr: 'Köprüye yakın titreşim daha fazla üst harmonik içerir ve net/parlak duyulur.', en: 'Plucking closer to the bridge excites stronger upper harmonics.' },
       },
     ],
   },

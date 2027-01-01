@@ -11,6 +11,8 @@ import {
   Crosshair,
   ExternalLink,
   Lightbulb,
+  Maximize2,
+  Minimize2,
   Sparkles,
   Target,
   XCircle,
@@ -57,6 +59,9 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
   const [passedChallenges, setPassedChallenges] = useState<Record<string, boolean>>({});
   // Mini-quiz answers for active lesson
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  // Expandable textbook reader width & interactive checklist state
+  const [expanded, setExpanded] = useState(false);
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
 
   const demoTimersRef = useRef<number[]>([]);
   const playingRef = useRef(false);
@@ -397,7 +402,11 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
 
   return (
     <>
-      <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-9.5rem)] w-full max-w-[385px] flex-col gap-3 overflow-y-auto rounded-2xl p-4 sm:max-h-[calc(100vh-6rem)]">
+      <aside
+        className={`pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-9.5rem)] w-full flex-col gap-3 overflow-y-auto rounded-2xl p-4 transition-[max-width] duration-200 sm:max-h-[calc(100vh-6rem)] ${
+          expanded ? 'max-w-[560px]' : 'max-w-[385px]'
+        }`}
+      >
         {/* Top row */}
         <div className="flex items-center justify-between gap-2">
           <button
@@ -423,6 +432,14 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
             >
               {levelLabel(activeLesson.level)}
             </span>
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="hidden rounded-md bg-white/[0.06] p-1 text-slate-300 transition hover:bg-white/15 hover:text-white sm:inline-flex"
+              title={expanded ? (language === 'tr' ? 'Daralt' : 'Collapse') : (language === 'tr' ? 'Genişlet' : 'Expand')}
+            >
+              {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            </button>
           </div>
         </div>
 
@@ -464,7 +481,86 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
           <div className="flex flex-col gap-3">
             <p className="text-xs leading-relaxed text-slate-200">{activeStep.body[language]}</p>
 
+            {/* Detailed multi-section handbook chapters */}
+            {activeStep.sections && activeStep.sections.length > 0 && (
+              <div className="flex flex-col gap-2">
+                {activeStep.sections.map((sec, sIdx) => (
+                  <div
+                    key={sIdx}
+                    className="rounded-xl bg-white/[0.035] p-3 ring-1 ring-white/[0.07]"
+                  >
+                    <h3 className="text-[11px] font-semibold text-amber-200">
+                      {sec.heading[language]}
+                    </h3>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
+                      {sec.content[language]}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Structured comparison table */}
+            {activeStep.comparisonTable && (
+              <div className="overflow-x-auto rounded-xl bg-slate-950/60 ring-1 ring-white/[0.08]">
+                <table className="w-full text-left text-[11px]">
+                  <thead className="bg-white/[0.05] text-amber-200">
+                    <tr>
+                      {activeStep.comparisonTable.headers.map((h, i) => (
+                        <th key={i} className="px-2.5 py-1.5 font-semibold">
+                          {h[language]}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.06] text-slate-300">
+                    {activeStep.comparisonTable.rows.map((row, rIdx) => (
+                      <tr key={rIdx}>
+                        {row.map((cell, cIdx) => (
+                          <td key={cIdx} className="px-2.5 py-1.5 align-top leading-snug">
+                            {cell[language]}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
             {activeStep.chordId && <ChordDiagram2D chordId={activeStep.chordId} />}
+
+            {activeStep.checklist && activeStep.checklist.length > 0 && (
+              <div className="rounded-xl bg-white/[0.035] p-3 ring-1 ring-white/[0.07]">
+                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                  {language === 'tr' ? 'Kontrol Listesi' : 'Practice Checklist'}
+                </div>
+                <div className="space-y-1.5">
+                  {activeStep.checklist.map((item, cIdx) => {
+                    const key = `${activeStep.id}-chk-${cIdx}`;
+                    const checked = !!checkedItems[key];
+                    return (
+                      <label
+                        key={key}
+                        className="flex cursor-pointer items-start gap-2 text-[11px] text-slate-200"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setCheckedItems((prev) => ({ ...prev, [key]: !prev[key] }))
+                          }
+                          className="mt-0.5 accent-emerald-400"
+                        />
+                        <span className={checked ? 'line-through opacity-60' : ''}>
+                          {item[language]}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {activeStep.oneMinuteChange && (
               <OneMinuteTimer
