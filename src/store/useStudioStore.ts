@@ -41,6 +41,8 @@ interface StudioState {
   // Progress persisted to localStorage
   completedLessons: string[];
   masteredLessons: string[];
+  journeyCompletedMissions: string[];
+  journeyXp: number;
   quizBestScores: Partial<Record<QuizType, number>>;
 
   // Actions
@@ -63,31 +65,34 @@ interface StudioState {
 
   markLessonCompleted: (lessonId: string) => void;
   markLessonMastered: (lessonId: string) => void;
+  completeJourneyMission: (missionId: string, xp: number) => void;
   recordQuizScore: (type: QuizType, score: number) => void;
 }
 
 export const useStudioStore = create<StudioState>()(
   persist(
     (set) => ({
-      instrumentId: 'acoustic',
-      mode: 'explore',
+      instrumentId: 'classical',
+      mode: 'lessons',
       language: 'tr',
-      notation: 'letters',
+      notation: 'solfege',
       muted: false,
-      volume: 0.75,
+      volume: 0.78,
 
       explodeAmount: 0,
-      selectedPartId: 'body',
+      selectedPartId: null,
       hoveredPartId: null,
       cameraResetNonce: 0,
 
-      activeChordId: 'Em',
+      activeChordId: null,
       activeScale: null,
       lastPlayedNote: null,
       highlightMarkers: [],
 
       completedLessons: [],
       masteredLessons: [],
+      journeyCompletedMissions: [],
+      journeyXp: 0,
       quizBestScores: {},
 
       setInstrumentId: (instrumentId) =>
@@ -139,6 +144,16 @@ export const useStudioStore = create<StudioState>()(
             ? state.masteredLessons
             : [...state.masteredLessons, lessonId],
         })),
+      completeJourneyMission: (missionId, xp) =>
+        set((state) => {
+          if (state.journeyCompletedMissions.includes(missionId)) {
+            return state;
+          }
+          return {
+            journeyCompletedMissions: [...state.journeyCompletedMissions, missionId],
+            journeyXp: state.journeyXp + xp,
+          };
+        }),
       recordQuizScore: (type, score) =>
         set((state) => ({
           quizBestScores: {
@@ -155,6 +170,8 @@ export const useStudioStore = create<StudioState>()(
         volume: state.volume,
         completedLessons: state.completedLessons,
         masteredLessons: state.masteredLessons,
+        journeyCompletedMissions: state.journeyCompletedMissions,
+        journeyXp: state.journeyXp,
         quizBestScores: state.quizBestScores,
       }),
     },

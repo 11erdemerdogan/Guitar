@@ -27,6 +27,7 @@ import { ChordDiagram2D } from './ChordDiagram2D';
 import { LessonBottomBar } from './LessonBottomBar';
 import { OneMinuteTimer } from './OneMinuteTimer';
 import { Lesson1Studio } from './lesson1/Lesson1Studio';
+import { FirstChapterJourney } from './journey/FirstChapterJourney';
 
 type LevelFilter = 'all' | LessonLevel;
 type StepTab = 'learn' | 'theory' | 'quiz';
@@ -42,6 +43,7 @@ interface LessonsPanelProps {
 }
 
 export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps) {
+  const [showJourney, setShowJourney] = useState(true);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
@@ -106,7 +108,7 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
 
   // Apply 3D scene cues & reset per-step state
   useEffect(() => {
-    if (activeLessonId === 'anatomy-basics') return;
+    if (showJourney || activeLessonId === 'anatomy-basics') return;
     if (!activeStep) {
       onLessonPartChallengeChange(null);
       return;
@@ -128,11 +130,11 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
       setActiveScale(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeLessonId, activeStep, setExplodeAmount, setSelectedPartId, setActiveChordId, setActiveScale]);
+  }, [showJourney, activeLessonId, activeStep, setExplodeAmount, setSelectedPartId, setActiveChordId, setActiveScale]);
 
   // Register 3D part click handler for 'part' challenges
   useEffect(() => {
-    if (activeLessonId === 'anatomy-basics') return;
+    if (showJourney || activeLessonId === 'anatomy-basics') return;
     if (activeStep?.challenge?.type === 'part' && activeStep.challenge.targetPartId) {
       const target = activeStep.challenge.targetPartId;
       onLessonPartChallengeChange((partId: string) => {
@@ -146,7 +148,7 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
     } else {
       onLessonPartChallengeChange(null);
     }
-  }, [activeLessonId, activeStep, onLessonPartChallengeChange]);
+  }, [showJourney, activeLessonId, activeStep, onLessonPartChallengeChange]);
 
   // Listen to 3D note plucks for 'note' challenges
   const lastNoteTimestampRef = useRef<string | null>(null);
@@ -286,6 +288,19 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
     return t.lessons.levelAdvanced;
   };
 
+  // ── GUIDED ZERO-TO-MASTER JOURNEY (DEFAULT) ────────────────────────────
+  if (showJourney) {
+    return (
+      <FirstChapterJourney
+        onRegisterPartClick={onLessonPartChallengeChange}
+        onOpenClassicLessons={() => {
+          onLessonPartChallengeChange(null);
+          setShowJourney(false);
+        }}
+      />
+    );
+  }
+
   // ── LESSON CATALOG VIEW ────────────────────────────────────────────────
   if (!activeLesson || !activeStep) {
     const pct = Math.round((completedLessons.length / LESSONS.length) * 100);
@@ -301,6 +316,17 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
 
     return (
       <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-6rem)] w-full max-w-[385px] flex-col gap-3 overflow-y-auto rounded-2xl p-4">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveLessonId(null);
+            setShowJourney(true);
+          }}
+          className="rounded-xl bg-amber-500/15 py-2 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/35 transition hover:bg-amber-500/25"
+        >
+          ← Sıfırdan Gitar Yolculuğuna Dön (Bölüm 1)
+        </button>
+
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white">{t.lessons.title}</h2>
           <span className="font-mono text-xs text-amber-300">
