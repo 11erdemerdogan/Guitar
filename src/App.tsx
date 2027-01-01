@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { ExplorePanel } from './components/ExplorePanel';
 import { PlayPanel } from './components/PlayPanel';
@@ -9,6 +10,8 @@ import { useStudioStore } from './store/useStudioStore';
 
 export function App() {
   const mode = useStudioStore((s) => s.mode);
+  const language = useStudioStore((s) => s.language);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(true);
   const [quizHighlightPartId, setQuizHighlightPartId] = useState<string | null>(null);
   const anatomyCallbackRef = useRef<((partId: string) => void) | null>(null);
   const waitingForAnatomyRef = useRef(false);
@@ -35,7 +38,7 @@ export function App() {
   );
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#0b0d12] font-sans text-slate-100">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#0b0d12] font-sans text-slate-100">
       {/* Full-viewport 3D canvas */}
       <GuitarScene
         quizHighlightPartId={mode === 'quiz' ? quizHighlightPartId : null}
@@ -59,14 +62,38 @@ export function App() {
       {/* Top navigation HUD */}
       <TopBar />
 
-      {/* Left floating learning panel */}
-      <main className="pointer-events-none fixed inset-x-0 bottom-0 top-[4.5rem] z-10 flex items-start justify-start p-3 sm:p-4">
-        {mode === 'explore' && <ExplorePanel />}
-        {mode === 'play' && <PlayPanel />}
-        {mode === 'lessons' && (
-          <LessonsPanel onLessonPartChallengeChange={handleLessonPartChallengeChange} />
-        )}
-        {mode === 'quiz' && <QuizPanel onQuizStateChange={handleQuizStateChange} />}
+      {/* Mobile collapsible bottom sheet / Desktop left floating learning panel */}
+      <main className="pointer-events-none fixed inset-x-0 bottom-0 top-[5.75rem] z-10 flex flex-col items-center justify-end gap-1.5 p-2 md:top-[4.5rem] md:flex-row md:items-start md:justify-start md:p-4">
+        <button
+          type="button"
+          onClick={() => setMobilePanelOpen((o) => !o)}
+          className="pointer-events-auto studio-panel inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 transition active:scale-95 md:hidden"
+        >
+          {mobilePanelOpen ? (
+            <>
+              <ChevronDown className="h-3.5 w-3.5" />
+              {language === 'tr' ? 'Paneli Gizle' : 'Hide Panel'}
+            </>
+          ) : (
+            <>
+              <ChevronUp className="h-3.5 w-3.5" />
+              {language === 'tr' ? 'Paneli Göster' : 'Show Panel'}
+            </>
+          )}
+        </button>
+
+        <div
+          className={`w-full justify-center md:flex md:w-auto md:justify-start ${
+            mobilePanelOpen ? 'flex' : 'hidden md:flex'
+          }`}
+        >
+          {mode === 'explore' && <ExplorePanel />}
+          {mode === 'play' && <PlayPanel />}
+          {mode === 'lessons' && (
+            <LessonsPanel onLessonPartChallengeChange={handleLessonPartChallengeChange} />
+          )}
+          {mode === 'quiz' && <QuizPanel onQuizStateChange={handleQuizStateChange} />}
+        </div>
       </main>
     </div>
   );

@@ -22,6 +22,8 @@ import { ToneMappingMode } from 'postprocessing';
 
 const DEFAULT_TARGET: [number, number, number] = [-0.25, 0.05, 0];
 const DEFAULT_CAMERA: [number, number, number] = [-0.25, 0.25, 9.2];
+const MOBILE_TARGET: [number, number, number] = [0.8, -1.85, 0];
+const MOBILE_CAMERA: [number, number, number] = [0.8, -0.35, 23.5];
 
 interface CameraRigProps {
   target: [number, number, number] | null;
@@ -30,10 +32,26 @@ interface CameraRigProps {
 }
 
 function CameraRig({ target, position, resetNonce }: CameraRigProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const goalPos = useRef<THREE.Vector3 | null>(null);
   const goalTarget = useRef<THREE.Vector3 | null>(null);
+  const initPortraitRef = useRef<boolean | null>(null);
+
+  const isPortrait = size.width < size.height;
+
+  // Frame the guitar cleanly in the upper half on portrait mobile load / orientation change
+  useEffect(() => {
+    if (initPortraitRef.current === isPortrait) return;
+    initPortraitRef.current = isPortrait;
+    const t = isPortrait ? MOBILE_TARGET : DEFAULT_TARGET;
+    const p = isPortrait ? MOBILE_CAMERA : DEFAULT_CAMERA;
+    camera.position.set(...p);
+    if (controlsRef.current) {
+      controlsRef.current.target.set(...t);
+      controlsRef.current.update();
+    }
+  }, [isPortrait, camera]);
 
   useEffect(() => {
     if (target && position) {
@@ -44,10 +62,10 @@ function CameraRig({ target, position, resetNonce }: CameraRigProps) {
 
   useEffect(() => {
     if (resetNonce > 0) {
-      goalTarget.current = new THREE.Vector3(...DEFAULT_TARGET);
-      goalPos.current = new THREE.Vector3(...DEFAULT_CAMERA);
+      goalTarget.current = new THREE.Vector3(...(isPortrait ? MOBILE_TARGET : DEFAULT_TARGET));
+      goalPos.current = new THREE.Vector3(...(isPortrait ? MOBILE_CAMERA : DEFAULT_CAMERA));
     }
-  }, [resetNonce]);
+  }, [resetNonce, isPortrait]);
 
   useFrame((_, delta) => {
     if (!goalPos.current || !goalTarget.current || !controlsRef.current) return;
@@ -65,11 +83,11 @@ function CameraRig({ target, position, resetNonce }: CameraRigProps) {
     <OrbitControls
       ref={controlsRef}
       makeDefault
-      target={DEFAULT_TARGET}
+      target={isPortrait ? MOBILE_TARGET : DEFAULT_TARGET}
       enableDamping
       dampingFactor={0.07}
       minDistance={1.9}
-      maxDistance={14}
+      maxDistance={28}
       onStart={() => {
         goalPos.current = null;
         goalTarget.current = null;
@@ -192,7 +210,7 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
         }}
       >
         <color attach="background" args={['#080a10']} />
-        <fogExp2 attach="fog" args={['#080a10', 0.042]} />
+        <fogExp2 attach="fog" args={['#080a10', 0.022]} />
 
         {/* Subtle ambient + cool fill so the upper-left stage spotlight drives the mood */}
         <ambientLight intensity={0.22} />

@@ -30,45 +30,89 @@ export function TopBar() {
   ];
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
-      {/* Brand + Instrument Switcher */}
-      <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-        <div className="studio-panel flex items-center gap-2.5 rounded-2xl px-3.5 py-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400 ring-1 ring-amber-400/30">
-            <Guitar className="h-4.5 w-4.5" />
-          </span>
-          <div className="hidden leading-tight sm:block">
-            <h1 className="text-sm font-semibold tracking-tight text-white">{t.appTitle}</h1>
-            <p className="text-[11px] text-slate-400">{t.appSubtitle}</p>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-1.5 p-2 md:flex-row md:items-center md:justify-between md:gap-2 md:p-4">
+      {/* Mobile Row 1 / Desktop Left: Brand + Instruments (+ mobile utilities) */}
+      <div className="pointer-events-auto flex w-full items-center justify-between gap-1.5 md:w-auto md:justify-start md:gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
+          <div className="studio-panel flex shrink-0 items-center gap-2 rounded-xl px-2 py-1.5 md:gap-2.5 md:rounded-2xl md:px-3.5 md:py-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 ring-1 ring-amber-400/30 md:h-8 md:w-8 md:rounded-xl">
+              <Guitar className="h-4 w-4 md:h-4.5 md:w-4.5" />
+            </span>
+            <div className="hidden leading-tight lg:block">
+              <h1 className="text-sm font-semibold tracking-tight text-white">{t.appTitle}</h1>
+              <p className="text-[11px] text-slate-400">{t.appSubtitle}</p>
+            </div>
           </div>
+
+          <nav
+            className="studio-panel no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl p-0.5 md:gap-1 md:rounded-2xl md:p-1"
+            aria-label="Instruments"
+          >
+            {instruments.map((inst) => {
+              const active = inst.id === instrumentId;
+              return (
+                <button
+                  key={inst.id}
+                  type="button"
+                  onClick={() => {
+                    audioEngine.stopScheduled();
+                    setInstrumentId(inst.id);
+                  }}
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition md:rounded-xl md:px-2.5 md:py-1.5 md:text-xs ${
+                    active
+                      ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {inst.name[language].replace(' Guitar', '').replace(' Gitar', '')}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        <nav className="studio-panel flex items-center gap-1 rounded-2xl p-1" aria-label="Instruments">
-          {instruments.map((inst) => {
-            const active = inst.id === instrumentId;
-            return (
-              <button
-                key={inst.id}
-                type="button"
-                onClick={() => {
-                  audioEngine.stopScheduled();
-                  setInstrumentId(inst.id);
-                }}
-                className={`rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
-                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                }`}
-              >
-                {inst.name[language].replace(' Guitar', '').replace(' Gitar', '')}
-              </button>
-            );
-          })}
-        </nav>
+        {/* Mobile-only compact utility cluster */}
+        <div className="studio-panel flex shrink-0 items-center gap-0.5 rounded-xl p-0.5 md:hidden">
+          <button
+            type="button"
+            onClick={() => setNotation(notation === 'letters' ? 'solfege' : 'letters')}
+            className="rounded-lg px-1.5 py-1 font-mono text-[10px] font-medium text-slate-200 transition hover:bg-white/10"
+            title={t.controls.notation}
+          >
+            {notation === 'letters' ? 'C-D' : 'Do'}
+          </button>
+          <button
+            type="button"
+            onClick={triggerCameraReset}
+            className="rounded-lg p-1 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            title={t.controls.resetView}
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !muted;
+              setMuted(next);
+              audioEngine.setMuted(next);
+            }}
+            className={`rounded-lg p-1 transition ${
+              muted
+                ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'
+                : 'text-emerald-300 hover:bg-white/10'
+            }`}
+            title={muted ? t.controls.soundOff : t.controls.soundOn}
+          >
+            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+          </button>
+        </div>
       </div>
 
-      {/* Mode Switcher */}
-      <nav className="pointer-events-auto studio-panel flex items-center gap-1 rounded-2xl p-1" aria-label="Modes">
+      {/* Mode Switcher (full width evenly spaced on mobile, centered pill on desktop) */}
+      <nav
+        className="pointer-events-auto studio-panel grid w-full grid-cols-4 gap-0.5 rounded-xl p-0.5 md:flex md:w-auto md:items-center md:gap-1 md:rounded-2xl md:p-1"
+        aria-label="Modes"
+      >
         {modes.map(({ id, label, icon: Icon }) => {
           const active = mode === id;
           return (
@@ -79,21 +123,21 @@ export function TopBar() {
                 audioEngine.stopScheduled();
                 setMode(id);
               }}
-              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+              className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition md:gap-1.5 md:rounded-xl md:px-3 md:text-xs ${
                 active
                   ? 'bg-white/15 text-amber-300 ring-1 ring-amber-400/40'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{label}</span>
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{label}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* Right utilities */}
-      <div className="pointer-events-auto studio-panel flex items-center gap-1 rounded-2xl p-1">
+      {/* Desktop Right utilities */}
+      <div className="pointer-events-auto studio-panel hidden items-center gap-1 rounded-2xl p-1 md:flex">
         <button
           type="button"
           onClick={() => setNotation(notation === 'letters' ? 'solfege' : 'letters')}
