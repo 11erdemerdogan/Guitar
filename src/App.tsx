@@ -1,21 +1,33 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { ExplorePanel } from './components/ExplorePanel';
 import { PlayPanel } from './components/PlayPanel';
 import { LessonsPanel } from './components/LessonsPanel';
 import { QuizPanel } from './components/QuizPanel';
+import { StageSkeleton } from './components/ui/StageSkeleton';
 import { GuitarScene } from './scene/GuitarScene';
 import { useStudioStore } from './store/useStudioStore';
 
 export function App() {
   const mode = useStudioStore((s) => s.mode);
   const language = useStudioStore((s) => s.language);
+  const theme = useStudioStore((s) => s.theme);
   const [mobilePanelOpen, setMobilePanelOpen] = useState(true);
+  const [stageLoading, setStageLoading] = useState(true);
   const [quizHighlightPartId, setQuizHighlightPartId] = useState<string | null>(null);
   const anatomyCallbackRef = useRef<((partId: string) => void) | null>(null);
   const waitingForAnatomyRef = useRef(false);
   const lessonPartCallbackRef = useRef<((partId: string) => void) | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setStageLoading(false), 320);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const handleQuizStateChange = useCallback(
     (state: {
@@ -38,7 +50,12 @@ export function App() {
   );
 
   return (
-    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#0b0d12] font-sans text-slate-100">
+    <div
+      className="relative h-[100dvh] w-screen overflow-hidden font-sans"
+      style={{ backgroundColor: 'var(--surface-base)', color: 'var(--text-primary)' }}
+    >
+      <StageSkeleton visible={stageLoading} />
+
       {/* Full-viewport 3D canvas */}
       <GuitarScene
         quizHighlightPartId={mode === 'quiz' ? quizHighlightPartId : null}

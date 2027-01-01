@@ -23,6 +23,7 @@ interface StudioState {
   mode: StudioMode;
   language: Language;
   notation: NoteNotation;
+  theme: 'dark' | 'light';
   muted: boolean;
   volume: number;
 
@@ -50,6 +51,8 @@ interface StudioState {
   setMode: (mode: StudioMode) => void;
   setLanguage: (lang: Language) => void;
   setNotation: (notation: NoteNotation) => void;
+  setTheme: (theme: 'dark' | 'light') => void;
+  toggleTheme: () => void;
   setMuted: (muted: boolean) => void;
   setVolume: (volume: number) => void;
 
@@ -76,6 +79,7 @@ export const useStudioStore = create<StudioState>()(
       mode: 'lessons',
       language: 'tr',
       notation: 'solfege',
+      theme: 'dark',
       muted: false,
       volume: 0.78,
 
@@ -112,6 +116,8 @@ export const useStudioStore = create<StudioState>()(
         })),
       setLanguage: (language) => set({ language }),
       setNotation: (notation) => set({ notation }),
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
       setMuted: (muted) => set({ muted }),
       setVolume: (volume) => set({ volume: Math.max(0, Math.min(1, volume)) }),
 
@@ -167,6 +173,7 @@ export const useStudioStore = create<StudioState>()(
       partialize: (state) => ({
         language: state.language,
         notation: state.notation,
+        theme: state.theme,
         volume: state.volume,
         completedLessons: state.completedLessons,
         masteredLessons: state.masteredLessons,

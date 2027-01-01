@@ -1,7 +1,8 @@
-import { Layers, Sparkles, X } from 'lucide-react';
+import { Layers, MousePointerClick, Sparkles, X } from 'lucide-react';
 import { getInstrument } from '../instruments/registry';
 import { useStudioStore } from '../store/useStudioStore';
 import { getTranslations } from '../i18n/translations';
+import { EmptyState } from './ui/EmptyState';
 
 export function ExplorePanel() {
   const instrumentId = useStudioStore((s) => s.instrumentId);
@@ -51,7 +52,7 @@ export function ExplorePanel() {
         </div>
       </div>
 
-      {/* Selected part info card */}
+      {/* Selected part info card or guiding empty state */}
       {selectedPart ? (
         <div className="rounded-xl border border-amber-400/30 bg-amber-500/[0.08] p-3">
           <div className="flex items-start justify-between gap-2">
@@ -78,9 +79,21 @@ export function ExplorePanel() {
           )}
         </div>
       ) : (
-        <p className="rounded-xl bg-white/[0.03] p-3 text-xs text-slate-400 ring-1 ring-white/[0.06]">
-          {t.explore.hint}
-        </p>
+        <EmptyState
+          icon={MousePointerClick}
+          title={language === 'tr' ? 'Bir parça seç' : 'Select a part'}
+          description={t.explore.hint}
+          actionLabel={
+            instrument.parts[0]
+              ? language === 'tr'
+                ? `${instrument.parts[0].name.tr}’yi Göster`
+                : `Inspect ${instrument.parts[0].name.en}`
+              : undefined
+          }
+          onAction={
+            instrument.parts[0] ? () => setSelectedPartId(instrument.parts[0].id) : undefined
+          }
+        />
       )}
 
       {/* Parts quick list */}

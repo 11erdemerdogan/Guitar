@@ -1,4 +1,4 @@
-import { Volume2, VolumeX, RotateCcw, Compass, Music, BookOpen, Trophy } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Compass, Music, BookOpen, Trophy, Sun, Moon } from 'lucide-react';
 import { listInstruments } from '../instruments/registry';
 import type { StudioMode } from '../instruments/types';
 import { useStudioStore } from '../store/useStudioStore';
@@ -10,12 +10,14 @@ export function TopBar() {
   const mode = useStudioStore((s) => s.mode);
   const language = useStudioStore((s) => s.language);
   const notation = useStudioStore((s) => s.notation);
+  const theme = useStudioStore((s) => s.theme);
   const muted = useStudioStore((s) => s.muted);
 
   const setInstrumentId = useStudioStore((s) => s.setInstrumentId);
   const setMode = useStudioStore((s) => s.setMode);
   const setLanguage = useStudioStore((s) => s.setLanguage);
   const setNotation = useStudioStore((s) => s.setNotation);
+  const toggleTheme = useStudioStore((s) => s.toggleTheme);
   const setMuted = useStudioStore((s) => s.setMuted);
   const triggerCameraReset = useStudioStore((s) => s.triggerCameraReset);
 
@@ -44,12 +46,12 @@ export function TopBar() {
             </span>
             <div className="hidden leading-tight lg:block">
               <h1 className="text-sm font-bold tracking-wide text-white">{t.appTitle}</h1>
-              <p className="text-[11px] text-slate-400">{t.appSubtitle}</p>
+              <p className="hidden text-[11px] text-slate-400 xl:block">{t.appSubtitle}</p>
             </div>
           </div>
 
           <nav
-            className="studio-panel no-scrollbar flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto rounded-xl p-0.5 md:max-w-[46vw] md:gap-1 md:rounded-2xl md:p-1"
+            className="studio-panel no-scrollbar flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto rounded-xl p-0.5 md:max-w-[40vw] md:gap-0.5 md:rounded-2xl md:p-1 xl:max-w-none"
             aria-label="Instruments"
           >
             {instruments.map((inst) => {
@@ -67,7 +69,7 @@ export function TopBar() {
                     audioEngine.stopScheduled();
                     setInstrumentId(inst.id);
                   }}
-                  className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition md:rounded-xl md:px-2.5 md:py-1.5 md:text-xs ${
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium transition md:rounded-xl md:px-2 md:py-1.5 md:text-xs ${
                     active
                       ? 'bg-amber-500 text-slate-950 shadow-sm shadow-amber-500/30'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
@@ -82,6 +84,15 @@ export function TopBar() {
 
         {/* Mobile-only compact utility cluster */}
         <div className="studio-panel flex shrink-0 items-center gap-0.5 rounded-xl p-0.5 md:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="rounded-lg p-1 text-amber-300 transition hover:bg-white/10"
+            title={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+            aria-label={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
           <button
             type="button"
             onClick={() => setNotation(notation === 'letters' ? 'solfege' : 'letters')}
@@ -162,6 +173,15 @@ export function TopBar() {
           title="Language"
         >
           {language.toUpperCase()}
+        </button>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="rounded-xl p-1.5 text-amber-300 transition hover:bg-white/10"
+          title={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+          aria-label={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+        >
+          {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
         <button
           type="button"
