@@ -5,6 +5,7 @@ import { StageSkeleton } from './components/ui/StageSkeleton';
 import { Modal } from './components/ui/Modal';
 import { Accordion } from './components/ui/Accordion';
 import { ToastContainer, showToast } from './components/ui/Toast';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { GuitarScene } from './scene/GuitarScene';
 import { useStudioStore } from './store/useStudioStore';
 import { audioEngine } from './audio/audioEngine';
@@ -213,26 +214,35 @@ export function App() {
 
       <StageSkeleton visible={stageLoading} />
 
-      {/* Full-viewport 3D canvas */}
+      {/* Full-viewport 3D canvas with graceful degradation if WebGL fails */}
       <div className="print-hide h-full w-full" aria-hidden="true">
-        <GuitarScene
-          quizHighlightPartId={mode === 'quiz' ? quizHighlightPartId : null}
-          onAnatomyPartClick={
-            mode === 'quiz'
-              ? (partId) => {
-                  if (waitingForAnatomyRef.current && anatomyCallbackRef.current) {
-                    anatomyCallbackRef.current(partId);
-                  }
-                }
-              : mode === 'lessons'
+        <ErrorBoundary
+          fallbackTitle={language === 'tr' ? '3D Sahne Yüklenemedi' : '3D Stage Unavailable'}
+          fallbackMessage={
+            language === 'tr'
+              ? 'Cihazınız veya tarayıcınız WebGL desteklemiyor olabilir. Dersler, akor diyagramları ve sesler normal şekilde çalışmaya devam eder.'
+              : 'Your device or browser may not support WebGL. Lessons, chord diagrams, and audio continue to work normally.'
+          }
+        >
+          <GuitarScene
+            quizHighlightPartId={mode === 'quiz' ? quizHighlightPartId : null}
+            onAnatomyPartClick={
+              mode === 'quiz'
                 ? (partId) => {
-                    if (lessonPartCallbackRef.current) {
-                      lessonPartCallbackRef.current(partId);
+                    if (waitingForAnatomyRef.current && anatomyCallbackRef.current) {
+                      anatomyCallbackRef.current(partId);
                     }
                   }
-                : undefined
-          }
-        />
+                : mode === 'lessons'
+                  ? (partId) => {
+                      if (lessonPartCallbackRef.current) {
+                        lessonPartCallbackRef.current(partId);
+                      }
+                    }
+                  : undefined
+            }
+          />
+        </ErrorBoundary>
       </div>
 
       {/* Top navigation HUD */}
