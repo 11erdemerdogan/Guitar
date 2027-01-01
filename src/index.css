@@ -292,6 +292,116 @@ input[type="range"].studio-slider::-moz-range-thumb {
   cursor: pointer;
 }
 
+/* ── Safe-area insets for 9:16 portrait phones (notch / home indicator) ── */
+.safe-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+}
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+}
+
+/* ── Keyboard skip-to-content link ── */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: #041008;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: top var(--duration-fast) var(--ease-smooth);
+}
+.skip-link:focus {
+  top: 12px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ── Readability & WCAG AA contrast refinement ── */
+.studio-panel p,
+.studio-panel li {
+  max-width: 65ch;
+  line-height: 1.6;
+}
+[data-theme="light"] .studio-panel .text-slate-400,
+[data-theme="light"] .studio-panel .text-slate-500 {
+  color: #455b52;
+}
+[data-theme="dark"] .studio-panel .text-slate-400 {
+  color: #a3b8ae;
+}
+
+/* ── Comfortable touch targets on touch devices ── */
+@media (pointer: coarse) {
+  .studio-panel button,
+  .studio-panel a {
+    min-height: 38px;
+  }
+}
+
+/* ── Right-to-Left (RTL) support ── */
+[dir="rtl"] {
+  text-align: right;
+}
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+[dir="rtl"] aside.studio-panel {
+  text-align: right;
+}
+
+/* ── Clean Print / PDF View ── */
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .print-hide,
+  canvas,
+  header,
+  .skip-link {
+    display: none !important;
+  }
+  main {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+  }
+  aside.studio-panel {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    page-break-inside: avoid;
+  }
+  aside.studio-panel * {
+    color: #0f172a !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   aside.studio-panel,
   .studio-skeleton {

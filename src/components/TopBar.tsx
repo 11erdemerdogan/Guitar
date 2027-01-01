@@ -32,7 +32,7 @@ export function TopBar() {
   ];
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-1.5 p-2 md:flex-row md:items-center md:justify-between md:gap-2 md:p-4">
+    <header className="safe-top print-hide pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col gap-1.5 p-2 md:flex-row md:items-center md:justify-between md:gap-2 md:p-4">
       {/* Mobile Row 1 / Desktop Left: Brand + Instruments (+ mobile utilities) */}
       <div className="pointer-events-auto flex w-full items-center justify-between gap-1.5 md:w-auto md:justify-start md:gap-2">
         <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
@@ -53,7 +53,7 @@ export function TopBar() {
 
           <nav
             className="studio-panel no-scrollbar flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto rounded-xl p-0.5 md:max-w-[40vw] md:gap-0.5 md:rounded-2xl md:p-1 xl:max-w-none"
-            aria-label="Instruments"
+            aria-label={language === 'tr' ? 'Enstrümanlar' : 'Instruments'}
           >
             {instruments.map((inst) => {
               const active = inst.id === instrumentId;
@@ -66,6 +66,7 @@ export function TopBar() {
                 <button
                   key={inst.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     audioEngine.stopScheduled();
                     setInstrumentId(inst.id);
@@ -88,27 +89,30 @@ export function TopBar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="rounded-lg p-1 text-amber-300 transition hover:bg-white/10"
+            className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg p-1 text-amber-300 transition hover:bg-white/10"
             title={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
             aria-label={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+            aria-pressed={theme === 'light'}
           >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" aria-hidden="true" /> : <Moon className="h-3.5 w-3.5" aria-hidden="true" />}
           </button>
           <button
             type="button"
             onClick={() => setNotation(notation === 'letters' ? 'solfege' : 'letters')}
-            className="rounded-lg px-1.5 py-1 font-mono text-[10px] font-medium text-slate-200 transition hover:bg-white/10"
+            className="flex min-h-[34px] items-center justify-center rounded-lg px-1.5 py-1 font-mono text-[10px] font-medium text-slate-200 transition hover:bg-white/10"
             title={t.controls.notation}
+            aria-label={t.controls.notation}
           >
             {notation === 'letters' ? 'C-D' : 'Do'}
           </button>
           <button
             type="button"
             onClick={triggerCameraReset}
-            className="rounded-lg p-1 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg p-1 text-slate-300 transition hover:bg-white/10 hover:text-white"
             title={t.controls.resetView}
+            aria-label={t.controls.resetView}
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="rtl-flip h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -117,14 +121,16 @@ export function TopBar() {
               setMuted(next);
               audioEngine.setMuted(next);
             }}
-            className={`rounded-lg p-1 transition ${
+            aria-pressed={muted}
+            aria-label={muted ? t.controls.soundOff : t.controls.soundOn}
+            className={`flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg p-1 transition ${
               muted
                 ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'
                 : 'text-emerald-300 hover:bg-white/10'
             }`}
             title={muted ? t.controls.soundOff : t.controls.soundOn}
           >
-            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+            {muted ? <VolumeX className="h-3.5 w-3.5" aria-hidden="true" /> : <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -132,7 +138,7 @@ export function TopBar() {
       {/* Mode Switcher (full width evenly spaced on mobile, centered pill on desktop) */}
       <nav
         className="pointer-events-auto studio-panel grid w-full grid-cols-4 gap-0.5 rounded-xl p-0.5 md:flex md:w-auto md:items-center md:gap-1 md:rounded-2xl md:p-1"
-        aria-label="Modes"
+        aria-label={language === 'tr' ? 'Modlar' : 'Modes'}
       >
         {modes.map(({ id, label, icon: Icon }) => {
           const active = mode === id;
@@ -140,17 +146,18 @@ export function TopBar() {
             <button
               key={id}
               type="button"
+              aria-pressed={active}
               onClick={() => {
                 audioEngine.stopScheduled();
                 setMode(id);
               }}
-              className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition md:gap-1.5 md:rounded-xl md:px-3 md:text-xs ${
+              className={`flex min-h-[36px] items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition md:min-h-0 md:gap-1.5 md:rounded-xl md:px-3 md:text-xs ${
                 active
                   ? 'bg-white/15 text-amber-300 ring-1 ring-amber-400/40'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{label}</span>
             </button>
           );
@@ -164,6 +171,7 @@ export function TopBar() {
           onClick={() => setNotation(notation === 'letters' ? 'solfege' : 'letters')}
           className="shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-medium text-slate-200 transition hover:bg-white/10"
           title={t.controls.notation}
+          aria-label={t.controls.notation}
         >
           {notation === 'letters' ? t.controls.notationLetters : t.controls.notationSolfege}
         </button>
@@ -171,7 +179,8 @@ export function TopBar() {
           type="button"
           onClick={() => setLanguage(language === 'tr' ? 'en' : 'tr')}
           className="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-white/10"
-          title="Language"
+          title={language === 'tr' ? 'Dili değiştir (İngilizce)' : 'Switch language (Turkish)'}
+          aria-label={language === 'tr' ? 'Dili değiştir (İngilizce)' : 'Switch language (Turkish)'}
         >
           {language.toUpperCase()}
         </button>
@@ -181,16 +190,18 @@ export function TopBar() {
           className="rounded-xl p-1.5 text-amber-300 transition hover:bg-white/10"
           title={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
           aria-label={theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+          aria-pressed={theme === 'light'}
         >
-          {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
         </button>
         <button
           type="button"
           onClick={triggerCameraReset}
           className="rounded-xl p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
           title={t.controls.resetView}
+          aria-label={t.controls.resetView}
         >
-          <RotateCcw className="h-4 w-4" />
+          <RotateCcw className="rtl-flip h-4 w-4" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -199,6 +210,8 @@ export function TopBar() {
             setMuted(next);
             audioEngine.setMuted(next);
           }}
+          aria-pressed={muted}
+          aria-label={muted ? t.controls.soundOff : t.controls.soundOn}
           className={`rounded-xl p-1.5 transition ${
             muted
               ? 'bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'
@@ -206,7 +219,7 @@ export function TopBar() {
           }`}
           title={muted ? t.controls.soundOff : t.controls.soundOn}
         >
-          {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          {muted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
         </button>
       </div>
     </header>
