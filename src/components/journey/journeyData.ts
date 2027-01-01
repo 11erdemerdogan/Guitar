@@ -103,7 +103,7 @@ export const ROADMAP_CHAPTERS: RoadmapChapter[] = [
     number: 7,
     title: 'Bölüm 7: İlk Soloların & İfade',
     subtitle: '5 notalı kolay solo kalıbı, kaydırma (slide) ve titreşim (vibrato).',
-    status: 'coming-soon',
+    status: 'active',
     missionsCount: 8,
   },
   {
@@ -1046,12 +1046,173 @@ export const CHAPTER_6_MISSIONS: JourneyMission[] = [
   },
 ];
 
+export const CHAPTER_7_MISSIONS: JourneyMission[] = [
+  {
+    id: 'c7-m1-pent-up',
+    number: 1,
+    kind: 'melody',
+    xp: 40,
+    title: 'İlk Solo Kutun (Yükseliş)',
+    subtitle: '5 notayla her şarkıda güzel duyulan kalıp!',
+    instruction:
+      'Gitaristlerin en sevdiği 5 notalı solo kutusu! 5. boşlukta başlayan ışıkları takip edip yukarı çık.',
+    friendlyTip:
+      'Bu 5 nota neredeyse hiç "yanlış" ses vermez — rahatça tadını çıkar!',
+    notes: [
+      { stringIndex: 0, fret: 5, solfege: 'La', letter: 'A', finger: 1 },
+      { stringIndex: 0, fret: 8, solfege: 'Do', letter: 'C', finger: 4 },
+      { stringIndex: 1, fret: 5, solfege: 'Re', letter: 'D', finger: 1 },
+      { stringIndex: 1, fret: 7, solfege: 'Mi', letter: 'E', finger: 3 },
+      { stringIndex: 2, fret: 5, solfege: 'Sol', letter: 'G', finger: 1 },
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A', finger: 3 },
+    ],
+  },
+  {
+    id: 'c7-m2-pent-down',
+    number: 2,
+    kind: 'melody',
+    xp: 40,
+    title: 'Solo Kutusundan Aşağı İniş',
+    subtitle: 'Aynı yoldan yumuşakça eve dön',
+    instruction:
+      'Çıktığın notalardan geri inip en baştaki La (A) notasında dur! Müzik tam bir "evine dönme" hissidir.',
+    friendlyTip:
+      'Son notayı (La) biraz daha uzun dinle — nasıl rahatlatıcı kapandığını fark et.',
+    notes: [
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A', finger: 3 },
+      { stringIndex: 2, fret: 5, solfege: 'Sol', letter: 'G', finger: 1 },
+      { stringIndex: 1, fret: 7, solfege: 'Mi', letter: 'E', finger: 3 },
+      { stringIndex: 1, fret: 5, solfege: 'Re', letter: 'D', finger: 1 },
+      { stringIndex: 0, fret: 8, solfege: 'Do', letter: 'C', finger: 4 },
+      { stringIndex: 0, fret: 5, solfege: 'La', letter: 'A', finger: 1 },
+    ],
+  },
+  {
+    id: 'c7-m3-blues-note',
+    number: 3,
+    kind: 'melody',
+    xp: 45,
+    title: 'İlk Blues Cümlen!',
+    subtitle: 'Sihirli "renk" notasını ekle',
+    instruction:
+      'Re (5) ile Mi (7) arasındaki 6. boşluğa (Re#) uğradığında bir anda gerçek blues havası doğar! Önce dinle, sonra çal.',
+    friendlyTip:
+      'O sihirli notada çok bekleme, sadece güzel bir geçiş gibi üzerinden kay!',
+    notes: [
+      { stringIndex: 1, fret: 5, solfege: 'Re', letter: 'D' },
+      { stringIndex: 1, fret: 6, solfege: 'Re#', letter: 'D#' },
+      { stringIndex: 1, fret: 7, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 2, fret: 5, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A' },
+    ],
+  },
+  {
+    id: 'c7-m4-slide',
+    number: 4,
+    kind: 'melody',
+    xp: 40,
+    title: 'Kaydırma (Slide) Hissi',
+    subtitle: 'Notalar arasında akıcı geçiş',
+    instruction:
+      'Gerçek gitarda parmağını telden kaldırmadan yan boşluğa kaydırarak çok duygusal bir ses çıkarırsın. Çiftleri sırayla çal!',
+    friendlyTip:
+      'Sol→La ve Do→Re kaydırmaları en sevilen rock/pop giriş süsleridir.',
+    notes: [
+      { stringIndex: 2, fret: 5, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A' },
+      { stringIndex: 3, fret: 5, solfege: 'Do', letter: 'C' },
+      { stringIndex: 3, fret: 7, solfege: 'Re', letter: 'D' },
+    ],
+  },
+  {
+    id: 'c7-m5-call-response',
+    number: 5,
+    kind: 'melody',
+    xp: 45,
+    title: 'Soru – Cevap Solo Cümlesi',
+    subtitle: 'İki küçük cümleyle hikaye anlat',
+    instruction:
+      'İyi solo "çok hızlı çalmak" değil, konuşmak gibidir! İlk 3 nota soruyu sorar, son 3 nota cevap verir.',
+    friendlyTip:
+      '3. notadan sonra nefes alır gibi bir an dur, sonra cevaba geç.',
+    notes: [
+      { stringIndex: 3, fret: 5, solfege: 'Do', letter: 'C' },
+      { stringIndex: 3, fret: 7, solfege: 'Re', letter: 'D' },
+      { stringIndex: 4, fret: 5, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 3, fret: 7, solfege: 'Re', letter: 'D' },
+      { stringIndex: 3, fret: 5, solfege: 'Do', letter: 'C' },
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A' },
+    ],
+  },
+  {
+    id: 'c7-m6-rock-solo',
+    number: 6,
+    kind: 'melody',
+    xp: 55,
+    title: 'İlk Mini Rock Solon!',
+    subtitle: '8 notalık enerjik cümle',
+    instruction:
+      'Üst menüden Elektro Gitarı seçersen tadından yenmez! "Melodiyi Önce Dinle"ye basıp sonra ışıkları takip et.',
+    friendlyTip:
+      'Son nota olan ince La’ya ulaştığında gerçek bir sahne solosu gibi tınlayacak!',
+    notes: [
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A' },
+      { stringIndex: 3, fret: 5, solfege: 'Do', letter: 'C' },
+      { stringIndex: 3, fret: 7, solfege: 'Re', letter: 'D' },
+      { stringIndex: 4, fret: 5, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 4, fret: 8, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 5, fret: 5, solfege: 'La', letter: 'A' },
+      { stringIndex: 4, fret: 8, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 5, fret: 5, solfege: 'La', letter: 'A' },
+    ],
+  },
+  {
+    id: 'c7-m7-slow-solo',
+    number: 7,
+    kind: 'melody',
+    xp: 50,
+    title: 'Az Nota, Çok Duygu!',
+    subtitle: 'Yavaş & anlamlı melodi',
+    instruction:
+      'Bazen en güzel solo sadece 4–5 yavaş notadan oluşur. Her notaya dokun ve sesinin sönmesini dinle!',
+    friendlyTip:
+      'Klasik ya da Akustik gitarda bu yavaş cümle çok sıcak duyulur.',
+    notes: [
+      { stringIndex: 4, fret: 5, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 3, fret: 7, solfege: 'Re', letter: 'D' },
+      { stringIndex: 3, fret: 5, solfege: 'Do', letter: 'C' },
+      { stringIndex: 2, fret: 7, solfege: 'La', letter: 'A' },
+    ],
+  },
+  {
+    id: 'c7-m8-quiz',
+    number: 8,
+    kind: 'chord-quiz',
+    xp: 65,
+    title: 'Bölüm 7 Finali: Akor Hissi Testi!',
+    subtitle: 'Solo öncesi kulağını sına',
+    instruction:
+      'Çalınan akoru dinleyip doğru ismi seç ve son bölüme (Bölüm 8) hazırlan!',
+    friendlyTip:
+      'Mutlu/parlak mı, yoksa sıcak/duygusal mı olduğunu dinlemek her zaman ipucu verir.',
+    quizChords: [
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'F', solfege: 'Fa', letter: 'F' },
+      { id: 'E5', solfege: 'Mi5', letter: 'E5' },
+    ],
+  },
+];
+
 export function getChapterMissions(chapterNumber: number): JourneyMission[] {
   if (chapterNumber === 2) return CHAPTER_2_MISSIONS;
   if (chapterNumber === 3) return CHAPTER_3_MISSIONS;
   if (chapterNumber === 4) return CHAPTER_4_MISSIONS;
   if (chapterNumber === 5) return CHAPTER_5_MISSIONS;
   if (chapterNumber === 6) return CHAPTER_6_MISSIONS;
+  if (chapterNumber === 7) return CHAPTER_7_MISSIONS;
   return CHAPTER_1_MISSIONS;
 }
 
