@@ -201,3 +201,23 @@ describe('Interactive 8-Chapter Guitar Journey', () => {
   });
 });
 
+import { getSampleUrl, midiToSampleNoteName } from '../audio/sampleLibrary';
+
+describe('Multi-Sample Library (Step 1)', () => {
+  it('maps MIDI notes to exact flat sample names with zero pitch-shifting', () => {
+    expect(midiToSampleNoteName(40)).toBe('E2');
+    expect(midiToSampleNoteName(49)).toBe('Db3');
+    expect(midiToSampleNoteName(60)).toBe('C4');
+    expect(midiToSampleNoteName(66)).toBe('Gb4');
+    expect(midiToSampleNoteName(70)).toBe('Bb4');
+  });
+
+  it('builds valid FluidR3_GM HTTPS sample URLs for all 9 instruments', () => {
+    for (const inst of listInstruments()) {
+      const url = getSampleUrl(inst.id, 60);
+      expect(url.startsWith('https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/')).toBe(true);
+      expect(url.endsWith('/C4.mp3')).toBe(true);
+    }
+  });
+});
+

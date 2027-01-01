@@ -2,12 +2,14 @@ import type { InstrumentDefinition, InstrumentId } from '../instruments/types';
 import { midiToFrequency } from '../theory/notes';
 import { createEffectChain, type EffectChain } from './effects';
 import { synthesizeKarplusStrongBuffer } from './karplusStrong';
+import { MultiSampleLibrary } from './sampleLibrary';
 
 type StringPluckListener = (instrumentId: InstrumentId, stringIndex: number, fret: number) => void;
 
 class HybridAudioEngine {
   private ctx: AudioContext | null = null;
   private sampleCache = new Map<string, AudioBuffer | null>();
+  private multiSamples = new MultiSampleLibrary();
   private chains = new Map<InstrumentId, EffectChain>();
   private masterVolume = 0.72;
   private muted = false;
@@ -66,8 +68,31 @@ class HybridAudioEngine {
     return chain;
   }
 
-  /** Optional sample mode (enable once real WAV files are placed in /public/samples/). */
+  /** Step 1: Real per-note multi-sampled recordings (1 recording per MIDI note). */
+  public multiSamplesEnabled = true;
+
+  /** Optional local WAV sample override (/public/samples/). */
   public samplesEnabled = false;
+
+  /** Gently preloads the core playable note range for an instrument in background batches. */
+  public preloadInstrument(instrument: InstrumentDefinition): void {
+    if (!this.multiSamplesEnabled || this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    let notes: number[] = [];
+    if (instrument.bodyStyle === 'piano') {
+      notes = Array.from({ length: 25 }, (_, i) => 48 + i); // C3..C5
+    } else if (instrument.bodyStyle === 'ney' || instrument.bodyStyle === 'clarinet') {
+      notes = instrument.strings.map((s) => s.midi);
+    } else {
+      const maxFret = Math.min(12, instrument.fretCount);
+      for (const s of instrument.strings) {
+        for (let f = 0; f <= maxFret; f++) notes.push(s.midi + f);
+      }
+    }
+    this.multiSamples.preloadRange(ctx, instrument.id, notes);
+  }
 
   private async tryGetSampleBuffer(
     ctx: AudioContext,
@@ -349,6 +374,33 @@ class HybridAudioEngine {
     return true;
   }
 
+  private playDecodedSample(
+    ctx: AudioContext,
+    instrument: InstrumentDefinition,
+    buffer: AudioBuffer,
+    durationSec: number,
+    velocity: number,
+  ): void {
+    const chain = this.getChain(ctx, instrument);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    // Step 1: exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
+    source.playbackRate.value = 1.0;
+
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    const playDur = Math.max(durationSec, Math.min(buffer.duration, 4.5));
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(velocity, now + 0.004);
+    gain.gain.setValueAtTime(velocity, now + Math.max(0.05, playDur - 0.12));
+    gain.gain.exponentialRampToValueAtTime(0.001, now + playDur);
+
+    source.connect(gain);
+    gain.connect(chain.input);
+    source.start(now);
+    source.stop(now + playDur + 0.04);
+  }
+
   public playNote(
     instrument: InstrumentDefinition,
     stringIndex: number,
@@ -366,6 +418,18 @@ class HybridAudioEngine {
 
     const midi = str.midi + fret;
     const freq = midiToFrequency(midi);
+
+    // Step 1: Use exact per-note real recording if loaded (zero pitch shifting)
+    if (this.multiSamplesEnabled) {
+      const realBuf = this.multiSamples.getCached(instrument.id, midi);
+      if (realBuf) {
+        this.playDecodedSample(ctx, instrument, realBuf, instrument.audio.decay, velocity);
+        return;
+      }
+      // Queue exact note download immediately so the very next pluck uses the real recording
+      void this.multiSamples.loadNote(ctx, instrument.id, midi);
+    }
+
     if (this.playSynthesizedVoice(ctx, instrument, freq, instrument.audio.decay, velocity)) {
       return;
     }
@@ -424,6 +488,20 @@ class HybridAudioEngine {
     if (this.muted || this.masterVolume <= 0.001) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
+
+    // Step 1: Use exact per-note real recording when playing an exact equal-temperament note
+    if (this.multiSamplesEnabled && freqHz >= 32) {
+      const midi = Math.round(69 + 12 * Math.log2(freqHz / 440));
+      const exactFreq = midiToFrequency(midi);
+      if (Math.abs(freqHz - exactFreq) <= 0.35) {
+        const realBuf = this.multiSamples.getCached(instrument.id, midi);
+        if (realBuf) {
+          this.playDecodedSample(ctx, instrument, realBuf, durationSec, velocity);
+          return;
+        }
+        void this.multiSamples.loadNote(ctx, instrument.id, midi);
+      }
+    }
 
     if (this.playSynthesizedVoice(ctx, instrument, freqHz, durationSec, velocity)) {
       return;

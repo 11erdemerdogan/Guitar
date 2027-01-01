@@ -19,6 +19,7 @@ import { StringsLayer } from './StringsLayer';
 import { StageCaustics } from './StageCaustics';
 import { VolumetricHaze } from './VolumetricHaze';
 import { StageProps } from './StageProps';
+import { audioEngine } from '../audio/audioEngine';
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 
@@ -148,6 +149,10 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
   const setLastPlayedNote = useStudioStore((s) => s.setLastPlayedNote);
 
   const instrument = useMemo(() => getInstrument(instrumentId), [instrumentId]);
+
+  useEffect(() => {
+    audioEngine.preloadInstrument(instrument);
+  }, [instrument]);
 
   const selectedPart = useMemo(
     () => instrument.parts.find((p) => p.id === selectedPartId) ?? null,
