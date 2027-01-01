@@ -426,7 +426,14 @@ class HybridAudioEngine {
     const rr = this.getNextRoundRobinVariant(instrument.id, midi);
     const v = Math.max(0.05, Math.min(1, this.humanizeVelocity(velocity) * rr.gainMul));
     const now = ctx.currentTime;
-    const playDur = Math.max(durationSec, Math.min(buffer.duration, 4.5));
+
+    // Step 7: Natural frequency-dependent decay — bass rings longer, high notes decay faster
+    const pitchScale = Math.max(0.55, Math.min(1.45, Math.pow(2, (56 - midi) / 28)));
+    const rawDecay = durationSec * pitchScale;
+    const maxBufDur = Math.max(0.3, buffer.duration);
+    const decayDur = Math.max(0.28, Math.min(rawDecay, maxBufDur - 0.12, 4.8));
+    const releaseFadeSec = 0.14;
+    const totalDur = Math.min(maxBufDur, decayDur + releaseFadeSec);
 
     // Equal-power crossfade weights across soft (0..0.55), medium (0.25..0.85), hard (0.55..1.0)
     const softW = v < 0.55 ? Math.cos((v / 0.55) * (Math.PI * 0.5)) : 0;
@@ -445,12 +452,12 @@ class HybridAudioEngine {
       gainDb: number;
       attackSec: number;
     }> = [
-      { weight: softW, filterType: 'lowpass', freq: 1150 * rr.filterMul, gainDb: 0, attackSec: 0.02 },
-      { weight: medW, filterType: 'lowpass', freq: 4200 * rr.filterMul, gainDb: 0, attackSec: 0.006 },
+      { weight: softW, filterType: 'lowpass', freq: 1150 * rr.filterMul, gainDb: 0, attackSec: 0.018 },
+      { weight: medW, filterType: 'lowpass', freq: 4200 * rr.filterMul, gainDb: 0, attackSec: 0.005 },
       { weight: hardW, filterType: 'highshelf', freq: 2400 * rr.filterMul, gainDb: 4.5, attackSec: 0.002 },
     ];
 
-    const startOffset = Math.min(rr.startOffsetSec, Math.max(0, buffer.duration - 0.1));
+    const startOffset = Math.min(rr.startOffsetSec, Math.max(0, buffer.duration - 0.12));
 
     for (const layer of layers) {
       if (layer.weight < 0.02) continue;
@@ -471,18 +478,20 @@ class HybridAudioEngine {
         filter.Q.setValueAtTime(0.65, now);
       }
 
+      // Step 7: Fast click-free attack -> long exponential decay -> short release fade (no pop!)
       const gain = ctx.createGain();
       const peak = Math.max(0.001, v * layer.weight);
-      gain.gain.setValueAtTime(0.0005, now);
+      const decayTarget = Math.max(0.0008, peak * 0.04);
+      gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(peak, now + layer.attackSec);
-      gain.gain.setValueAtTime(peak, now + Math.max(0.05, playDur - 0.14));
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + playDur);
+      gain.gain.exponentialRampToValueAtTime(decayTarget, now + layer.attackSec + decayDur);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur);
 
       source.connect(filter);
       filter.connect(gain);
       gain.connect(chain.input);
       source.start(now, startOffset);
-      source.stop(now + playDur + 0.04);
+      source.stop(now + totalDur + 0.04);
     }
   }
 
