@@ -141,7 +141,7 @@ export function FirstChapterJourney({
     if (mission.kind === 'part-hunt') {
       setActiveChordId(null);
       setHighlightMarkers([]);
-      setExplodeAmount(0.5);
+      setExplodeAmount(0.28);
     } else if (mission.kind === 'first-song' || mission.kind === 'rhythm-strum') {
       setExplodeAmount(0);
       setHighlightMarkers([]);
@@ -370,28 +370,38 @@ export function FirstChapterJourney({
       CHAPTER_6_MISSIONS.length +
       CHAPTER_7_MISSIONS.length +
       CHAPTER_8_MISSIONS.length;
+    const overallPct = Math.round((completedMissions.length / Math.max(1, allMissionsCount)) * 100);
     return (
       <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-6rem)] w-full max-w-[390px] flex-col gap-3 overflow-y-auto rounded-2xl p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-white">Sıfırdan Gitar Yolculuğu</h2>
-            <p className="text-[11px] text-amber-300">
-              {completedMissions.length}/{allMissionsCount} görev · {journeyXp} XP
-            </p>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-white">Sıfırdan Gitar Yolculuğu</h2>
+              <p className="text-[11px] text-amber-300">
+                {completedMissions.length}/{allMissionsCount} görev · %{overallPct} · {journeyXp} XP
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setView('mission')}
+              className="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400"
+            >
+              Devam Et
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setView('mission')}
-            className="rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400"
-          >
-            Devam Et
-          </button>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500"
+              style={{ width: `${overallPct}%` }}
+            />
+          </div>
         </div>
 
         {/* Active chapters (1–8) */}
         {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
           const ch = ROADMAP_CHAPTERS[num - 1];
           const list = getChapterMissions(num);
+          const chDone = list.filter((m) => completedMissions.includes(m.id)).length;
           const isCurrentCh = chapterNum === num;
           return (
             <div
@@ -402,7 +412,18 @@ export function FirstChapterJourney({
                   : 'bg-white/[0.04] ring-white/[0.08]'
               }`}
             >
-              <div className="text-xs font-bold text-amber-200">{ch.title}</div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="text-xs font-bold text-amber-200">{ch.title}</div>
+                <span
+                  className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                    chDone === list.length
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : 'bg-white/[0.08] text-slate-300'
+                  }`}
+                >
+                  {chDone}/{list.length}
+                </span>
+              </div>
               <p className="mt-0.5 text-[11px] text-slate-300">{ch.subtitle}</p>
               <div className="mt-2.5 grid grid-cols-5 gap-1.5">
                 {list.map((m, idx) => {

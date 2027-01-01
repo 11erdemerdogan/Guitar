@@ -276,7 +276,7 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
 
         {/* Selective post-processing bloom + cinematic ACES Filmic tone mapping */}
         <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType}>
-          <Bloom mipmapBlur levels={3} luminanceThreshold={1.58} intensity={0.48} />
+          <Bloom mipmapBlur levels={3} luminanceThreshold={2.2} intensity={0.38} />
           <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         </EffectComposer>
       </Canvas>

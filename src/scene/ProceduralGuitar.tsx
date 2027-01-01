@@ -573,7 +573,7 @@ export function ProceduralGuitar({
                   <meshStandardMaterial
                     color={instrument.materials.inlay}
                     emissive="#ffe4a0"
-                    emissiveIntensity={1.65}
+                    emissiveIntensity={2.55}
                     toneMapped={false}
                     roughness={0.25}
                   />
@@ -583,7 +583,7 @@ export function ProceduralGuitar({
                   <meshStandardMaterial
                     color={instrument.materials.inlay}
                     emissive="#ffe4a0"
-                    emissiveIntensity={1.65}
+                    emissiveIntensity={2.55}
                     toneMapped={false}
                     roughness={0.25}
                   />
@@ -597,7 +597,7 @@ export function ProceduralGuitar({
               <meshStandardMaterial
                 color={instrument.materials.inlay}
                 emissive="#ffe4a0"
-                emissiveIntensity={1.65}
+                emissiveIntensity={2.55}
                 toneMapped={false}
                 roughness={0.25}
               />
