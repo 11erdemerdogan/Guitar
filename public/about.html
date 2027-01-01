@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050a08" />
+    <link rel="icon" type="image/png" href="./syntara-logo.png" />
+    <title>SYNTARA — 3D Müzik &amp; Enstrüman Öğrenme Stüdyosu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050a08;
+        --panel: rgba(10, 19, 15, 0.88);
+        --border: rgba(0, 230, 83, 0.18);
+        --green: #00e653;
+        --cyan: #00d9ff;
+        --red: #ff2a3c;
+        --text: #f0fdf4;
+        --muted: #a3b8ae;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: radial-gradient(circle at 18% 12%, rgba(0, 230, 83, 0.14), transparent 42%),
+          radial-gradient(circle at 82% 18%, rgba(0, 217, 255, 0.12), transparent 40%),
+          var(--bg);
+        color: var(--text);
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 56px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+      .brand img {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        background: #fff;
+        border: 2px solid rgba(0, 230, 83, 0.75);
+        box-shadow: 0 0 18px rgba(0, 230, 83, 0.35);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-decoration: none;
+        transition: transform 140ms ease, filter 140ms ease;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+      }
+      .btn-primary {
+        background: var(--green);
+        color: #041209;
+        box-shadow: 0 10px 28px rgba(0, 230, 83, 0.28);
+      }
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .hero {
+        text-align: center;
+        max-width: 760px;
+        margin: 0 auto 64px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--cyan);
+        background: rgba(0, 217, 255, 0.1);
+        border: 1px solid rgba(0, 217, 255, 0.32);
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-size: clamp(2.1rem, 5vw, 3.6rem);
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+        margin: 0 0 18px;
+      }
+      .accent-line {
+        height: 3px;
+        width: 140px;
+        margin: 0 auto 24px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--green), var(--cyan), var(--red));
+      }
+      .lead {
+        font-size: 1.08rem;
+        color: var(--muted);
+        margin: 0 0 28px;
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 14px;
+        margin: 48px 0;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .stat-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--green);
+      }
+      .stat-label {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      h2 {
+        font-size: 1.5rem;
+        margin: 56px 0 18px;
+        letter-spacing: -0.015em;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+      .card p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+      .swatch {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.82rem;
+      }
+      .dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+      footer {
+        margin-top: 72px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 24px;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      footer h4 {
+        color: var(--text);
+        margin: 0 0 10px;
+        font-size: 0.9rem;
+      }
+      footer a {
+        display: block;
+        color: var(--muted);
+        text-decoration: none;
+        margin-bottom: 6px;
+      }
+      footer a:hover {
+        color: var(--green);
+      }
+      .copyright {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+        font-size: 0.8rem;
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="nav" aria-label="Ana menü">
+        <a href="./" class="brand">
+          <img src="./syntara-logo.webp" alt="SYNTARA logosu" width="42" height="42" />
+          <span>SYNTARA</span>
+        </a>
+        <a href="./" class="btn btn-primary">Stüdyoyu Aç</a>
+      </nav>
+
+      <header class="hero">
+        <span class="badge">%100 Ücretsiz · Kurulumsuz · Çevrimdışı Destekli</span>
+        <h1>Enstrümanları 3D Gör, Dinle ve Uygulayarak Öğren.</h1>
+        <div class="accent-line"></div>
+        <p class="lead">
+          Akustik, klasik, elektro ve bas gitardan saz, ud, piyano, ney ve klarnete kadar 9
+          enstrümanı tarayıcında döndür, tellere dokun, gerçek çok katmanlı sesleri dinle ve 64
+          görevli etkileşimli yolculukla ustalaş.
+        </p>
+        <div class="cta-row">
+          <a href="./" class="btn btn-primary">Hemen Ücretsiz Başla</a>
+          <a href="#ozellikler" class="btn btn-secondary">Özellikleri İncele</a>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Öne çıkan istatistikler">
+        <div class="card">
+          <div class="stat-num">9</div>
+          <div class="stat-label">Etkileşimli 3D enstrüman</div>
+        </div>
+        <div class="card">
+          <div class="stat-num">64</div>
+          <div class="stat-label">Adım adım ders görevi (8 bölüm)</div>
+        </div>
+        <div class="card">
+          <div class="stat-num">16 KB</div>
+          <div class="stat-label">Optimize WebP logo (%99,2 küçültme)</div>
+        </div>
+        <div class="card">
+          <div class="stat-num">0 ₺</div>
+          <div class="stat-label">Üyelik, reklam veya izleyici yok</div>
+        </div>
+      </section>
+
+      <section id="ozellikler">
+        <h2>Neden SYNTARA?</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>3D Keşif &amp; Etkileşim</h3>
+            <p>
+              Her enstrümanı 360° döndür, parçalarını incele, notaları doğrudan 3D gövde ve klavye
+              üzerinde çal.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Doğal, Gerçekçi Ses Motoru</h3>
+            <p>
+              Gerçek FluidR3_GM örnekleri, 3 hız katmanı, round-robin varyasyonları, oda yankısı ve
+              fiziksel modelleme yedeği.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Odak &amp; Çalışma Araçları</h3>
+            <p>
+              Günlük seri, 28 günlük ısı haritası, Pomodoro sayacı, hızlı notlar, SRS bilgi kartları
+              ve açık/koyu/sistem teması.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="press-kit">
+        <h2>Basın Kiti &amp; Marka Renkleri</h2>
+        <div class="swatches">
+          <div class="swatch"><span class="dot" style="background: #00e653"></span>#00e653</div>
+          <div class="swatch"><span class="dot" style="background: #00d9ff"></span>#00d9ff</div>
+          <div class="swatch"><span class="dot" style="background: #ff2a3c"></span>#ff2a3c</div>
+          <div class="swatch"><span class="dot" style="background: #050a08; border: 1px solid #2b3d35"></span>#050a08</div>
+          <div class="swatch"><span class="dot" style="background: #f2f7f4"></span>#f2f7f4</div>
+        </div>
+      </section>
+
+      <footer>
+        <div>
+          <h4>SYNTARA</h4>
+          <p style="margin: 0">
+            Herkes için erişilebilir, ücretsiz ve açık web teknolojileriyle geliştirilmiş 3D müzik
+            öğrenme stüdyosu.
+          </p>
+        </div>
+        <div>
+          <h4>Hızlı Bağlantılar</h4>
+          <a href="./">3D Stüdyoyu Aç</a>
+          <a href="#ozellikler">Özellikler</a>
+          <a href="#press-kit">Basın Kiti</a>
+        </div>
+        <div>
+          <h4>Gizlilik &amp; Notlar</h4>
+          <p style="margin: 0">
+            Hiçbir kişisel veri, çerez veya izleyici toplanmaz. Tüm ilerlemeniz kendi cihazınızda
+            (localStorage) saklanır.
+          </p>
+        </div>
+        <div class="copyright">© 2027 SYNTARA. Tüm hakları saklıdır.</div>
+      </footer>
+    </div>
+  </body>
+</html>
