@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Clock,
   Crosshair,
-  ExternalLink,
   Lightbulb,
   Maximize2,
   Minimize2,
@@ -721,28 +720,6 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
-
-            {activeLesson.sources && activeLesson.sources.length > 0 && (
-              <div className="rounded-xl bg-white/[0.03] p-2.5 ring-1 ring-white/[0.07]">
-                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  {language === 'tr' ? 'Kaynaklar' : 'References'}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeLesson.sources.map((src) => (
-                    <a
-                      key={src.url}
-                      href={src.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-1 text-[10px] font-medium text-sky-300 transition hover:bg-white/15"
-                    >
-                      <span>{src.label}</span>
-                      <ExternalLink className="h-2.5 w-2.5" />
-                    </a>
-                  ))}
-                </div>
               </div>
             )}
           </div>

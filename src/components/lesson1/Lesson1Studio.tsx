@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   XCircle,
 } from 'lucide-react';
 import { useStudioStore } from '../../store/useStudioStore';
@@ -325,34 +324,6 @@ export function Lesson1Studio({ onBack, onRegisterPartClick }: Lesson1StudioProp
             )}
           </div>
         )}
-      </div>
-
-      {/* Sources mini footer */}
-      <div className="flex flex-wrap gap-1.5 border-t border-white/[0.07] pt-2.5 text-[10px]">
-        <a
-          href="https://en.wikibooks.org/wiki/Guitar/Print_Version"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded bg-white/[0.05] px-2 py-0.5 text-sky-300 hover:bg-white/15"
-        >
-          Wikibooks <ExternalLink className="h-2.5 w-2.5" />
-        </a>
-        <a
-          href="https://www.justinguitar.com/classes/beginner-guitar-course-grade-one"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded bg-white/[0.05] px-2 py-0.5 text-sky-300 hover:bg-white/15"
-        >
-          JustinGuitar <ExternalLink className="h-2.5 w-2.5" />
-        </a>
-        <a
-          href="https://assets.online.berklee.edu/handbooks/berklee-online-guitar-handbook.pdf"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded bg-white/[0.05] px-2 py-0.5 text-sky-300 hover:bg-white/15"
-        >
-          Berklee <ExternalLink className="h-2.5 w-2.5" />
-        </a>
       </div>
 
       {/* Navigation */}
