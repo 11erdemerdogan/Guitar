@@ -6,8 +6,10 @@ export type JourneyMissionKind =
   | 'mini-tune'       // Tune 3 slightly out-of-tune strings with big +/- buttons
   | 'melody'          // Follow glowing 3D lights to play a real melody
   | 'chord-build'     // Build a chord finger-by-finger on 3D, then strum
-  | 'chord-switch'    // Switch cleanly between Mim and Lam 4 times
-  | 'first-song';     // Live beat lights + play Mim -> Lam -> Mim -> Lam
+  | 'chord-switch'    // Switch cleanly between two chords
+  | 'rhythm-strum'    // Interactive down/up beat lights
+  | 'chord-quiz'      // Ear/visual quick quiz across learned chords
+  | 'first-song';     // Live beat lights + play a chord progression
 
 export interface MelodyNoteStep {
   stringIndex: number; // 0 = thickest low Mi (E), 5 = thinnest high Mi (E)
@@ -33,6 +35,17 @@ export interface JourneyMission {
   /** Chord IDs for chord-build / switch / song */
   chordId?: string;
   chordLabel?: string; // e.g. 'Mim (Em)'
+  /** Pair of chords for chord-switch missions */
+  switchPair?: [
+    { id: string; solfege: string; letter: string },
+    { id: string; solfege: string; letter: string },
+  ];
+  /** Progression for first-song / rhythm-strum */
+  songSequence?: Array<{ id: string; solfege: string; letter: string }>;
+  /** Beat arrows for rhythm-strum */
+  strumArrows?: Array<'↓' | '↑'>;
+  /** Chords for quick chord-quiz */
+  quizChords?: Array<{ id: string; solfege: string; letter: string }>;
 }
 
 export interface RoadmapChapter {
@@ -55,7 +68,7 @@ export const ROADMAP_CHAPTERS: RoadmapChapter[] = [
     number: 2,
     title: 'Bölüm 2: İlk 5 Açık Akor & Ritim',
     subtitle: 'Do, Sol, Re, Lam, Mim akorları ve aşağı–yukarı vuruş kalıpları.',
-    status: 'coming-soon',
+    status: 'active',
     missionsCount: 8,
   },
   {
@@ -279,5 +292,172 @@ export const CHAPTER_1_MISSIONS: JourneyMission[] = [
       'Bitirdiğinde Bölüm 1 Yıldızlarını ve gitar yolculuğunun ilk rozetini kazanacaksın!',
     chordId: 'Em',
     chordLabel: 'Mim → Lam → Mim → Lam',
+    songSequence: [
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+    ],
   },
 ];
+
+export const CHAPTER_2_MISSIONS: JourneyMission[] = [
+  {
+    id: 'c2-m1-do',
+    number: 1,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'Do Majör (C)',
+    subtitle: 'Üçüncü temel akorun!',
+    instruction:
+      'Do akoru neredeyse tüm pop şarkılarının kalbidir. Parlayan 3 noktayı 3D gitarda sırayla bul ve tüm telleri tara!',
+    friendlyTip:
+      'Lam (Am) akorunu zaten biliyorsun: sadece yüzük parmağını (3) bir üst telin 3. boşluğuna taşıdın!',
+    chordId: 'C',
+    chordLabel: 'Do (C)',
+    notes: [
+      { stringIndex: 4, fret: 1, solfege: 'Do', letter: 'C', finger: 1 },
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E', finger: 2 },
+      { stringIndex: 1, fret: 3, solfege: 'Do', letter: 'C', finger: 3 },
+    ],
+  },
+  {
+    id: 'c2-m2-sol',
+    number: 2,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'Sol Majör (G)',
+    subtitle: 'En güçlü ve parlak açık akor',
+    instruction:
+      'Sol akoru 6 telin tamamıyla çok geniş ve mutlu tınlar. Parlayan 3 noktaya tıkla ve ardından tara!',
+    friendlyTip:
+      'Parmaklarını hafifçe kıvırırsan ortadaki boş teller cızırdamadan ışıldar.',
+    chordId: 'G',
+    chordLabel: 'Sol (G)',
+    notes: [
+      { stringIndex: 1, fret: 2, solfege: 'Si', letter: 'B', finger: 1 },
+      { stringIndex: 0, fret: 3, solfege: 'Sol', letter: 'G', finger: 2 },
+      { stringIndex: 5, fret: 3, solfege: 'Sol', letter: 'G', finger: 3 },
+    ],
+  },
+  {
+    id: 'c2-m3-re',
+    number: 3,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'Re Majör (D)',
+    subtitle: 'İnce 4 telde minik üçgen',
+    instruction:
+      'Re akoru sadece en alttaki 4 telde çalınır ve minik bir üçgen oluşturur. 3 parlayan noktayı bul ve tara!',
+    friendlyTip:
+      'Üstteki en kalın 2 tele vurmadan sadece ince 4 teli taramak Re akorunu tertemiz duyurur.',
+    chordId: 'D',
+    chordLabel: 'Re (D)',
+    notes: [
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A', finger: 1 },
+      { stringIndex: 5, fret: 2, solfege: 'Fa#', letter: 'F#', finger: 2 },
+      { stringIndex: 4, fret: 3, solfege: 'Re', letter: 'D', finger: 3 },
+    ],
+  },
+  {
+    id: 'c2-m4-switch',
+    number: 4,
+    kind: 'chord-switch',
+    xp: 40,
+    title: 'Geçiş Oyunu: Do ↔ Sol',
+    subtitle: 'İki akor arasında hızlan!',
+    instruction:
+      'Sırayla Do (C) ve Sol (G) butonlarına basarak 3D gitarda şekil değişimini gör ve 6 kez geçiş yap.',
+    friendlyTip:
+      'Önce yavaş ve temiz geç — birkaç gün içinde ellerin kendiliğinden yerini bulur.',
+    switchPair: [
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+    ],
+  },
+  {
+    id: 'c2-m5-rhythm-down',
+    number: 5,
+    kind: 'rhythm-strum',
+    xp: 35,
+    title: 'Ritim 1: Dört Eşit Aşağı Vuruş',
+    subtitle: '1 – 2 – 3 – 4 nabzını yakala',
+    instruction:
+      'Sağ elini bir saat sarkacı gibi hep aynı hızda aşağı indir: ↓  ↓  ↓  ↓. Başlat’a basıp yanan okları takip et!',
+    friendlyTip:
+      'İçinden "bir – iki – üç – dört" diye saymak ritmi anında oturtur.',
+    chordId: 'G',
+    strumArrows: ['↓', '↓', '↓', '↓'],
+    songSequence: [
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+    ],
+  },
+  {
+    id: 'c2-m6-rhythm-up',
+    number: 6,
+    kind: 'rhythm-strum',
+    xp: 40,
+    title: 'Ritim 2: İlk Yukarı Vuruşun!',
+    subtitle: '↓  ↓  ↑  ↓  ↑ ile canlan!',
+    instruction:
+      'Yukarı vuruş şarkıya enerji ve hareket katar! Bileğini hiç kasmadan okları takip edip ritmi başlat.',
+    friendlyTip:
+      'Yukarı çıkarken bütün tellere değil, sadece en alttaki 2–3 ince tele hafifçe değmen yeterli.',
+    chordId: 'C',
+    strumArrows: ['↓', '↓', '↑', '↓', '↑'],
+    songSequence: [
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+    ],
+  },
+  {
+    id: 'c2-m7-big-song',
+    number: 7,
+    kind: 'first-song',
+    xp: 55,
+    title: '4 Akorlu Büyük Şarkı!',
+    subtitle: 'Sol → Re → Mim → Do',
+    instruction:
+      'Dünyanın en çok sevilen 4 akor yürüyüşünü çalıyorsun! "Şarkıyı Başlat"a bas ve canlı vuruş ışıklarıyla eşlik et.',
+    friendlyTip:
+      'Bu 4 akorla onlarca popüler şarkıyı tek başına çalabilirsin — harika gidiyorsun!',
+    chordId: 'G',
+    chordLabel: 'Sol → Re → Mim → Do',
+    songSequence: [
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+    ],
+  },
+  {
+    id: 'c2-m8-quiz',
+    number: 8,
+    kind: 'chord-quiz',
+    xp: 60,
+    title: 'Bölüm 2 Finali: Akoru Tanı!',
+    subtitle: 'Öğrendiğin 5 akoru test et',
+    instruction:
+      '3D gitarda parlayan akoru (veya sesini) incele ve doğru ismi seç. 3 soruyu bilince Bölüm 2 yıldızlarını kazanırsın!',
+    friendlyTip:
+      'Emin değilsen "Sesi Tekrar Çal"a bas — kulağın neşeli (majör) mi duygusal (minör) mı olduğunu hemen hisseder!',
+    quizChords: [
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+    ],
+  },
+];
+
+export function getChapterMissions(chapterNumber: number): JourneyMission[] {
+  if (chapterNumber === 2) return CHAPTER_2_MISSIONS;
+  return CHAPTER_1_MISSIONS;
+}
+

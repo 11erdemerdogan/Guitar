@@ -22,7 +22,9 @@ import { midiToFrequency } from '../../theory/notes';
 import { applyCents, centsToNeedleAngle } from '../lesson1/lesson1Math';
 import {
   CHAPTER_1_MISSIONS,
+  CHAPTER_2_MISSIONS,
   ROADMAP_CHAPTERS,
+  getChapterMissions,
   type JourneyMission,
   type MelodyNoteStep,
 } from './journeyData';
@@ -58,27 +60,40 @@ export function FirstChapterJourney({
   const instrument = useMemo(() => getInstrument(instrumentId), [instrumentId]);
 
   const [view, setView] = useState<'roadmap' | 'mission'>('mission');
+  const [chapterNum, setChapterNum] = useState<number>(() => {
+    const ch1AllDone = CHAPTER_1_MISSIONS.every((m) => completedMissions.includes(m.id));
+    return ch1AllDone ? 2 : 1;
+  });
+
+  const activeMissions = getChapterMissions(chapterNum);
+
   const [missionIdx, setMissionIdx] = useState(() => {
-    const firstIncomplete = CHAPTER_1_MISSIONS.findIndex(
-      (m) => !completedMissions.includes(m.id),
-    );
+    const firstIncomplete = activeMissions.findIndex((m) => !completedMissions.includes(m.id));
     return firstIncomplete === -1 ? 0 : firstIncomplete;
   });
 
-  const mission: JourneyMission = CHAPTER_1_MISSIONS[missionIdx] ?? CHAPTER_1_MISSIONS[0];
+  const mission: JourneyMission = activeMissions[missionIdx] ?? activeMissions[0];
 
-  // Step progress inside the current mission
   const [subIndex, setSubIndex] = useState(0);
   const [missionDone, setMissionDone] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
-  // Mini tuner state (Mission 5)
+  // Mini tuner state (Chapter 1 Mission 5)
   const [tuneIdx, setTuneIdx] = useState(0);
   const [tuneOffsets, setTuneOffsets] = useState<number[]>(
     MINI_TUNE_STRINGS.map((s) => s.startCents),
   );
 
-  // First song playback state (Mission 10)
+  // Chord switch counter (Chapter 2 Mission 4)
+  const [switchCount, setSwitchCount] = useState(0);
+  const [lastSwitchId, setLastSwitchId] = useState<string | null>(null);
+
+  // Chord quiz state (Chapter 2 Mission 8)
+  const [quizRound, setQuizRound] = useState(0);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizPicked, setQuizPicked] = useState<string | null>(null);
+
+  // Song / rhythm playback state
   const [songPlaying, setSongPlaying] = useState(false);
   const [songChordIdx, setSongChordIdx] = useState(0);
   const [songBeat, setSongBeat] = useState(-1);
@@ -112,15 +127,28 @@ export function FirstChapterJourney({
     setSelectedPartId(null);
     setTuneIdx(0);
     setTuneOffsets(MINI_TUNE_STRINGS.map((s) => s.startCents));
+    setSwitchCount(0);
+    setLastSwitchId(null);
+    setQuizRound(0);
+    setQuizScore(0);
+    setQuizPicked(null);
 
     if (mission.kind === 'part-hunt') {
       setActiveChordId(null);
       setHighlightMarkers([]);
       setExplodeAmount(0.5);
-    } else if (mission.kind === 'first-song') {
+    } else if (mission.kind === 'first-song' || mission.kind === 'rhythm-strum') {
       setExplodeAmount(0);
       setHighlightMarkers([]);
-      setActiveChordId('Em');
+      setActiveChordId(mission.songSequence?.[0]?.id ?? mission.chordId ?? 'Em');
+    } else if (mission.kind === 'chord-switch' && mission.switchPair) {
+      setExplodeAmount(0);
+      setHighlightMarkers([]);
+      setActiveChordId(mission.switchPair[0].id);
+    } else if (mission.kind === 'chord-quiz' && mission.quizChords?.length) {
+      setExplodeAmount(0);
+      setHighlightMarkers([]);
+      setActiveChordId(mission.quizChords[0].id);
     } else if (mission.kind === 'mini-tune') {
       setExplodeAmount(0.15);
       setActiveChordId(null);
@@ -221,10 +249,7 @@ export function FirstChapterJourney({
       lastPlayedNote.stringIndex === target.stringIndex &&
       lastPlayedNote.fret === target.fret
     ) {
-      setFeedback({
-        ok: true,
-        text: `Harika! ${target.solfege} (${target.letter}) çaldın!`,
-      });
+      setFeedback({ ok: true, text: `Harika! ${target.solfege} (${target.letter}) çaldın!` });
       const next = subIndex + 1;
       setSubIndex(next);
       if (next >= (mission.notes?.length ?? 0) && mission.kind !== 'chord-build') {
@@ -241,10 +266,7 @@ export function FirstChapterJourney({
 
   const handleTapTargetNote = (target: MelodyNoteStep) => {
     audioEngine.playNote(instrument, target.stringIndex, target.fret, 0.9);
-    setFeedback({
-      ok: true,
-      text: `Harika! ${target.solfege} (${target.letter}) sesi böyle!`,
-    });
+    setFeedback({ ok: true, text: `Harika! ${target.solfege} (${target.letter}) sesi böyle!` });
     const next = subIndex + 1;
     setSubIndex(next);
     if (next >= (mission.notes?.length ?? 0) && mission.kind !== 'chord-build') {
@@ -266,10 +288,7 @@ export function FirstChapterJourney({
     if (finishMission) {
       setMissionDone(true);
       completeJourneyMission(mission.id, mission.xp);
-      setFeedback({
-        ok: true,
-        text: `Tebrikler! ${mission.chordLabel ?? chordId} akorunu çaldın!`,
-      });
+      setFeedback({ ok: true, text: `Tebrikler! ${mission.chordLabel ?? chordId} akorunu çaldın!` });
     }
   };
 
@@ -283,30 +302,40 @@ export function FirstChapterJourney({
     );
   };
 
-  const handleStartFirstSong = () => {
+  const handleStartSequence = () => {
     if (songPlaying) {
       stopSong();
       return;
     }
-    const sequence = ['Em', 'Lam', 'Em', 'Lam'].map((x) => (x === 'Lam' ? 'Am' : 'Em'));
+    const sequence = mission.songSequence ?? [
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+    ];
+    const beatsPerChord = mission.strumArrows?.length ?? 4;
+    const beatMs = beatsPerChord > 4 ? 520 : 650;
+
     setSongPlaying(true);
-    sequence.forEach((cid, cIdx) => {
-      [0, 1, 2, 3].forEach((beat) => {
-        const delay = (cIdx * 4 + beat) * 650;
+    sequence.forEach((item, cIdx) => {
+      Array.from({ length: beatsPerChord }, (_, beat) => beat).forEach((beat) => {
+        const delay = (cIdx * beatsPerChord + beat) * beatMs;
         const timer = window.setTimeout(() => {
           setSongChordIdx(cIdx);
           setSongBeat(beat);
-          setActiveChordId(cid);
-          const chord = CHORDS.find((c) => c.id === cid);
+          setActiveChordId(item.id);
+          const chord = CHORDS.find((c) => c.id === item.id);
           if (chord) {
+            const isUp = mission.strumArrows?.[beat] === '↑';
+            const frets = getChordFretsForStringCount(chord, instrument.strings.length);
             audioEngine.strumChord(
               instrument,
-              getChordFretsForStringCount(chord, instrument.strings.length),
-              beat === 0 ? 48 : 34,
-              beat === 0 ? 0.92 : 0.72,
+              isUp ? [...frets].reverse() : frets,
+              beat === 0 ? 48 : 30,
+              beat === 0 ? 0.92 : isUp ? 0.58 : 0.72,
             );
           }
-          if (cIdx === sequence.length - 1 && beat === 3) {
+          if (cIdx === sequence.length - 1 && beat === beatsPerChord - 1) {
             const doneTimer = window.setTimeout(() => {
               setSongPlaying(false);
               setSongBeat(-1);
@@ -314,9 +343,9 @@ export function FirstChapterJourney({
               completeJourneyMission(mission.id, mission.xp);
               setFeedback({
                 ok: true,
-                text: 'Müthiş! İlk mini şarkını baştan sona çaldın! 🎉',
+                text: 'Müthiş! Bu bölümü baştan sona ritimle çaldın! 🎉',
               });
-            }, 700);
+            }, 680);
             songTimersRef.current.push(doneTimer);
           }
         }, delay);
@@ -327,13 +356,14 @@ export function FirstChapterJourney({
 
   // ── ROADMAP VIEW (8 Chapters) ──────────────────────────────────────────
   if (view === 'roadmap') {
+    const allMissionsCount = CHAPTER_1_MISSIONS.length + CHAPTER_2_MISSIONS.length;
     return (
       <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-6rem)] w-full max-w-[390px] flex-col gap-3 overflow-y-auto rounded-2xl p-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-white">Sıfırdan Gitar Yolculuğu</h2>
             <p className="text-[11px] text-amber-300">
-              {completedMissions.length}/{CHAPTER_1_MISSIONS.length} görev · {journeyXp} XP
+              {completedMissions.length}/{allMissionsCount} görev · {journeyXp} XP
             </p>
           </div>
           <button
@@ -345,40 +375,55 @@ export function FirstChapterJourney({
           </button>
         </div>
 
-        {/* Chapter 1 mission pills */}
-        <div className="rounded-xl bg-amber-500/[0.08] p-3 ring-1 ring-amber-400/30">
-          <div className="text-xs font-bold text-amber-200">{ROADMAP_CHAPTERS[0].title}</div>
-          <p className="mt-0.5 text-[11px] text-slate-300">{ROADMAP_CHAPTERS[0].subtitle}</p>
-          <div className="mt-2.5 grid grid-cols-5 gap-1.5">
-            {CHAPTER_1_MISSIONS.map((m, idx) => {
-              const done = completedMissions.includes(m.id);
-              const active = idx === missionIdx;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => {
-                    setMissionIdx(idx);
-                    setView('mission');
-                  }}
-                  className={`flex flex-col items-center justify-center rounded-xl py-2 font-mono text-xs font-bold transition ring-1 ${
-                    done
-                      ? 'bg-emerald-500/20 text-emerald-300 ring-emerald-400/40'
-                      : active
-                        ? 'bg-amber-500 text-slate-950 ring-amber-300'
-                        : 'bg-white/[0.06] text-slate-200 ring-white/10 hover:bg-white/15'
-                  }`}
-                >
-                  <span>{done ? '★' : m.number}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {/* Active chapters (1 & 2) */}
+        {[1, 2].map((num) => {
+          const ch = ROADMAP_CHAPTERS[num - 1];
+          const list = getChapterMissions(num);
+          const isCurrentCh = chapterNum === num;
+          return (
+            <div
+              key={num}
+              className={`rounded-xl p-3 ring-1 ${
+                isCurrentCh
+                  ? 'bg-amber-500/[0.08] ring-amber-400/35'
+                  : 'bg-white/[0.04] ring-white/[0.08]'
+              }`}
+            >
+              <div className="text-xs font-bold text-amber-200">{ch.title}</div>
+              <p className="mt-0.5 text-[11px] text-slate-300">{ch.subtitle}</p>
+              <div className="mt-2.5 grid grid-cols-5 gap-1.5">
+                {list.map((m, idx) => {
+                  const done = completedMissions.includes(m.id);
+                  const active = isCurrentCh && idx === missionIdx;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        setChapterNum(num);
+                        setMissionIdx(idx);
+                        setView('mission');
+                      }}
+                      className={`flex flex-col items-center justify-center rounded-xl py-2 font-mono text-xs font-bold transition ring-1 ${
+                        done
+                          ? 'bg-emerald-500/20 text-emerald-300 ring-emerald-400/40'
+                          : active
+                            ? 'bg-amber-500 text-slate-950 ring-amber-300'
+                            : 'bg-white/[0.06] text-slate-200 ring-white/10 hover:bg-white/15'
+                      }`}
+                    >
+                      <span>{done ? '★' : m.number}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
 
-        {/* Chapters 2–8 preview */}
+        {/* Upcoming chapters 3–8 */}
         <div className="space-y-1.5">
-          {ROADMAP_CHAPTERS.slice(1).map((ch) => (
+          {ROADMAP_CHAPTERS.slice(2).map((ch) => (
             <div
               key={ch.number}
               className="flex items-start gap-2.5 rounded-xl bg-white/[0.03] p-2.5 ring-1 ring-white/[0.06]"
@@ -408,7 +453,7 @@ export function FirstChapterJourney({
   }
 
   // ── SINGLE-FOCUS MISSION VIEW ──────────────────────────────────────────
-  const pct = Math.round(((missionIdx + (missionDone ? 1 : 0)) / CHAPTER_1_MISSIONS.length) * 100);
+  const pct = Math.round(((missionIdx + (missionDone ? 1 : 0)) / activeMissions.length) * 100);
   const currentTargetNote = mission.notes?.[subIndex];
   const currentTargetPart = mission.parts?.[subIndex];
 
@@ -432,9 +477,14 @@ export function FirstChapterJourney({
     }
   };
 
+  // Quiz target for chord-quiz
+  const quizPool = mission.quizChords ?? [];
+  const quizTargets = [quizPool[0], quizPool[3], quizPool[2]].filter(Boolean);
+  const currentQuizChord = quizTargets[quizRound];
+
   return (
     <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-6rem)] w-full max-w-[390px] flex-col gap-3.5 overflow-y-auto rounded-2xl p-4">
-      {/* Top XP + Progress */}
+      {/* Top XP + Chapter button */}
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -442,7 +492,7 @@ export function FirstChapterJourney({
           className="inline-flex items-center gap-1 rounded-lg bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/15"
         >
           <MapIcon className="h-3.5 w-3.5 text-amber-300" />
-          Bölüm 1
+          Bölüm {chapterNum}
         </button>
 
         <div className="flex items-center gap-2">
@@ -451,7 +501,7 @@ export function FirstChapterJourney({
             {journeyXp} XP
           </span>
           <span className="font-mono text-[11px] text-slate-400">
-            {mission.number}/{CHAPTER_1_MISSIONS.length}
+            {mission.number}/{activeMissions.length}
           </span>
         </div>
       </div>
@@ -471,7 +521,7 @@ export function FirstChapterJourney({
         <p className="mt-1.5 text-xs leading-relaxed text-slate-200">{mission.instruction}</p>
       </div>
 
-      {/* MISSION 1: PART HUNT */}
+      {/* PART HUNT */}
       {mission.kind === 'part-hunt' && mission.parts && (
         <div className="space-y-2">
           <div className="flex flex-wrap gap-1.5">
@@ -489,7 +539,8 @@ export function FirstChapterJourney({
                         : 'bg-white/[0.04] text-slate-400 ring-white/[0.08]'
                   }`}
                 >
-                  {found ? '✓ ' : ''}{p.name}
+                  {found ? '✓ ' : ''}
+                  {p.name}
                 </span>
               );
             })}
@@ -502,7 +553,7 @@ export function FirstChapterJourney({
         </div>
       )}
 
-      {/* NOTE / MELODY / CHORD-BUILD MISSIONS */}
+      {/* NOTE / MELODY / CHORD-BUILD */}
       {(mission.kind === 'string-tour' ||
         mission.kind === 'pitch-climb' ||
         mission.kind === 'clean-press' ||
@@ -510,7 +561,6 @@ export function FirstChapterJourney({
         mission.kind === 'chord-build') &&
         mission.notes && (
           <div className="space-y-2.5">
-            {/* Visual note sequence strip */}
             <div className="flex flex-wrap gap-1.5">
               {mission.notes.map((n, idx) => {
                 const done = idx < subIndex || missionDone;
@@ -585,7 +635,48 @@ export function FirstChapterJourney({
           </div>
         )}
 
-      {/* MISSION 5: MINI TUNER */}
+      {/* CHORD SWITCH (Chapter 2) */}
+      {mission.kind === 'chord-switch' && mission.switchPair && (
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            {mission.switchPair.map((ch) => {
+              const active = lastSwitchId === ch.id;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => {
+                    handleStrumChord(ch.id, false);
+                    if (lastSwitchId !== ch.id) {
+                      const next = switchCount + 1;
+                      setLastSwitchId(ch.id);
+                      setSwitchCount(next);
+                      setFeedback({ ok: true, text: `${ch.solfege} (${ch.letter})! Harika geçiş.` });
+                      if (next >= 6) {
+                        setMissionDone(true);
+                        completeJourneyMission(mission.id, mission.xp);
+                      }
+                    }
+                  }}
+                  className={`flex flex-col items-center rounded-xl py-4 font-bold ring-1 transition ${
+                    active
+                      ? 'bg-amber-500 text-slate-950 ring-amber-300 scale-[1.03]'
+                      : 'bg-white/[0.06] text-white ring-white/10 hover:bg-white/15'
+                  }`}
+                >
+                  <span className="text-xl">{ch.solfege}</span>
+                  <span className="font-mono text-xs opacity-75">({ch.letter})</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="text-center font-mono text-xs text-emerald-300">
+            Geçiş Sayacı: {switchCount} / 6
+          </div>
+        </div>
+      )}
+
+      {/* MINI TUNER */}
       {mission.kind === 'mini-tune' && (
         <div className="space-y-2.5">
           <div className="flex gap-1.5">
@@ -600,7 +691,10 @@ export function FirstChapterJourney({
                     setTuneIdx(idx);
                     audioEngine.playFrequency(
                       instrument,
-                      applyCents(midiToFrequency(instrument.strings[ts.index].midi), tuneOffsets[idx] ?? 0),
+                      applyCents(
+                        midiToFrequency(instrument.strings[ts.index].midi),
+                        tuneOffsets[idx] ?? 0,
+                      ),
                       1.5,
                       0.9,
                     );
@@ -683,11 +777,11 @@ export function FirstChapterJourney({
         </div>
       )}
 
-      {/* MISSION 10: FIRST MINI SONG */}
-      {mission.kind === 'first-song' && (
+      {/* FIRST SONG & RHYTHM STRUM */}
+      {(mission.kind === 'first-song' || mission.kind === 'rhythm-strum') && (
         <div className="space-y-3">
           <div className="grid grid-cols-4 gap-1.5">
-            {['Mim', 'Lam', 'Mim', 'Lam'].map((lbl, idx) => (
+            {(mission.songSequence ?? []).map((item, idx) => (
               <div
                 key={idx}
                 className={`rounded-xl py-2.5 text-center font-bold ring-1 transition ${
@@ -696,32 +790,31 @@ export function FirstChapterJourney({
                     : 'bg-white/[0.05] text-slate-300 ring-white/10'
                 }`}
               >
-                <div className="text-sm">{lbl}</div>
-                <div className="font-mono text-[10px] opacity-75">
-                  ({lbl === 'Mim' ? 'Em' : 'Am'})
-                </div>
+                <div className="text-sm">{item.solfege}</div>
+                <div className="font-mono text-[10px] opacity-75">({item.letter})</div>
               </div>
             ))}
           </div>
 
           <div className="flex justify-center gap-2">
-            {[0, 1, 2, 3].map((b) => (
+            {(mission.strumArrows ?? ['↓', '↓', '↓', '↓']).map((arrow, b) => (
               <span
                 key={b}
-                className={`flex h-9 w-9 items-center justify-center rounded-full font-mono text-sm font-bold transition ${
+                className={`flex h-10 w-10 flex-col items-center justify-center rounded-xl font-mono text-sm font-bold transition ${
                   songBeat === b
                     ? 'bg-emerald-400 text-slate-950 scale-110'
-                    : 'bg-white/10 text-slate-400'
+                    : 'bg-white/10 text-slate-300'
                 }`}
               >
-                {b + 1}
+                <span className="text-base leading-none">{arrow}</span>
+                <span className="text-[9px] opacity-75">{b + 1}</span>
               </span>
             ))}
           </div>
 
           <button
             type="button"
-            onClick={handleStartFirstSong}
+            onClick={handleStartSequence}
             className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition ${
               songPlaying
                 ? 'bg-rose-500/25 text-rose-200 ring-1 ring-rose-400/50'
@@ -734,10 +827,75 @@ export function FirstChapterJourney({
               </>
             ) : (
               <>
-                <Play className="h-4 w-4 fill-current" /> Şarkıyı Başlat!
+                <Play className="h-4 w-4 fill-current" />{' '}
+                {mission.kind === 'rhythm-strum' ? 'Ritmi Başlat!' : 'Şarkıyı Başlat!'}
               </>
             )}
           </button>
+        </div>
+      )}
+
+      {/* CHORD QUIZ (Chapter 2 Final) */}
+      {mission.kind === 'chord-quiz' && currentQuizChord && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Soru {quizRound + 1} / {quizTargets.length}</span>
+            <span className="font-mono text-amber-300">Doğru: {quizScore}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleStrumChord(currentQuizChord.id, false)}
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/[0.07] py-2.5 text-xs font-semibold text-amber-200 hover:bg-white/15"
+          >
+            <Volume2 className="h-4 w-4" />
+            Sesi Tekrar Çal
+          </button>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            {quizPool.map((opt) => {
+              const isPicked = quizPicked === opt.id;
+              const isCorrect = opt.id === currentQuizChord.id;
+              let style = 'bg-white/[0.05] text-white ring-white/10 hover:bg-white/15';
+              if (quizPicked) {
+                if (isCorrect) style = 'bg-emerald-500/20 text-emerald-200 ring-emerald-400/50';
+                else if (isPicked) style = 'bg-rose-500/20 text-rose-200 ring-rose-400/50';
+                else style = 'bg-white/[0.02] text-slate-500 ring-white/5';
+              }
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={!!quizPicked}
+                  onClick={() => {
+                    setQuizPicked(opt.id);
+                    const ok = opt.id === currentQuizChord.id;
+                    const newScore = ok ? quizScore + 1 : quizScore;
+                    if (ok) {
+                      setQuizScore(newScore);
+                      setFeedback({ ok: true, text: `Doğru! Bu ${opt.solfege} (${opt.letter}) akoruydu.` });
+                    } else {
+                      setFeedback({ ok: false, text: `Bu aslında ${currentQuizChord.solfege} (${currentQuizChord.letter}) akoruydu.` });
+                    }
+                    window.setTimeout(() => {
+                      if (quizRound + 1 >= quizTargets.length) {
+                        setMissionDone(true);
+                        completeJourneyMission(mission.id, mission.xp);
+                      } else {
+                        const nextR = quizRound + 1;
+                        setQuizRound(nextR);
+                        setQuizPicked(null);
+                        handleStrumChord(quizTargets[nextR].id, false);
+                      }
+                    }, 950);
+                  }}
+                  className={`rounded-xl py-2.5 text-xs font-bold ring-1 transition ${style}`}
+                >
+                  {opt.solfege} <span className="font-mono opacity-75">({opt.letter})</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -747,7 +905,6 @@ export function FirstChapterJourney({
         <span>{mission.friendlyTip}</span>
       </div>
 
-      {/* Live feedback banner */}
       {feedback && (
         <div
           className={`rounded-xl p-2.5 text-xs font-medium ring-1 ${
@@ -760,33 +917,37 @@ export function FirstChapterJourney({
         </div>
       )}
 
-      {/* Celebratory next button */}
+      {/* Next / Finish CTA */}
       {missionDone ? (
-        missionIdx + 1 < CHAPTER_1_MISSIONS.length ? (
+        missionIdx + 1 < activeMissions.length ? (
           <button
             type="button"
             onClick={() => setMissionIdx((i) => i + 1)}
             className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-400"
           >
-            Sonraki Görev (+{CHAPTER_1_MISSIONS[missionIdx + 1].xp} XP)
+            Sonraki Görev (+{activeMissions[missionIdx + 1].xp} XP)
             <ChevronRight className="h-4 w-4" />
           </button>
+        ) : chapterNum === 1 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setInstrumentId('acoustic');
+              setChapterNum(2);
+              setMissionIdx(0);
+            }}
+            className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
+          >
+            🎉 Bölüm 2’ye Geç (İlk 5 Açık Akor)!
+          </button>
         ) : (
-          <div className="space-y-2 rounded-xl bg-amber-500/20 p-3 text-center ring-1 ring-amber-400/50">
-            <div className="text-sm font-bold text-amber-200">
-              🎉 Bölüm 1 Tamamlandı! Akustik Gitar Açıldı!
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setInstrumentId('acoustic');
-                setView('roadmap');
-              }}
-              className="w-full rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
-            >
-              Yol Haritasını Gör & Akustiğe Geç
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setView('roadmap')}
+            className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
+          >
+            🎉 Bölüm 2 Tamamlandı! Yol Haritası
+          </button>
         )
       ) : (
         <div className="flex items-center justify-between pt-1">
@@ -794,13 +955,14 @@ export function FirstChapterJourney({
             type="button"
             onClick={() => {
               setSubIndex(0);
+              setSwitchCount(0);
               setFeedback(null);
             }}
             className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white"
           >
             <RotateCcw className="h-3 w-3" /> Baştan Al
           </button>
-          {missionIdx + 1 < CHAPTER_1_MISSIONS.length && (
+          {missionIdx + 1 < activeMissions.length && (
             <button
               type="button"
               onClick={() => setMissionIdx((i) => i + 1)}
