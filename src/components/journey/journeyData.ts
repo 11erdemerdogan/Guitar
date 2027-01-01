@@ -82,7 +82,7 @@ export const ROADMAP_CHAPTERS: RoadmapChapter[] = [
     number: 4,
     title: 'Bölüm 4: Parmak Stili & Arpejler',
     subtitle: 'Pena olmadan tellerle sıcak ve duygusal melodiler örmek.',
-    status: 'coming-soon',
+    status: 'active',
     missionsCount: 7,
   },
   {
@@ -612,9 +612,150 @@ export const CHAPTER_3_MISSIONS: JourneyMission[] = [
   },
 ];
 
+export const CHAPTER_4_MISSIONS: JourneyMission[] = [
+  {
+    id: 'c4-m1-fingers',
+    number: 1,
+    kind: 'string-tour',
+    xp: 30,
+    title: 'Sağ El Parmaklarını Tanı',
+    subtitle: 'Başparmak + 3 parmak görevi',
+    instruction:
+      'Pena olmadan çalarken başparmağın üstteki kalın telleri, diğer 3 parmağın (işaret, orta, yüzük) alttaki ince 3 teli yönetir. Parlayan 4 tele dokun!',
+    friendlyTip:
+      'Her parmağın kendi teli olduğunu düşünürsen elin hiç karışmadan akıcı çalar.',
+    notes: [
+      { stringIndex: 0, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 3, fret: 0, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 4, fret: 0, solfege: 'Si', letter: 'B' },
+      { stringIndex: 5, fret: 0, solfege: 'Mi', letter: 'E' },
+    ],
+  },
+  {
+    id: 'c4-m2-em-arp',
+    number: 2,
+    kind: 'melody',
+    xp: 35,
+    title: 'İlk Arpej Dalgası (Mim)',
+    subtitle: 'Tellerle yumuşak bir dalga',
+    instruction:
+      'Arpej = telleri aynı anda değil, sırayla çekerek müzik örmek. Parlayan ışıkları takip edip ilk dalganı oluştur!',
+    friendlyTip:
+      'Önce "Melodiyi Önce Dinle" tuşuna basıp akışı kulağına alabilirsin.',
+    notes: [
+      { stringIndex: 0, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 3, fret: 0, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 4, fret: 0, solfege: 'Si', letter: 'B' },
+      { stringIndex: 5, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 4, fret: 0, solfege: 'Si', letter: 'B' },
+      { stringIndex: 3, fret: 0, solfege: 'Sol', letter: 'G' },
+    ],
+  },
+  {
+    id: 'c4-m3-am-arp',
+    number: 3,
+    kind: 'melody',
+    xp: 40,
+    title: 'Sıcak Lam (Am) Arpeji',
+    subtitle: 'Duygusal ve akıcı parmak yürüyüşü',
+    instruction:
+      'Bu kez kalın La telinden başlayıp ince tellere kadar çıkıp geri iniyoruz. Işıkları tek tek takip et!',
+    friendlyTip:
+      'Tüm notaların ses seviyelerini birbirine yakın tutmaya çalış — ne çok sert ne çok kısık.',
+    notes: [
+      { stringIndex: 1, fret: 0, solfege: 'La', letter: 'A' },
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A' },
+      { stringIndex: 4, fret: 1, solfege: 'Do', letter: 'C' },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A' },
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E' },
+    ],
+  },
+  {
+    id: 'c4-m4-c-arp',
+    number: 4,
+    kind: 'melody',
+    xp: 40,
+    title: 'Do (C) İçten Dışa Arpej',
+    subtitle: 'Pop baladların klasik sesi',
+    instruction:
+      'Başparmağın A telinin 3. boşluğundaki Do notasıyla başlar ve diğer parmaklarla parlak bir döngü kurar.',
+    friendlyTip:
+      'Acele etme; düzenli bir saat gibi sakin ve yumuşak ilerle.',
+    notes: [
+      { stringIndex: 1, fret: 3, solfege: 'Do', letter: 'C' },
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 3, fret: 0, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 4, fret: 1, solfege: 'Do', letter: 'C' },
+      { stringIndex: 5, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 4, fret: 1, solfege: 'Do', letter: 'C' },
+    ],
+  },
+  {
+    id: 'c4-m5-d-arp',
+    number: 5,
+    kind: 'melody',
+    xp: 40,
+    title: 'Re (D) Kristal 4 Tel Arpeji',
+    subtitle: 'Parlak ve temiz yüksek sesler',
+    instruction:
+      'Sadece en alttaki 4 telde çalan bu arpej şarkı girişlerinde harika duyulur. Parlayan 6 notayı çal!',
+    friendlyTip:
+      'Klasik gitarda naylon tellerin sıcaklığı bu arpejde özellikle çok güzel ortaya çıkar.',
+    notes: [
+      { stringIndex: 2, fret: 0, solfege: 'Re', letter: 'D' },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A' },
+      { stringIndex: 4, fret: 3, solfege: 'Re', letter: 'D' },
+      { stringIndex: 5, fret: 2, solfege: 'Fa#', letter: 'F#' },
+      { stringIndex: 4, fret: 3, solfege: 'Re', letter: 'D' },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A' },
+    ],
+  },
+  {
+    id: 'c4-m6-ballad',
+    number: 6,
+    kind: 'first-song',
+    xp: 55,
+    title: 'Duygusal Balad: Mim → Do → Sol → Re',
+    subtitle: 'Canlı akışla eşlik et!',
+    instruction:
+      'Bu 4 akor sırasıyla çalındığında hemen sinematik ve duygusal bir hava yaratır. Şarkıyı başlat ve takip et!',
+    friendlyTip:
+      'Bu bölümün sonunda istersen Elektro Gitara geçip aynı şarkının farklı ruhunu da duyabilirsin.',
+    chordId: 'Em',
+    chordLabel: 'Mim → Do → Sol → Re',
+    songSequence: [
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+    ],
+  },
+  {
+    id: 'c4-m7-quiz',
+    number: 7,
+    kind: 'chord-quiz',
+    xp: 60,
+    title: 'Bölüm 4 Finali: Sesinden Tanı!',
+    subtitle: 'Kulağını güçlendir',
+    instruction:
+      'Çalınan akoru sadece dinleyerek ve 3D şekline bakarak doğru tahmin et!',
+    friendlyTip:
+      'Arpej ve baladlar kulağını çok hızlandırır — güvenerek seç.',
+    quizChords: [
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'D', solfege: 'Re', letter: 'D' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+    ],
+  },
+];
+
 export function getChapterMissions(chapterNumber: number): JourneyMission[] {
   if (chapterNumber === 2) return CHAPTER_2_MISSIONS;
   if (chapterNumber === 3) return CHAPTER_3_MISSIONS;
+  if (chapterNumber === 4) return CHAPTER_4_MISSIONS;
   return CHAPTER_1_MISSIONS;
 }
 
