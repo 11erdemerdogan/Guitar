@@ -5,6 +5,8 @@ export interface EngagementData {
   bestStreak: number;
   lastActiveDate: string | null;
   visitedInstruments: string[];
+  /** YYYY-MM-DD -> activity count for the heatmap & sparkline */
+  dailyCounts: Record<string, number>;
 }
 
 export interface BadgeDef {
@@ -35,6 +37,7 @@ export function loadEngagement(): EngagementData {
         bestStreak: 0,
         lastActiveDate: null,
         visitedInstruments: [],
+        dailyCounts: {},
       };
     }
     const parsed = JSON.parse(raw) as Partial<EngagementData>;
@@ -45,6 +48,8 @@ export function loadEngagement(): EngagementData {
       visitedInstruments: Array.isArray(parsed.visitedInstruments)
         ? parsed.visitedInstruments.filter((x): x is string => typeof x === 'string')
         : [],
+      dailyCounts:
+        parsed.dailyCounts && typeof parsed.dailyCounts === 'object' ? parsed.dailyCounts : {},
     };
   } catch {
     return {
@@ -52,6 +57,7 @@ export function loadEngagement(): EngagementData {
       bestStreak: 0,
       lastActiveDate: null,
       visitedInstruments: [],
+      dailyCounts: {},
     };
   }
 }
@@ -72,6 +78,8 @@ export function recordActivity(instrumentId?: string): EngagementData {
       data.bestStreak = data.currentStreak;
     }
   }
+
+  data.dailyCounts[today] = (data.dailyCounts[today] ?? 0) + 1;
 
   if (instrumentId && !data.visitedInstruments.includes(instrumentId)) {
     data.visitedInstruments.push(instrumentId);

@@ -31,6 +31,9 @@ const QuizPanel = lazy(() =>
 const StudyTools = lazy(() =>
   import('./components/StudyTools').then((m) => ({ default: m.StudyTools })),
 );
+const PracticeAnalytics = lazy(() =>
+  import('./components/PracticeAnalytics').then((m) => ({ default: m.PracticeAnalytics })),
+);
 
 export function App() {
   const instrumentId = useStudioStore((s) => s.instrumentId);
@@ -466,6 +469,14 @@ export function App() {
                 </p>
               </div>
             </div>
+
+            <Suspense fallback={<div className="studio-skeleton h-28 w-full" />}>
+              <PracticeAnalytics
+                language={language}
+                engagement={engagement}
+                completedLessonsCount={completedLessons.length}
+              />
+            </Suspense>
 
             <div className="grid grid-cols-1 gap-1.5">
               {computeBadges(engagement, completedLessons.length).map((b) => (

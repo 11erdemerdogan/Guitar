@@ -496,6 +496,21 @@ input[type="range"].studio-slider::-moz-range-thumb {
   animation: reveal-up 280ms var(--ease-smooth) both;
 }
 
+/* ── Sticky header & first column for wide tables ── */
+.table-sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-panel);
+}
+.table-sticky th:first-child,
+.table-sticky td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-panel);
+}
+
 @media (prefers-reduced-motion: reduce) {
   aside.studio-panel,
   .studio-skeleton,
