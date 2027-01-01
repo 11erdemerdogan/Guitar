@@ -374,6 +374,14 @@ class HybridAudioEngine {
     return true;
   }
 
+  /**
+   * Step 2: Equal-power 3-layer velocity crossfade (soft / medium / hard).
+   * - Soft layer (pp): warm low-passed body, gentler slower attack
+   * - Medium layer (mf): balanced natural recording
+   * - Hard layer (ff): crisp transient, brighter presence shelf & bite
+   * Note: FluidR3_GM provides 1 base recording per note, so layers are sculpted
+   * in parallel with minimal CPU cost (mobile-friendly, zero extra downloads).
+   */
   private playDecodedSample(
     ctx: AudioContext,
     instrument: InstrumentDefinition,
@@ -382,23 +390,62 @@ class HybridAudioEngine {
     velocity: number,
   ): void {
     const chain = this.getChain(ctx, instrument);
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    // Step 1: exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
-    source.playbackRate.value = 1.0;
-
-    const gain = ctx.createGain();
+    const v = Math.max(0.05, Math.min(1, velocity));
     const now = ctx.currentTime;
     const playDur = Math.max(durationSec, Math.min(buffer.duration, 4.5));
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(velocity, now + 0.004);
-    gain.gain.setValueAtTime(velocity, now + Math.max(0.05, playDur - 0.12));
-    gain.gain.exponentialRampToValueAtTime(0.001, now + playDur);
 
-    source.connect(gain);
-    gain.connect(chain.input);
-    source.start(now);
-    source.stop(now + playDur + 0.04);
+    // Equal-power crossfade weights across soft (0..0.55), medium (0.25..0.85), hard (0.55..1.0)
+    const softW = v < 0.55 ? Math.cos((v / 0.55) * (Math.PI * 0.5)) : 0;
+    const medW =
+      v < 0.5
+        ? Math.sin((v / 0.5) * (Math.PI * 0.5))
+        : v < 0.92
+          ? Math.cos(((v - 0.5) / 0.42) * (Math.PI * 0.5))
+          : 0;
+    const hardW = v > 0.5 ? Math.sin(((v - 0.5) / 0.5) * (Math.PI * 0.5)) : 0;
+
+    const layers: Array<{
+      weight: number;
+      filterType: BiquadFilterType;
+      freq: number;
+      gainDb: number;
+      attackSec: number;
+    }> = [
+      { weight: softW, filterType: 'lowpass', freq: 1150, gainDb: 0, attackSec: 0.02 },
+      { weight: medW, filterType: 'lowpass', freq: 4200, gainDb: 0, attackSec: 0.006 },
+      { weight: hardW, filterType: 'highshelf', freq: 2400, gainDb: 4.5, attackSec: 0.002 },
+    ];
+
+    for (const layer of layers) {
+      if (layer.weight < 0.02) continue;
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      // Step 1: exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
+      source.playbackRate.value = 1.0;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = layer.filterType;
+      filter.frequency.setValueAtTime(layer.freq, now);
+      if (layer.filterType === 'highshelf') {
+        filter.gain.setValueAtTime(layer.gainDb, now);
+      } else {
+        filter.Q.setValueAtTime(0.65, now);
+      }
+
+      const gain = ctx.createGain();
+      const peak = Math.max(0.001, v * layer.weight);
+      gain.gain.setValueAtTime(0.0005, now);
+      gain.gain.linearRampToValueAtTime(peak, now + layer.attackSec);
+      gain.gain.setValueAtTime(peak, now + Math.max(0.05, playDur - 0.14));
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + playDur);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(chain.input);
+      source.start(now);
+      source.stop(now + playDur + 0.04);
+    }
   }
 
   public playNote(
