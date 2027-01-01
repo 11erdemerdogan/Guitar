@@ -45,6 +45,16 @@ export interface TabColumn {
   label?: string;
 }
 
+export interface LessonSource {
+  label: string;
+  url: string;
+}
+
+export interface PracticeScheduleItem {
+  task: LocalizedText;
+  minutes: number;
+}
+
 export interface LessonStep {
   id: string;
   title: LocalizedText;
@@ -64,6 +74,12 @@ export interface LessonStep {
   challenge?: PracticeChallenge;
   /** Practice drill with rep counter */
   drill?: LessonDrill;
+  /** JustinGuitar-style 60-second chord switching challenge */
+  oneMinuteChange?: {
+    chordA: string;
+    chordB: string;
+    targetChanges: number;
+  };
   /** Strumming pattern shown in the bottom bar */
   strumPattern?: StrumBeat[];
   /** Interactive TAB strip columns shown in the bottom bar */
@@ -84,6 +100,8 @@ export interface LessonDefinition {
   title: LocalizedText;
   summary: LocalizedText;
   durationMinutes: number;
+  sources?: LessonSource[];
+  practiceSchedule?: PracticeScheduleItem[];
   steps: LessonStep[];
   quiz: LessonQuizQuestion[];
 }

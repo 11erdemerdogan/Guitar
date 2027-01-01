@@ -1,32 +1,46 @@
 import type { LessonDefinition } from './types';
 
+const SRC_BERKLEE = {
+  label: 'Berklee Guitar Handbook',
+  url: 'https://assets.online.berklee.edu/handbooks/berklee-online-guitar-handbook.pdf',
+};
+const SRC_WIKI = {
+  label: 'Wikibooks Guitar',
+  url: 'https://en.wikibooks.org/wiki/Guitar/Print_Version',
+};
+const SRC_OMT = {
+  label: 'Open Music Theory',
+  url: 'https://openmusictheory.github.io/',
+};
+
 export const INTERMEDIATE_LESSONS: LessonDefinition[] = [
   {
     id: 'barre-and-power',
     number: 5,
     level: 'intermediate',
-    title: { tr: 'Bare Akorlar & Power Chord’lar', en: 'Barre & Power Chords' },
+    title: { tr: 'Bare Akorlar, Power Chord & Susturma', en: 'Barre Chords, Power Chords & Muting' },
     summary: {
-      tr: 'F ve Bm bare şekilleriyle tüm klavyeyi açın; rock müziğin gücü E5, G5, A5 akorlarını öğrenin.',
-      en: 'Unlock the entire neck with F and Bm barre chords plus punchy E5, G5, and A5 power chords.',
+      tr: 'E ve A şekilli bare akorlar, hareketli power chord riffleri, palm muting ve raking teknikleri.',
+      en: 'Movable E- and A-shape barre chords, rock power chords, palm muting, and clean string muting.',
     },
-    durationMinutes: 9,
+    durationMinutes: 12,
+    sources: [SRC_WIKI],
     steps: [
       {
         id: 'bp-1',
-        title: { tr: 'F Majör (E-Şekli Tam Bare)', en: 'F Major (E-Shape Full Barre)' },
+        title: { tr: 'F Majör (E-Şekli Bare) & Kemik Kenarı', en: 'F Major Barre & Bony Edge' },
         body: {
-          tr: 'İşaret parmağınızı (1) 1. perdede etli ön kısmıyla değil, hafifçe yan çevirerek sert kemikli kenarıyla bastırın. Bu sayede çok daha az güçle tüm 6 teli temiz duyurursunuz.',
-          en: 'Roll your index finger slightly onto its firmer bony outer edge across fret 1. You need far less squeezing pressure to ring all 6 strings cleanly.',
+          tr: 'Bare akorlarda işaret parmağını düz bastırmak yerine hafifçe sol (kemikli) kenarına çevirin. E-şekli bare akorunu 1. perdede (F), 3. perdede (G), 5. perdede (A) kaydırarak tüm majör akorları çalabilirsiniz.',
+          en: 'Roll your index finger slightly onto its firm outer edge. Shifting the E-shape barre turns fret 1 into F, fret 3 into G, and fret 5 into A.',
         },
         mistakes: [
           {
-            problem: { tr: 'Orta teller (D ve G) boğuk geliyor', en: 'Middle strings sound muted' },
-            fix: { tr: 'İşaret parmağınızı hafifçe yukarı/aşağı kaydırarak parmak eklem kıvrımını tel aralığına denk getirin.', en: 'Shift your index finger slightly up/down so crease joints avoid resting directly on strings.' },
+            problem: { tr: 'Bilekte çabuk yorulma', en: 'Fast wrist fatigue' },
+            fix: { tr: 'Parmaklarınızla mengene gibi sıkmak yerine sağ kolunuzla gitar gövdesini hafifçe geri çekerek kaldıraç etkisi yaratın.', en: 'Pull gently back with your strumming forearm to create natural leverage instead of clamping hard.' },
           },
         ],
         drill: {
-          label: { tr: 'F akorunu 6 tel tek tek temiz çalarak kontrol edin', en: 'Arpeggiate all 6 strings of F cleanly' },
+          label: { tr: 'F akorunda 6 teli tek tek temiz duyurun (4 tekrar)', en: 'Pick all 6 strings of F cleanly (4 reps)' },
           targetReps: 4,
           bpm: 60,
         },
@@ -34,25 +48,16 @@ export const INTERMEDIATE_LESSONS: LessonDefinition[] = [
       },
       {
         id: 'bp-2',
-        title: { tr: 'Bm (A-Şekli Bare)', en: 'Bm (A-Shape Barre)' },
+        title: { tr: 'Power Chords, Palm Muting & Raking', en: 'Power Chords, Palm Muting & Raking' },
         body: {
-          tr: 'A minör şeklinin 2 perde yukarı kaydırılmış halidir. İşaret parmağınızın ucu en kalın E teline hafifçe değerek onu susturmalıdır (×).',
-          en: 'Am shifted up two frets. Let the tip of your index finger lightly touch and mute the low E string (×).',
-        },
-        chordId: 'Bm',
-      },
-      {
-        id: 'bp-3',
-        title: { tr: 'Power Chord (E5 → G5 → A5)', en: 'Power Chords (E5 → G5 → A5)' },
-        body: {
-          tr: 'Power chord sadece kök (1) ve beşli (5) notadan oluşur. Üçlü nota olmadığı için majör veya minör değildir; elektro gitarda overdrive/distortion altında çamurlaşmadan dev gibi tınlar.',
-          en: 'Power chords contain only root (1) and fifth (5). With no 3rd, they stay tight and aggressive under electric guitar overdrive.',
+          tr: 'Wikibooks’a göre Power chord (1–5) sadece kök ve beşli notadan oluşur. Sağ elinizin ayasını köprüye hafifçe yaslayarak yapılan palm muting, rock ve metal rifflerine sıkı ve vurgulu bir atak verir.',
+          en: 'Power chords (1–5) combine only root and fifth. Resting the edge of your picking hand lightly on the bridge produces tight, percussive palm-muted riffs.',
         },
         theory: {
-          formula: '1 – 5  (E – B)',
+          formula: '1 – 5  (E5: E–B | G5: G–D | A5: A–E)',
           explanation: {
-            tr: 'İki notalı bu yapı aynı zamanda rock bas gitar riffleri için de birebir aynı şekle sahiptir.',
-            en: 'This movable two-note shape works identically across bass and rock guitar riffs.',
+            tr: 'Üçlü nota olmadığından yüksek gain/overdrive altında çamurlaşmaz.',
+            en: 'Without a 3rd interval, power chords stay punchy and clear under heavy overdrive.',
           },
         },
         tabColumns: [
@@ -68,177 +73,154 @@ export const INTERMEDIATE_LESSONS: LessonDefinition[] = [
     ],
     quiz: [
       {
-        question: { tr: 'Power chord neden ne majör ne de minördür?', en: 'Why is a power chord neither major nor minor?' },
+        question: { tr: 'E-şekli tam bare akor 3. perdede hangi akoru verir?', en: 'Which chord is an E-shape barre on fret 3?' },
         options: [
-          { tr: 'İçinde 3. derece (majör/minör üçlü) bulunmadığı için', en: 'Because it omits the 3rd degree' },
-          { tr: 'Sadece boş tellerle çalındığı için', en: 'Because it uses only open strings' },
-          { tr: 'Her zaman 4 sesli olduğu için', en: 'Because it always has 4 notes' },
+          { tr: 'G (Sol) Majör', en: 'G Major' },
+          { tr: 'A (La) Majör', en: 'A Major' },
+          { tr: 'D (Re) Majör', en: 'D Major' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'Bir akorun majör mü minör mü olduğunu 3. derece belirler; power chord sadece 1 ve 5 içerir.',
-          en: 'The 3rd determines major vs minor quality; power chords contain only 1 and 5.',
+          tr: 'Kalın E telinin 3. perdesi Sol (G) notasıdır.',
+          en: 'Fret 3 on the lowest E string is G.',
         },
       },
     ],
   },
   {
-    id: 'sevenths-and-blues',
+    id: 'triads-and-cycle4',
     number: 6,
     level: 'intermediate',
-    title: { tr: '7’li Akorlar & Blues Kalıbı', en: 'Dominant 7th Chords & Blues' },
+    title: { tr: 'Üçlüler (Triads), Çevrimler & Dörtlü Çemberi', en: 'Triads, Inversions & Cycle of 4ths' },
     summary: {
-      tr: 'E7, A7, D7 ve G7 ile blues gerilimini, çözüm hissini ve shuffle vuruşunu öğrenin.',
-      en: 'Learn tension and resolution using E7, A7, D7, and G7 in a classic blues groove.',
+      tr: 'Berklee (Rick Peckham) ve Open Music Theory yaklaşımıyla 1–3–5 fonksiyonları, triad çevrimleri ve 12 tonluk dörtlü çemberi.',
+      en: 'Learn 1–3–5 chord functions, triad inversions, and the Cycle of 4ths (Berklee & Open Music Theory).',
     },
-    durationMinutes: 9,
+    durationMinutes: 12,
+    sources: [SRC_BERKLEE, SRC_OMT],
     steps: [
       {
-        id: 'bl-1',
-        title: { tr: 'E7 ve Dominant 7 Gerilimi', en: 'E7 & Dominant Tension' },
+        id: 'tri-1',
+        title: { tr: 'Triad Kurulumu: Üst Üste Üçlüler', en: 'Building Triads by Stacking 3rds' },
         body: {
-          tr: 'E majöre eklenen bemol 7’li nota (D / Re), akorun bir sonraki akora (genellikle A) doğru çözülmesini isteyen karakteristik bir blues çekim gücü yaratır.',
-          en: 'Adding the flat 7th (D) to E major creates strong harmonic gravity pulling toward A.',
+          tr: 'Rick Peckham’a göre gitar klavyesinde akor ve melodi aynı madalyonun iki yüzüdür. Majör triad: altta bir majör üçlü (4 yarım ses, C→E) + üstte bir minör üçlü (3 yarım ses, E→G). Bu notalara "fonksiyon" denir: 1=kök, 3=üçlü, 5=beşli.',
+          en: 'A major triad stacks a major 3rd (4 semitones, C→E) underneath a minor 3rd (3 semitones, E→G). Function labels (1, 3, 5) tell you each note’s exact harmonic job.',
         },
         theory: {
-          formula: '1 – 3 – 5 – b7  (E – G# – B – D)',
+          formula: 'Majör: M3 + m3 (4+3)  |  Minör: m3 + M3 (3+4)',
           explanation: {
-            tr: '3. derece (G#) ile b7 (D) arasındaki triton aralığı tüm blues ve caz çözümlerinin motorudur.',
-            en: 'The tritone between 3rd (G#) and b7 (D) drives classic blues and jazz resolutions.',
+            tr: 'Üç notanın sırası değişse de (C–E–G, E–G–C veya G–C–E) aynı C majör triad’ı (çevrimleri) elde edilir.',
+            en: 'Rearranging C–E–G creates 1st inversion (E bass) and 2nd inversion (G bass).',
           },
         },
-        chordId: 'E7',
+        chordId: 'C',
       },
       {
-        id: 'bl-2',
-        title: { tr: 'Blues Yürüyüşü: E7 → A7 → E7 → D7', en: 'Blues Vamp: E7 → A7 → E7 → D7' },
+        id: 'tri-2',
+        title: { tr: 'Dörtlü Çemberi (Cycle of 4ths)', en: 'Cycle of 4ths Navigation' },
         body: {
-          tr: 'Elektro gitar moduna geçip bu yürüyüşü döngüde çalarak 7’li akorların sıcak drive tonunu hissedin.',
-          en: 'Switch to Electric guitar and loop this vamp to hear how 7th chords growl with mild drive.',
+          tr: 'Pop, blues, R&B ve cazda akorlar sık sık 4’lü yukarı (veya 5’li aşağı) hareket eder: C → F → Bb → Eb → Ab → Db → Gb → B → E → A → D → G → C. Bu çember tüm 12 tonu tekrarsız dolaşır ve E7 → A7 → D7 → G7 gibi yürüyüşlerin neden bu kadar doğal duyulduğunu açıklar.',
+          en: 'Countless songs move up by 4ths (C → F → Bb → Eb → ... → G → C). Practicing chords around the Cycle of 4ths builds mastery in all 12 keys.',
         },
-        strumPattern: [
-          { label: '1', direction: 'down', accent: true },
-          { label: '&', direction: 'up' },
-          { label: '2', direction: 'down' },
-          { label: '&', direction: 'up' },
-          { label: '3', direction: 'down', accent: true },
-          { label: '&', direction: 'up' },
-          { label: '4', direction: 'down' },
-          { label: '&', direction: 'up' },
-        ],
         chordId: 'E7',
-        demoProgression: ['E7', 'A7', 'E7', 'D7'],
-        defaultBpm: 84,
+        demoProgression: ['E7', 'A7', 'D7', 'G7'],
+        defaultBpm: 76,
       },
     ],
     quiz: [
       {
-        question: { tr: 'Dominant 7 akorunun aralık formülü nedir?', en: 'What is the interval formula of a Dominant 7th chord?' },
+        question: { tr: 'Majör triad hangi iki üçlü aralığın üst üste binmesiyle oluşur?', en: 'Which stacked thirds form a major triad?' },
         options: [
-          { tr: '1 – 3 – 5 – b7', en: '1 – 3 – 5 – b7' },
-          { tr: '1 – b3 – 5', en: '1 – b3 – 5' },
-          { tr: '1 – 3 – 5 – 7', en: '1 – 3 – 5 – 7' },
+          { tr: 'Altta Majör 3’lü (4) + üstte Minör 3’lü (3)', en: 'Major 3rd (4) underneath Minor 3rd (3)' },
+          { tr: 'İki adet Minör 3’lü (3 + 3)', en: 'Two Minor 3rds (3 + 3)' },
+          { tr: 'İki adet Tam 4’lü', en: 'Two Perfect 4ths' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'Majör üçlü (3) ile bemol yedili (b7) bir araya gelince dominant 7 oluşur.',
-          en: 'Major 3rd + flat 7th defines the dominant 7th chord.',
+          tr: 'C → E (4 yarım ses) + E → G (3 yarım ses) = C Majör triad.',
+          en: 'Major 3rd + minor 3rd creates a stable major triad.',
         },
       },
     ],
   },
   {
-    id: 'scale-logic',
+    id: 'scale-positions',
     number: 7,
     level: 'intermediate',
-    title: { tr: 'Gamların Mantığı & Pentatonik Solo', en: 'Scale Logic & Pentatonic Soloing' },
+    title: { tr: 'El Pozisyonları, Gam & Pentatonik', en: 'Hand Positions, Scales & Pentatonics' },
     summary: {
-      tr: 'La Minör Pentatonik, Do Majör ve Mi Blues kalıplarını 3D klavyede kök nota vurgularıyla keşfedin.',
-      en: 'Learn Minor Pentatonic, Major, and Blues patterns with highlighted root anchors in 3D.',
+      tr: 'Berklee (Larry Baione) el pozisyonu kavramı (1., 2., 5., 7. pozisyon), tek telden çapraz tele geçiş ve A Minör Pentatonik.',
+      en: 'Learn Berklee hand positions (1st, 2nd, 5th, 7th), WWHWWWH scale construction, and A Minor Pentatonic.',
     },
-    durationMinutes: 9,
+    durationMinutes: 12,
+    sources: [SRC_BERKLEE, SRC_OMT],
     steps: [
       {
-        id: 'scale-1',
-        title: { tr: 'La Minör Pentatonik (1. Kutu)', en: 'A Minor Pentatonic (Box 1)' },
+        id: 'sp-1',
+        title: { tr: 'Pozisyon Nedir? (1., 2., 5., 7. Pozisyon)', en: 'What is a Hand Position?' },
         body: {
-          tr: '5 notalı bu gamda uyumsuz nota neredeyse yoktur. Altın renkli noktalar kök notalardır (A / La). Melodi kurarken cümlelerinizi bu kök notalarda bitirmeyi deneyin.',
-          en: 'With only 5 notes, almost every choice sounds musical. Amber markers show roots (A)—resolve your short phrases on them.',
-        },
-        theory: {
-          formula: '1 – b3 – 4 – 5 – b7  (A – C – D – E – G)',
-          explanation: {
-            tr: 'Doğal minörden yarım ses gerilimi yaratan 2. ve 6. dereceler çıkarılarak oluşturulur.',
-            en: 'Built by removing the 2nd and 6th degrees from natural minor.',
-          },
-        },
-        challenge: {
-          type: 'note',
-          prompt: { tr: 'Sıra Sende: En kalın E telinde 5. perdeye (Kök La / A) tıklayın.', en: 'Your Turn: Click fret 5 (Root A) on the lowest E string.' },
-          targetStringIndex: 0,
-          targetFret: 5,
-        },
-        scale: { rootPc: 9, scaleId: 'minor-pentatonic' },
-      },
-      {
-        id: 'scale-2',
-        title: { tr: 'Do Majör Gamı ve Tam/Yarım Adımlar', en: 'C Major Scale Intervals' },
-        body: {
-          tr: 'Tüm majör gamların evrensel şablonu: Tam – Tam – Yarım – Tam – Tam – Tam – Yarım (W-W-H-W-W-W-H).',
-          en: 'Every major scale follows the universal step pattern: Whole – Whole – Half – Whole – Whole – Whole – Half.',
+          tr: 'Larry Baione’ye göre gitar pozisyonu 1. parmağınızın bastığı perde numarasıyla tanımlanır: 1. pozisyonda işaret parmağınız 1. perdedeki tüm notaları, 5. pozisyonda 5. perdedeki tüm notaları yönetir. Tek bir telde 1 oktavlık majör gam 12 perde sürerken, teller arası geçerek sadece 4 perdelik bir alanda rahatça çalınır.',
+          en: 'A position is defined by the fret your 1st finger plays (1st position = fret 1, 5th position = fret 5). Moving across strings shrinks a 12-fret single-string scale into one compact 4-fret box.',
         },
         theory: {
           formula: 'W – W – H – W – W – W – H',
           explanation: {
-            tr: 'Mi–Fa ve Si–Do arasında doğal olarak yarım ses (1 perde) mesafe vardır.',
-            en: 'E–F and B–C are naturally one half-step (1 fret) apart.',
+            tr: 'Tam adım (W) = 2 perde, Yarım adım (H) = 1 perde. Bu şablon her kök notadan majör gam üretir.',
+            en: 'Whole step = 2 frets, half step = 1 fret. Works starting from any note on any string.',
           },
         },
         scale: { rootPc: 0, scaleId: 'major' },
       },
       {
-        id: 'scale-3',
-        title: { tr: 'Mi Blues Gamı (b5 Blue Note)', en: 'E Blues Scale (b5 Blue Note)' },
+        id: 'sp-2',
+        title: { tr: '5. Pozisyonda La Minör Pentatonik', en: 'A Minor Pentatonic in 5th Position' },
         body: {
-          tr: 'Minör pentatoniğe eklenen b5 (Bb) notası hızlı geçiş notası olarak kullanıldığında müthiş bir ifade gücü verir.',
-          en: 'Use the added b5 ("blue note") as a passing tone for gritty, soulful phrasing.',
+          tr: 'İşaret parmağınızı 5. perdeye (kalın E telinde La/A) yerleştirin. 5 notalı bu kutuyu yukarı-aşağı çalarken altın renkli kök notalara (A) mutlaka dönün.',
+          en: 'Anchor finger 1 at fret 5 (A on the low E string). Practice ascending and descending while resolving phrases back to amber root markers.',
         },
-        scale: { rootPc: 4, scaleId: 'blues' },
+        challenge: {
+          type: 'note',
+          prompt: { tr: 'Sıra Sende: Kalın E telinde 5. perdeye (A / La kök) tıklayın.', en: 'Your Turn: Click fret 5 (Root A) on the lowest E string.' },
+          targetStringIndex: 0,
+          targetFret: 5,
+        },
+        scale: { rootPc: 9, scaleId: 'minor-pentatonic' },
       },
     ],
     quiz: [
       {
-        question: { tr: 'Minör pentatonik gam kaç farklı notadan oluşur?', en: 'How many notes are in a minor pentatonic scale?' },
+        question: { tr: 'Gitarda "5. pozisyon" ne anlama gelir?', en: 'What defines "5th position" on guitar?' },
         options: [
-          { tr: '5 nota', en: '5 notes' },
-          { tr: '7 nota', en: '7 notes' },
-          { tr: '12 nota', en: '12 notes' },
+          { tr: '1. (işaret) parmağın 5. perdeyi yönettiği yerleşim', en: '1st (index) finger covering fret 5' },
+          { tr: '5. telin boş çalınması', en: 'Playing the open 5th string' },
+          { tr: '5 tane akorun sırayla çalınması', en: 'Playing 5 chords in a row' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'Penta = 5 demektir; pentatonik gam 5 notalı bir yapıdır.',
-          en: 'Penta means five—every pentatonic scale contains 5 distinct notes.',
+          tr: 'Berklee pozisyon sistemi işaret parmağının bulunduğu perdeyle adlandırılır.',
+          en: 'Hand position is always named after the fret covered by finger 1.',
         },
       },
     ],
   },
   {
-    id: 'arpeggio-fingerstyle',
+    id: 'fingerstyle-and-tunings',
     number: 8,
     level: 'intermediate',
-    title: { tr: 'Arpej & Parmak Stili (Fingerstyle)', en: 'Arpeggios & Fingerstyle' },
+    title: { tr: 'Fingerstyle (p-i-m-a), Notasyon & Alternatif Akort', en: 'Fingerstyle, Notations & Alternate Tunings' },
     summary: {
-      tr: 'p–i–m–a parmak görev dağılımı ve etkileşimli TAB şeridiyle melodik arpejler çalın.',
-      en: 'Learn p–i–m–a finger assignments and roll lyrical arpeggios along the TAB strip.',
+      tr: 'Berklee (Abigail Aronson Zocher): parmaklar arası ses dengesi, gevşek tekrar, dizek/TAB/akor şeması karşılaştırması ve Drop D / Open D.',
+      en: 'Balance p–i–m–a tone and volume, compare chord grids vs TAB, and explore Drop D and Open D tunings.',
     },
-    durationMinutes: 8,
+    durationMinutes: 12,
+    sources: [SRC_BERKLEE, SRC_WIKI],
     steps: [
       {
-        id: 'arp-1',
-        title: { tr: 'Em Arpeji (p – i – m – a)', en: 'Em Arpeggio (p – i – m – a)' },
+        id: 'fs-1',
+        title: { tr: 'p–i–m–a Ses Dengesi & Gevşek Tekrar', en: 'p–i–m–a Tone Balance & Relaxation' },
         body: {
-          tr: 'Başparmak (p) bas telleri (E, A, D) yönetir; işaret (i) G telini, orta (m) B telini, yüzük (a) ince E telini çeker. Her parmak kendi telinde hazır bekler.',
-          en: 'Thumb (p) covers the bass strings (E, A, D); index (i) plays G, middle (m) plays B, ring (a) plays high E.',
+          tr: 'Arpej çalarken hiçbir zaman aynı sağ el parmağını arka arkaya iki kez kullanmayın. Metronomu yavaşlatıp sırayla sadece p (başparmak), sonra i, m ve a parmaklarının ses seviyesini ve ton kalitesini dinleyin. Hız değil, gevşeklik birincil şarttır.',
+          en: 'In arpeggios, avoid repeating the same right-hand finger twice in a row. Loop slowly with the metronome, focusing on balanced tone and volume across p, i, m, and a. Relaxation precedes speed.',
         },
         tabColumns: [
           { frets: [0, null, null, null, null, null] },
@@ -249,7 +231,7 @@ export const INTERMEDIATE_LESSONS: LessonDefinition[] = [
           { frets: [null, null, null, 0, null, null] },
         ],
         drill: {
-          label: { tr: 'Eşit ses seviyesinde 4 tur arpej çalın', en: 'Play 4 even loops of Em arpeggio' },
+          label: { tr: 'Her parmak aynı ses şiddetinde olacak şekilde 4 tur çalın', en: 'Play 4 relaxed loops with even dynamics' },
           targetReps: 4,
           bpm: 72,
         },
@@ -258,29 +240,29 @@ export const INTERMEDIATE_LESSONS: LessonDefinition[] = [
         defaultBpm: 72,
       },
       {
-        id: 'arp-2',
-        title: { tr: 'C Majör İçten Dışa Arpej', en: 'C Major Flowing Arpeggio' },
+        id: 'fs-2',
+        title: { tr: 'Alternatif Akortlar: Drop D & Open D (DADFAD)', en: 'Alternate Tunings: Drop D & Open D' },
         body: {
-          tr: 'Başparmağınız bu kez 5. tel (A) üzerindeki C kök notasıyla başlar ve akor notalarını yumuşak bir dalga gibi döndürür.',
-          en: 'Start with the thumb on the 5th-string root (C) and roll smoothly through the chord tones.',
+          tr: 'Drop D’de sadece 6. tel (kalın E) bir tam ses indirilerek D yapılır ve tek parmakla power chord basılır. Open D (D–A–D–F#–A–D) ise boş telleri vurduğunuzda doğrudan D majör akoru verir; hareketli "Brick" ve "Wedge" şekilleriyle drone armonileri yaratır.',
+          en: 'Drop D lowers only string 6 from E to D for heavy one-finger power chords. Open D tunes open strings to a lush D major chord ideal for movable drone voicings.',
         },
-        chordId: 'C',
-        demoArpeggio: { chordId: 'C', pattern: [1, 2, 3, 4, 3, 2] },
+        chordId: 'D',
+        demoArpeggio: { chordId: 'D', pattern: [2, 3, 4, 5, 4, 3] },
         defaultBpm: 76,
       },
     ],
     quiz: [
       {
-        question: { tr: 'Klasik parmak stili notasyonunda "p" hangi parmağı ifade eder?', en: 'In fingerstyle notation, which finger is "p"?' },
+        question: { tr: 'Drop D akordunda hangi tel bir tam ses düşürülür?', en: 'Which string is lowered one whole step in Drop D tuning?' },
         options: [
-          { tr: 'Başparmak (pulgar)', en: 'Thumb (pulgar)' },
-          { tr: 'Serçe parmak', en: 'Pinky finger' },
-          { tr: 'Orta parmak', en: 'Middle finger' },
+          { tr: '6. tel (kalın E → D)', en: '6th string (low E → D)' },
+          { tr: '1. tel (ince E → D)', en: '1st string (high E → D)' },
+          { tr: '3. tel (G → F)', en: '3rd string (G → F)' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'p = başparmak, i = işaret, m = orta, a = yüzük parmağıdır.',
-          en: 'p = thumb, i = index, m = middle, a = ring.',
+          tr: 'Drop D’de yalnızca en kalın Mi teli Re (D) notasına indirilir.',
+          en: 'Drop D lowers only the lowest E string down to D.',
         },
       },
     ],

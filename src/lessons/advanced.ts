@@ -1,50 +1,71 @@
 import type { LessonDefinition } from './types';
 
+const SRC_BERKLEE = {
+  label: 'Berklee Guitar Handbook',
+  url: 'https://assets.online.berklee.edu/handbooks/berklee-online-guitar-handbook.pdf',
+};
+const SRC_WIKI = {
+  label: 'Wikibooks Guitar',
+  url: 'https://en.wikibooks.org/wiki/Guitar/Print_Version',
+};
+const SRC_OMT = {
+  label: 'Open Music Theory',
+  url: 'https://openmusictheory.github.io/',
+};
+
 export const ADVANCED_LESSONS: LessonDefinition[] = [
   {
-    id: 'caged-system',
+    id: 'caged-diatonic',
     number: 9,
     level: 'advanced',
-    title: { tr: 'CAGED Sistemi & Klavye Haritası', en: 'CAGED System & Fretboard Map' },
+    title: { tr: 'CAGED, Diyatonik Akorlar & Fonksiyonel Armoni', en: 'CAGED, Diatonic Chords & Harmonic Function' },
     summary: {
-      tr: 'Beş açık akor şeklinin klavyenin tamamını nasıl birleştirdiğini ve oktav merkezlerini çözün.',
-      en: 'Connect all five movable chord shapes across the entire fretboard using octave anchors.',
+      tr: 'Open Music Theory’den I–ii–iii–IV–V–vi–vii° harmonizasyonu, Tonik/Subdominant/Dominant işlevleri ve CAGED klavye haritası.',
+      en: 'Connect diatonic major harmonization (I–ii–iii–IV–V–vi–vii°), harmonic functions, and CAGED anchors.',
     },
-    durationMinutes: 10,
+    durationMinutes: 12,
+    sources: [SRC_OMT, SRC_BERKLEE],
     steps: [
       {
         id: 'cg-1',
-        title: { tr: '5 Bağlantılı Şekil: C → A → G → E → D', en: '5 Interlocking Shapes: C → A → G → E → D' },
+        title: { tr: 'Diyatonik Harmonizasyon (Do Majör)', en: 'Diatonic Chords in C Major' },
         body: {
-          tr: 'CAGED, tek bir akoru klavyenin 5 farklı bölgesinde çalmanızı sağlayan haritadır. Her şeklin bittiği yerdeki kök notalar, bir sonraki şeklin başlangıç noktasına bağlanır.',
-          en: 'CAGED lets you voice any chord in 5 connected zones up the neck. The root notes where one shape ends anchor the next shape.',
+          tr: 'Majör gamın her derecesi üzerine üçlüler dizdiğinizde şu sabit şablon doğar: I (Maj) – ii (min) – iii (min) – IV (Maj) – V (Maj) – vi (min) – vii° (eksik). Tonik grubu (I, vi) istikrar, Subdominant (ii, IV) hareket, Dominant (V, vii°) güçlü çözüm gerilimi üretir.',
+          en: 'Stacking thirds on each major-scale degree produces: I – ii – iii – IV – V – vi – vii°. Tonic (I, vi) feels like home, Predominant (ii, IV) builds motion, and Dominant (V, vii°) pulls strongly home.',
+        },
+        theory: {
+          formula: 'I(C) – ii(Dm) – iii(Em) – IV(F) – V(G) – vi(Am) – vii°(Bdim)',
+          explanation: {
+            tr: 'Herhangi bir tonda akor yürüyüşü analiz ederken bu derece tablosu evrensel anahtardır.',
+            en: 'This Roman-numeral blueprint works in all 12 major keys.',
+          },
         },
         chordId: 'C',
-        demoProgression: ['C', 'A', 'G', 'E', 'D'],
-        defaultBpm: 66,
+        demoProgression: ['C', 'Dm', 'G7', 'C'],
+        defaultBpm: 70,
       },
       {
         id: 'cg-2',
-        title: { tr: 'Kök Notadan Solo Kurma', en: 'Targeting Roots Inside Scales' },
+        title: { tr: 'CAGED Bağlantı Noktaları', en: 'CAGED Movable Anchors' },
         body: {
-          tr: 'Do Majör gamını açıp altın renkli kök noktalarını (C) gözünüzle birleştirin. Bu noktalar CAGED şekillerinin iskeletidir.',
-          en: 'Overlay C Major and connect the amber root markers visually—they form the exact skeleton of CAGED shapes.',
+          tr: 'C, A, G, E ve D açık şekillerinin her biri bir sonraki şekle ortak kök notalar üzerinden bağlanır. Tüm klavyede tek bir gamı ezberlemek yerine bu beş şekli takip edin.',
+          en: 'Each CAGED shape interlocks with its neighbor via shared root notes, mapping chords and scales together.',
         },
         scale: { rootPc: 0, scaleId: 'major' },
       },
     ],
     quiz: [
       {
-        question: { tr: 'CAGED sistemindeki 5 harf neyi temsil eder?', en: 'What do the 5 letters in CAGED represent?' },
+        question: { tr: 'Fonksiyonel armonide hangi derece en güçlü "çözülme gerilimini" taşır?', en: 'Which function carries the strongest pull back to Tonic (I)?' },
         options: [
-          { tr: 'Beş açık majör akor şeklini', en: 'The five open major chord shapes' },
-          { tr: 'Beş gitar teli adını', en: 'Five guitar string names' },
-          { tr: 'Beş farklı akort türünü', en: 'Five alternate tunings' },
+          { tr: 'Dominant (V / V7)', en: 'Dominant (V / V7)' },
+          { tr: 'Tonik (I)', en: 'Tonic (I)' },
+          { tr: 'Göreceli minör (vi)', en: 'Relative minor (vi)' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'C, A, G, E ve D açık akor şekilleri bare ile kaydırılarak tüm klavyeyi kaplar.',
-          en: 'Open C, A, G, E, and D shapes become movable templates covering the whole neck.',
+          tr: 'V7 içindeki triton aralığı doğrudan I akoruna çözülmek ister.',
+          en: 'The tritone inside V7 naturally resolves inward to I.',
         },
       },
     ],
@@ -53,140 +74,114 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
     id: 'modes-mastery',
     number: 10,
     level: 'advanced',
-    title: { tr: 'Modlar: Dorian, Phrygian, Mixolydian', en: 'Modes: Dorian, Phrygian & Mixolydian' },
+    title: { tr: 'Modlar: Dorian, Phrygian & Mixolydian', en: 'Modes: Dorian, Phrygian & Mixolydian' },
     summary: {
-      tr: 'Tek bir aralık değişikliğinin müziğin atmosferini caz, flamenko veya rock yönüne nasıl çevirdiğini duyun.',
-      en: 'Hear how shifting a single interval transforms mood across jazz, flamenco, and blues-rock.',
+      tr: 'Aynı kök notada karakteristik tek bir aralık değişikliğiyle caz, flamenko ve rock renkleri üretin.',
+      en: 'Use modal characteristic notes to shift mood cleanly over the same root pitch.',
     },
-    durationMinutes: 10,
+    durationMinutes: 12,
+    sources: [SRC_OMT, SRC_BERKLEE],
     steps: [
       {
         id: 'mod-1',
-        title: { tr: 'Dorian Modu (Parlak Minör Groove)', en: 'Dorian Mode (Bright Minor)' },
+        title: { tr: 'Dorian Modu (Parlak Minör: Doğal 6)', en: 'Dorian Mode (Raised 6th)' },
         body: {
-          tr: 'Doğal minörden tek farkı 6. derecenin yarım ses tiz (büyük 6) olmasıdır. Dm7 ve funk/fusion vamplarında mükemmel oturur.',
-          en: 'Differs from natural minor by a single raised 6th degree. Essential over Dm7, funk, and fusion vamps.',
+          tr: 'D Dorian, C Majör ile aynı notaları içerir ancak merkez D notasıdır. Doğal minörden tek farkı olan büyük 6 (B notası), Dm7 üzerinde zarif bir funk/caz rengi verir.',
+          en: 'D Dorian shares notes with C major but centers on D. The bright natural 6th (B) shines over Dm7 grooves.',
         },
         theory: {
           formula: '1 – 2 – b3 – 4 – 5 – 6 – b7',
-          explanation: {
-            tr: 'Re (D) Dorian, Do Majör gamıyla tamamen aynı notaları içerir ancak merkez/çözüm noktası Re (D) notasıdır.',
-            en: 'D Dorian shares notes with C Major, resolving around D as home base.',
-          },
+          explanation: { tr: 'Karakteristik nota: Büyük 6 (6).', en: 'Signature color tone: natural 6th.' },
         },
         scale: { rootPc: 2, scaleId: 'dorian' },
       },
       {
         id: 'mod-2',
-        title: { tr: 'Phrygian Modu (Flamenko / Karanlık)', en: 'Phrygian Mode (Spanish / Dark)' },
+        title: { tr: 'Phrygian Modu (Flamenko: b2)', en: 'Phrygian Mode (Signature b2)' },
         body: {
-          tr: 'Mi (E) kök notası üzerinde yarım ses yukarıdaki Fa (b2) notası anında İspanyol/flamenko ve ağır metal atmosferi yaratır.',
-          en: 'The flat 2nd (F over E) delivers instant flamenco, Spanish, and heavy metal tension.',
+          tr: 'E kökünün hemen yarım ses üstündeki Fa (b2) notası Phrygian’ın karanlık İspanyol/flamenko ve metal gerilimini yaratır.',
+          en: 'F sitting a single half-step above E creates Phrygian’s unmistakable Spanish and metal bite.',
         },
         theory: {
           formula: '1 – b2 – b3 – 4 – 5 – b6 – b7',
-          explanation: {
-            tr: 'b2 notası Phrygian modunun imzasıdır.',
-            en: 'The flat 2nd interval is the unmistakable Phrygian signature.',
-          },
+          explanation: { tr: 'Karakteristik nota: Bemol 2 (b2).', en: 'Signature color tone: flat 2nd.' },
         },
         scale: { rootPc: 4, scaleId: 'phrygian' },
       },
       {
         id: 'mod-3',
-        title: { tr: 'Mixolydian Modu (Dominant / Rock)', en: 'Mixolydian Mode (Blues-Rock)' },
+        title: { tr: 'Mixolydian Modu (Dominant: b7)', en: 'Mixolydian Mode (Signature b7)' },
         body: {
-          tr: 'Majör gamın 7. derecesini yarım ses indirdiğinizde elde edilen bu mod, dominant 7’li akorların üzerinde özgürce solo atmanızı sağlar.',
-          en: 'Lowering the major scale’s 7th produces the iconic blues-rock and dominant-chord solo sound.',
+          tr: 'G Mixolydian, G7 akorunun tüm notalarını kapsar; majör parlaklıkla blues-rock özgürlüğünü birleştirir.',
+          en: 'G Mixolydian outlines G7 seamlessly—bright major body with a soulful b7.',
         },
         theory: {
           formula: '1 – 2 – 3 – 4 – 5 – 6 – b7',
-          explanation: {
-            tr: 'G7 üzerinde G Mixolydian çalmak akorun b7 notasını doğrudan vurgular.',
-            en: 'G Mixolydian naturally highlights the b7 tone of a G7 chord.',
-          },
+          explanation: { tr: 'Karakteristik nota: Bemol 7 (b7).', en: 'Signature color tone: flat 7th.' },
         },
         scale: { rootPc: 7, scaleId: 'mixolydian' },
       },
     ],
     quiz: [
       {
-        question: { tr: 'Hangi aralık Phrygian moduna İspanyol/karanlık karakterini verir?', en: 'Which interval defines the dark Spanish color of Phrygian?' },
+        question: { tr: 'Dorian modunu doğal minörden ayıran karakteristik derece hangisidir?', en: 'Which degree separates Dorian from natural minor?' },
         options: [
-          { tr: 'b2 (bemol 2)', en: 'b2 (flat 2nd)' },
-          { tr: 'Doğal 6', en: 'Natural 6th' },
-          { tr: 'Majör 7', en: 'Major 7th' },
+          { tr: 'Yükseltilmiş (doğal) 6. derece', en: 'Raised (natural) 6th degree' },
+          { tr: 'Bemol 2. derece', en: 'Flat 2nd degree' },
+          { tr: 'Majör 7. derece', en: 'Major 7th degree' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'Kökün hemen yarım ses üstündeki b2 aralığı Phrygian imzasıdır.',
-          en: 'The half-step b2 above the root is Phrygian’s defining interval.',
+          tr: 'Doğal 6. derece Dorian’ın parlak minör rengini oluşturur.',
+          en: 'The natural 6th defines Dorian’s upbeat minor color.',
         },
       },
     ],
   },
   {
-    id: 'extended-chords',
+    id: 'attack-and-tone',
     number: 11,
     level: 'advanced',
-    title: { tr: 'Genişletilmiş Akorlar (Maj7, Min7, Sus)', en: 'Extended & Sus Chords' },
+    title: { tr: 'Artikülasyon, Attack & Ton Arayışı', en: 'Articulation, Attack & Tone Quest' },
     summary: {
-      tr: 'Cmaj7, Am7, Dm7, Gsus4 ve Dsus2 ile parçalarınıza caz, neo-soul ve sinematik derinlik katın.',
-      en: 'Elevate songwriting with jazz, neo-soul, and cinematic Cmaj7, Am7, Dm7, Gsus4, and Dsus2.',
+      tr: 'Berklee (Thaddeus Hogarth) & Wikibooks: pena yönü, hybrid picking, hammer-on/pull-off, slide, vibrato ve 5-yollu manyetik seçici.',
+      en: 'Shape personal tone with pick direction, hybrid picking, legato, slides, vibrato, and 5-way pickup switching.',
     },
-    durationMinutes: 9,
+    durationMinutes: 10,
+    sources: [SRC_BERKLEE, SRC_WIKI],
     steps: [
       {
-        id: 'ext-1',
-        title: { tr: 'Cmaj7 — Açık ve Rüya Gibi Armoni', en: 'Cmaj7 — Lush Open Harmony' },
+        id: 'at-1',
+        title: { tr: 'Attack Cihazları & Legato Teknikleri', en: 'Attack Devices & Legato' },
         body: {
-          tr: 'C majör şeklinden sadece işaret parmağınızı kaldırarak B (Si) telini açık bırakın. Bu küçük dokunuş akora modern, sinematik bir ışıltı katar.',
-          en: 'Lift your index finger off C major so the open B string shines as the major 7th.',
-        },
-        theory: {
-          formula: '1 – 3 – 5 – 7  (C – E – G – B)',
-          explanation: {
-            tr: 'Majör 7’li nota köke yarım ses yakınlıkta olduğu için tatlı ve sıcak bir armoni üretir.',
-            en: 'The major 7th sits a half-step beneath the octave for lush color.',
-          },
-        },
-        chordId: 'Cmaj7',
-      },
-      {
-        id: 'ext-2',
-        title: { tr: 'Am7 → Dm7 → Cmaj7 Dokusu', en: 'Am7 → Dm7 → Cmaj7 Progression' },
-        body: {
-          tr: 'Minör 7’li akorlar klasik triada göre daha yumuşak, ferah ve lo-fi/neo-soul tınısı taşır.',
-          en: 'Minor 7th voicings soften traditional minor triads into warm lo-fi and neo-soul progressions.',
+          tr: 'Thaddeus Hogarth’a göre bir notanın ilk saniyesindeki "attack" çıkarılırsa hangi gitaristin çaldığını anlamak neredeyse imkansızlaşır. Yukarı/aşağı pena vuruşu, hybrid picking (pena + orta/yüzük parmak), hammer-on (yumuşak legato yükseliş), pull-off (tel çekerek iniş) ve slide, kişisel tonunuzu belirleyen asıl araçlardır.',
+          en: 'Hogarth notes that removing a note’s initial attack erases a player’s identity. Combine up/down picking, hybrid picking, hammer-ons, pull-offs, and slides to sculpt your personal voice.',
         },
         chordId: 'Am7',
-        demoProgression: ['Am7', 'Dm7', 'Cmaj7', 'Am7'],
-        defaultBpm: 72,
       },
       {
-        id: 'ext-3',
-        title: { tr: 'Sus2 ve Sus4 Askı Çözümleri', en: 'Sus2 & Sus4 Resolutions' },
+        id: 'at-2',
+        title: { tr: '5-Yollu Manyetik Anahtarı (Elektro)', en: '5-Way Pickup Selector (Electric)' },
         body: {
-          tr: 'Gsus4 → G ve Dsus2 → D geçişleri tek bir akoru sıkıcı olmaktan çıkarıp melodik bir harekete dönüştürür.',
-          en: 'Resolving Gsus4 → G and Dsus2 → D turns static chords into expressive melodic motion.',
+          tr: 'Wikibooks’taki 5 pozisyon: (1) Sap manyetiği — sıcak ve yuvarlak solo tonu; (2) Sap + Orta — camsı funk/blues; (3) Orta — dengeli; (4) Orta + Köprü — parlak "quack"; (5) Köprü — keskin, güçlü rock/lead tonu.',
+          en: 'Standard 5-way Strat switching: (1) Neck = warm/round; (2) Neck+Middle = glassy funk; (3) Middle = balanced; (4) Middle+Bridge = bright quack; (5) Bridge = cutting lead.',
         },
-        chordId: 'Gsus4',
-        demoProgression: ['Gsus4', 'G', 'Dsus2', 'D'],
-        defaultBpm: 74,
+        focusPartId: 'pickups',
+        explodeAmount: 0.35,
       },
     ],
     quiz: [
       {
-        question: { tr: 'Sus4 akorunda hangi derece yerine 4. derece çalınır?', en: 'In a sus4 chord, which interval is replaced by the 4th?' },
+        question: { tr: 'Hybrid picking tekniğinde hangi araçlar birlikte kullanılır?', en: 'What does hybrid picking combine?' },
         options: [
-          { tr: '3. derece', en: 'The 3rd degree' },
-          { tr: 'Kök nota (1)', en: 'The root (1)' },
-          { tr: '5. derece', en: 'The 5th degree' },
+          { tr: 'Pena + sağ elin diğer parmakları (orta/yüzük)', en: 'A pick + right-hand fingers (middle/ring)' },
+          { tr: 'İki pena aynı anda', en: 'Two picks at once' },
+          { tr: 'Sadece sol el tapping', en: 'Left-hand tapping only' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'Sus (suspended) akorlarda 3. derece askıya alınır ve yerine 2. veya 4. derece gelir.',
-          en: 'Suspended chords omit the 3rd and substitute either the 2nd or 4th.',
+          tr: 'Başparmak-işaret parmağı penayı tutarken orta ve yüzük parmağı ince telleri çeker.',
+          en: 'Pick held by thumb/index while middle and ring fingers pluck upper strings.',
         },
       },
     ],
@@ -195,22 +190,23 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
     id: 'jazz-ii-v-i',
     number: 12,
     level: 'advanced',
-    title: { tr: 'ii–V–I Kadansı & Doğaçlama', en: 'ii–V–I Cadence & Improvisation' },
+    title: { tr: 'Ritmik Çeşitlendirme, ii–V–I & Doğaçlama', en: 'Rhythmic Variation, ii–V–I & Improvisation' },
     summary: {
-      tr: 'Modern armoninin zirvesi Dm7 → G7 → Cmaj7 yürüyüşünü çözün ve üzerinde bilinçli solo kurun.',
-      en: 'Master the cornerstone Dm7 → G7 → Cmaj7 jazz cadence and craft targeted solo lines.',
+      tr: 'Berklee (Hogarth) motivik geliştirme: es/boşluk bırakma, üçlemeler ve chord tone (1-3-5-7) üzerinde bekleme + Dm7→G7→Cmaj7.',
+      en: 'Turn scales into music using space, rhythmic motifs, repetition, and chord-tone resolutions over ii–V–I.',
     },
-    durationMinutes: 10,
+    durationMinutes: 12,
+    sources: [SRC_BERKLEE, SRC_OMT],
     steps: [
       {
         id: 'jz-1',
-        title: { tr: 'Dm7 → G7 → Cmaj7 (Gerilim → Çözüm)', en: 'Dm7 → G7 → Cmaj7 Flow' },
+        title: { tr: 'ii–V–I Ses İletimi (Voice Leading)', en: 'ii–V–I Voice Leading (Dm7–G7–Cmaj7)' },
         body: {
-          tr: 'ii (Dm7) hareketi başlatır, V (G7) güçlü gerilim üretir ve I (Cmaj7) eve dönüş rahatlamasını sağlar. Bas gitarda D → G → C kök yürüyüşü armoninin omurgasıdır.',
-          en: 'ii (Dm7) sets motion, V (G7) builds tension, and I (Cmaj7) resolves home. On bass, D → G → C anchors the entire cadence.',
+          tr: 'Open Music Theory’de belirtildiği gibi G7 içindeki F (b7) yarım ses inerek Cmaj7’nin E (3) notasına, B (3) ise yarım ses çıkarak C (1) notasına çözülür. Bu zıt yönlü yarım ses hareketi en tatmin edici armonik çözümdür.',
+          en: 'In Dm7–G7–Cmaj7, G7’s tritone resolves cleanly: F steps down to E (Cmaj7’s 3rd) while B steps up to C (the root).',
         },
         drill: {
-          label: { tr: 'Döngüyü başlatıp her akorun çözüm hissini 4 tur dinleyin', en: 'Loop 4 cycles and trace the tension-resolution pull' },
+          label: { tr: '4 tur dinleyip F→E ve B→C çözümünü takip edin', en: 'Loop 4 times tracking F→E and B→C resolutions' },
           targetReps: 4,
           bpm: 68,
         },
@@ -220,26 +216,26 @@ export const ADVANCED_LESSONS: LessonDefinition[] = [
       },
       {
         id: 'jz-2',
-        title: { tr: 'Hedef Notalarla Solo Planı', en: 'Target-Tone Soloing' },
+        title: { tr: 'Ritmik Çeşitlendirme ile Solo Kurma', en: 'Rhythmic Motif Development' },
         body: {
-          tr: 'Her üç akor da Do Majör ailesine aittir. Solo atarken rastgele gezmek yerine: Dm7 üzerinde F, G7 üzerinde B/F, Cmaj7 üzerinde E/B hedef notalarına inmeyi deneyin.',
-          en: 'All three chords belong to C major. Aim your phrases at guide tones: F on Dm7, B/F on G7, and E/B on Cmaj7.',
+          tr: 'Thaddeus Hogarth’ın 4 adımlı yöntemi: (1) Gam notalarının arasına mutlaka es (sessizlik/boşluk) ekleyin. (2) Tek bir ritim motifini (ör. dörtlük + iki sekizlik) tekrarlayın. (3) Süsleyici üçlemeler katın. (4) Uzun beklemeleri akor tonlarında (1, 3, 5 veya 7) yapın.',
+          en: 'Hogarth’s 4 tools to escape scale-exercise solos: (1) Add rests/space. (2) Repeat a short rhythmic motif. (3) Add ornamental triplets. (4) Sustain chord tones (1, 3, 5, 7).',
         },
         scale: { rootPc: 0, scaleId: 'major' },
       },
     ],
     quiz: [
       {
-        question: { tr: 'Do majör tonalitesinde ii–V–I yürüyüşünün akorları hangileridir?', en: 'Which chords form a ii–V–I cadence in C major?' },
+        question: { tr: 'Solo atarken uzun sürdürülen (sustain) notalar için en güvenli seçim hangileridir?', en: 'Which notes sound strongest when sustained during a solo?' },
         options: [
-          { tr: 'Dm7 – G7 – Cmaj7', en: 'Dm7 – G7 – Cmaj7' },
-          { tr: 'Em7 – Am7 – D7', en: 'Em7 – Am7 – D7' },
-          { tr: 'C – F – G', en: 'C – F – G' },
+          { tr: 'Akor tonları (1, 3, 5 veya 7)', en: 'Chord tones (1, 3, 5, or 7)' },
+          { tr: 'Sadece kromatik geçiş notaları', en: 'Only chromatic passing notes' },
+          { tr: 'Her zaman en tiz perde', en: 'Always the highest fret' },
         ],
         correctIndex: 0,
         explanation: {
-          tr: 'Do majörün 2. derecesi Dm7, 5. derecesi G7 ve 1. derecesi Cmaj7’dir.',
-          en: 'In C major: ii=Dm7, V=G7, I=Cmaj7.',
+          tr: 'Akor tonları alttaki armoniyle tam uyum içinde tınlar ve cümleye kararlılık verir.',
+          en: 'Chord tones lock smoothly into the underlying harmony.',
         },
       },
     ],

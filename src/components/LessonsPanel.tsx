@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   Crosshair,
+  ExternalLink,
   Lightbulb,
   Sparkles,
   Target,
@@ -23,6 +24,7 @@ import { getScalePositions } from '../theory/scales';
 import { audioEngine } from '../audio/audioEngine';
 import { ChordDiagram2D } from './ChordDiagram2D';
 import { LessonBottomBar } from './LessonBottomBar';
+import { OneMinuteTimer } from './OneMinuteTimer';
 
 type LevelFilter = 'all' | LessonLevel;
 type StepTab = 'learn' | 'theory' | 'quiz';
@@ -464,6 +466,14 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
 
             {activeStep.chordId && <ChordDiagram2D chordId={activeStep.chordId} />}
 
+            {activeStep.oneMinuteChange && (
+              <OneMinuteTimer
+                chordA={activeStep.oneMinuteChange.chordA}
+                chordB={activeStep.oneMinuteChange.chordB}
+                targetChanges={activeStep.oneMinuteChange.targetChanges}
+              />
+            )}
+
             {instrumentNote && (
               <div className="rounded-xl bg-sky-500/10 p-2.5 text-[11px] text-sky-200 ring-1 ring-sky-400/25">
                 <strong>{instrument.name[language]}:</strong> {instrumentNote[language]}
@@ -581,6 +591,46 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {activeLesson.practiceSchedule && activeLesson.practiceSchedule.length > 0 && (
+              <div className="rounded-xl bg-emerald-500/[0.08] p-3 ring-1 ring-emerald-400/25">
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                  {language === 'tr' ? 'Önerilen Pratik Rutini' : 'Suggested Practice Routine'}
+                </div>
+                <ul className="space-y-1 text-[11px] text-slate-200">
+                  {activeLesson.practiceSchedule.map((item, idx) => (
+                    <li key={idx} className="flex items-center justify-between gap-2">
+                      <span>• {item.task[language]}</span>
+                      <span className="shrink-0 font-mono text-[10px] text-emerald-300">
+                        {item.minutes} dk
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {activeLesson.sources && activeLesson.sources.length > 0 && (
+              <div className="rounded-xl bg-white/[0.03] p-2.5 ring-1 ring-white/[0.07]">
+                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  {language === 'tr' ? 'Kaynaklar' : 'References'}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeLesson.sources.map((src) => (
+                    <a
+                      key={src.url}
+                      href={src.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-1 text-[10px] font-medium text-sky-300 transition hover:bg-white/15"
+                    >
+                      <span>{src.label}</span>
+                      <ExternalLink className="h-2.5 w-2.5" />
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </div>
