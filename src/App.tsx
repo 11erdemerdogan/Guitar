@@ -15,6 +15,14 @@ import { haptic } from './utils/haptics';
 import { playSuccessChime, playUiClick } from './utils/uiSounds';
 import { triggerConfetti } from './utils/confetti';
 import { computeBadges, loadEngagement, recordActivity } from './utils/engagement';
+import { ContextMenu } from './components/ui/ContextMenu';
+import {
+  applyPreferences,
+  loadPreferences,
+  resolveEffectiveTheme,
+  savePreferences,
+  type StudioPreferences,
+} from './utils/preferences';
 
 const ExplorePanel = lazy(() =>
   import('./components/ExplorePanel').then((m) => ({ default: m.ExplorePanel })),
@@ -34,6 +42,9 @@ const StudyTools = lazy(() =>
 const PracticeAnalytics = lazy(() =>
   import('./components/PracticeAnalytics').then((m) => ({ default: m.PracticeAnalytics })),
 );
+const PreferencesPanel = lazy(() =>
+  import('./components/PreferencesPanel').then((m) => ({ default: m.PreferencesPanel })),
+);
 
 export function App() {
   const instrumentId = useStudioStore((s) => s.instrumentId);
@@ -41,6 +52,7 @@ export function App() {
   const mode = useStudioStore((s) => s.mode);
   const language = useStudioStore((s) => s.language);
   const theme = useStudioStore((s) => s.theme);
+  const setTheme = useStudioStore((s) => s.setTheme);
   const muted = useStudioStore((s) => s.muted);
   const setMode = useStudioStore((s) => s.setMode);
   const setMuted = useStudioStore((s) => s.setMuted);
@@ -50,7 +62,9 @@ export function App() {
   const [mobilePanelOpen, setMobilePanelOpen] = useState(true);
   const [focusMode, setFocusMode] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [modalTab, setModalTab] = useState<'study' | 'progress' | 'help'>('study');
+  const [modalTab, setModalTab] = useState<'study' | 'progress' | 'prefs' | 'help'>('study');
+  const [prefs, setPrefs] = useState<StudioPreferences>(() => loadPreferences());
+  const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number } | null>(null);
   const [engagement, setEngagement] = useState(() => loadEngagement());
   const [stageLoading, setStageLoading] = useState(true);
   const [quizHighlightPartId, setQuizHighlightPartId] = useState<string | null>(null);
@@ -63,6 +77,16 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    applyPreferences(prefs);
+    savePreferences(prefs);
+    if (prefs.themePref === 'system') {
+      setTheme(resolveEffectiveTheme('system'));
+    } else if (prefs.themePref !== theme) {
+      setTheme(prefs.themePref);
+    }
+  }, [prefs, setTheme]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -245,6 +269,10 @@ export function App() {
     <div
       className="relative h-[100dvh] w-screen overflow-hidden font-sans"
       style={{ backgroundColor: 'var(--surface-base)', color: 'var(--text-primary)' }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setCtxMenu({ x: e.clientX, y: e.clientY });
+      }}
     >
       <a href="#learning-panel" className="skip-link">
         {language === 'tr' ? 'İçeriğe geç' : 'Skip to content'}
@@ -373,7 +401,7 @@ export function App() {
       >
         <div
           role="tablist"
-          className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-white/[0.05] p-1"
+          className="mb-3 grid grid-cols-4 gap-1 rounded-xl bg-white/[0.05] p-1"
         >
           <button
             type="button"
@@ -384,7 +412,7 @@ export function App() {
               playUiClick();
               setModalTab('study');
             }}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
               modalTab === 'study'
                 ? 'bg-amber-500 text-slate-950'
                 : 'text-slate-300 hover:text-white'
@@ -401,7 +429,7 @@ export function App() {
               playUiClick();
               setModalTab('progress');
             }}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
               modalTab === 'progress'
                 ? 'bg-amber-500 text-slate-950'
                 : 'text-slate-300 hover:text-white'
@@ -412,13 +440,30 @@ export function App() {
           <button
             type="button"
             role="tab"
+            aria-selected={modalTab === 'prefs'}
+            onClick={() => {
+              haptic(6);
+              playUiClick();
+              setModalTab('prefs');
+            }}
+            className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
+              modalTab === 'prefs'
+                ? 'bg-amber-500 text-slate-950'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            {language === 'tr' ? 'Ayarlar' : 'Prefs'}
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={modalTab === 'help'}
             onClick={() => {
               haptic(6);
               playUiClick();
               setModalTab('help');
             }}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
               modalTab === 'help'
                 ? 'bg-amber-500 text-slate-950'
                 : 'text-slate-300 hover:text-white'
@@ -428,7 +473,11 @@ export function App() {
           </button>
         </div>
 
-        {modalTab === 'study' ? (
+        {modalTab === 'prefs' ? (
+          <Suspense fallback={<div className="studio-skeleton h-40 w-full" />}>
+            <PreferencesPanel language={language} prefs={prefs} onChange={setPrefs} />
+          </Suspense>
+        ) : modalTab === 'study' ? (
           <Suspense
             fallback={
               <div className="flex flex-col gap-2">
@@ -543,6 +592,53 @@ export function App() {
           </div>
         )}
       </Modal>
+
+      {ctxMenu && (
+        <ContextMenu
+          x={ctxMenu.x}
+          y={ctxMenu.y}
+          onClose={() => setCtxMenu(null)}
+          items={[
+            {
+              id: 'reset-cam',
+              label: language === 'tr' ? 'Kamerayı Sıfırla (R)' : 'Reset Camera (R)',
+              onSelect: () => {
+                triggerCameraReset();
+                showToast(language === 'tr' ? 'Kamera sıfırlandı' : 'Camera reset', 'success');
+              },
+            },
+            {
+              id: 'focus',
+              label: language === 'tr' ? 'Odak Modu (F)' : 'Focus Mode (F)',
+              onSelect: () => setFocusMode((v) => !v),
+            },
+            {
+              id: 'mute',
+              label:
+                language === 'tr'
+                  ? muted
+                    ? 'Sesi Aç (M)'
+                    : 'Sesi Kapat (M)'
+                  : muted
+                    ? 'Unmute (M)'
+                    : 'Mute (M)',
+              onSelect: () => {
+                const next = !muted;
+                setMuted(next);
+                audioEngine.setMuted(next);
+              },
+            },
+            {
+              id: 'prefs',
+              label: language === 'tr' ? 'Görünüm & Ayarlar' : 'Appearance & Prefs',
+              onSelect: () => {
+                setModalTab('prefs');
+                setHelpOpen(true);
+              },
+            },
+          ]}
+        />
+      )}
 
       <ToastContainer />
     </div>

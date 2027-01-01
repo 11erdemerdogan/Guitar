@@ -511,6 +511,16 @@ input[type="range"].studio-slider::-moz-range-thumb {
   background: var(--surface-panel);
 }
 
+/* ── UI Density preference (compact / normal / comfortable) ── */
+[data-density="compact"] aside.studio-panel {
+  padding: 0.75rem !important;
+  gap: 0.5rem !important;
+}
+[data-density="comfortable"] aside.studio-panel {
+  padding: 1.5rem !important;
+  gap: 1rem !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   aside.studio-panel,
   .studio-skeleton,
