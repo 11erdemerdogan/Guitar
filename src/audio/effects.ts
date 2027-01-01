@@ -60,14 +60,21 @@ export function createEffectChain(
 ): EffectChain {
   const input = ctx.createGain();
 
-  // Primary hollow-body / air-cavity resonance
+  // Primary hollow-body / air-cavity resonance (Helmholtz mode)
   const bodyFilter = ctx.createBiquadFilter();
   bodyFilter.type = 'peaking';
   bodyFilter.frequency.value = profile.bodyFreq;
-  bodyFilter.Q.value = Math.min(2.4, Math.max(0.8, profile.bodyQ));
-  bodyFilter.gain.value = profile.drive > 0.1 ? 2.5 : 3.8;
+  bodyFilter.Q.value = Math.min(2.6, Math.max(0.9, profile.bodyQ));
+  bodyFilter.gain.value = profile.drive > 0.1 ? 2.4 : 4.2;
 
-  // Secondary warm wooden top-plate low-mid fullness
+  // Secondary wooden top-plate resonance (~2.1x fundamental cavity mode)
+  const plateFilter = ctx.createBiquadFilter();
+  plateFilter.type = 'peaking';
+  plateFilter.frequency.value = Math.min(950, profile.bodyFreq * 2.1);
+  plateFilter.Q.value = 1.6;
+  plateFilter.gain.value = profile.drive > 0.1 ? 1.2 : 2.3;
+
+  // Warm low-mid fullness
   const warmthShelf = ctx.createBiquadFilter();
   warmthShelf.type = 'lowshelf';
   warmthShelf.frequency.value = 180;
@@ -77,7 +84,7 @@ export function createEffectChain(
   const presenceDip = ctx.createBiquadFilter();
   presenceDip.type = 'highshelf';
   presenceDip.frequency.value = profile.drive > 0.1 ? 3800 : 3200;
-  presenceDip.gain.value = profile.drive > 0.1 ? -2.0 : -3.2;
+  presenceDip.gain.value = profile.drive > 0.1 ? -2.0 : -3.0;
 
   const shaper = ctx.createWaveShaper();
   shaper.curve = makeDriveCurve(profile.drive);
@@ -95,21 +102,25 @@ export function createEffectChain(
   compressor.attack.value = 0.012;
   compressor.release.value = 0.22;
 
+  // Step 5: Balanced real-room convolution reverb strictly in the 15-25% wet window
+  const clampedWet = Math.max(0.15, Math.min(0.25, profile.reverbMix));
   const dryGain = ctx.createGain();
-  dryGain.gain.value = 1 - profile.reverbMix * 0.35;
+  dryGain.gain.value = 1 - clampedWet * 0.45;
 
   const wetGain = ctx.createGain();
-  wetGain.gain.value = profile.reverbMix * 0.92;
+  wetGain.gain.value = clampedWet;
 
   const convolver = ctx.createConvolver();
-  convolver.buffer = createWarmHallImpulse(ctx, 1.75, 2.55);
+  // Compact 1.45s wooden room impulse response keeps mobile convolution CPU light
+  convolver.buffer = createWarmHallImpulse(ctx, 1.45, 2.75);
 
   const output = ctx.createGain();
   output.gain.value = Math.max(0, Math.min(1, masterGainValue * profile.gain));
 
   input.connect(warmthShelf);
   warmthShelf.connect(bodyFilter);
-  bodyFilter.connect(shaper);
+  bodyFilter.connect(plateFilter);
+  plateFilter.connect(shaper);
   shaper.connect(presenceDip);
   presenceDip.connect(toneLPF);
   toneLPF.connect(compressor);
@@ -128,6 +139,7 @@ export function createEffectChain(
       input.disconnect();
       warmthShelf.disconnect();
       bodyFilter.disconnect();
+      plateFilter.disconnect();
       shaper.disconnect();
       presenceDip.disconnect();
       toneLPF.disconnect();
