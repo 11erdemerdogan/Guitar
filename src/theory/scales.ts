@@ -6,7 +6,10 @@ export type ScaleId =
   | 'minor'
   | 'major-pentatonic'
   | 'minor-pentatonic'
-  | 'blues';
+  | 'blues'
+  | 'dorian'
+  | 'phrygian'
+  | 'mixolydian';
 
 export interface ScaleDefinition {
   id: ScaleId;
@@ -67,6 +70,33 @@ export const SCALES: ScaleDefinition[] = [
       en: 'Adds the expressive “blue note” (b5) to minor pentatonic for grit and feel.',
     },
     intervals: [0, 3, 5, 6, 7, 10],
+  },
+  {
+    id: 'dorian',
+    name: { tr: 'Dorian Modu', en: 'Dorian Mode' },
+    description: {
+      tr: 'Minöre göre daha parlak 6. dereceye sahiptir; caz, funk ve rock doğaçlamalarında favoridir.',
+      en: 'Minor flavor with a bright raised 6th; a staple in jazz, funk, and rock.',
+    },
+    intervals: [0, 2, 3, 5, 7, 9, 10],
+  },
+  {
+    id: 'phrygian',
+    name: { tr: 'Phrygian Modu', en: 'Phrygian Mode' },
+    description: {
+      tr: 'Bemol 2. derecesiyle İspanyol, flamenko ve metal müziğine özgü karanlık gerilim verir.',
+      en: 'Flat 2nd interval creates a dramatic Spanish, flamenco, and metal tension.',
+    },
+    intervals: [0, 1, 3, 5, 7, 8, 10],
+  },
+  {
+    id: 'mixolydian',
+    name: { tr: 'Mixolydian Modu', en: 'Mixolydian Mode' },
+    description: {
+      tr: 'Majöre eklenen bemol 7. dereceyle blues-rock ve dominant 7’li akorların doğal sesidir.',
+      en: 'Major scale with a flat 7th; the classic sound over dominant 7th and blues-rock vamps.',
+    },
+    intervals: [0, 2, 4, 5, 7, 9, 10],
   },
 ];
 

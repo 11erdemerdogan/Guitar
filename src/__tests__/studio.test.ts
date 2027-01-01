@@ -58,10 +58,38 @@ describe('Music Theory Engine', () => {
 });
 
 describe('Lessons & Quiz Generator', () => {
-  it('includes 4 guided lessons with non-empty steps', () => {
-    expect(LESSONS).toHaveLength(4);
+  it('includes 12 guided lessons split evenly across beginner, intermediate, and advanced', () => {
+    expect(LESSONS).toHaveLength(12);
+    expect(LESSONS.filter((l) => l.level === 'beginner')).toHaveLength(4);
+    expect(LESSONS.filter((l) => l.level === 'intermediate')).toHaveLength(4);
+    expect(LESSONS.filter((l) => l.level === 'advanced')).toHaveLength(4);
+
+    const chordIds = new Set(CHORDS.map((c) => c.id));
     for (const lesson of LESSONS) {
       expect(lesson.steps.length).toBeGreaterThan(0);
+      for (const step of lesson.steps) {
+        if (step.chordId) {
+          expect(chordIds.has(step.chordId)).toBe(true);
+        }
+        if (step.demoProgression) {
+          for (const cid of step.demoProgression) {
+            expect(chordIds.has(cid)).toBe(true);
+          }
+        }
+        if (step.demoArpeggio) {
+          expect(chordIds.has(step.demoArpeggio.chordId)).toBe(true);
+          expect(step.demoArpeggio.pattern.length).toBeGreaterThan(0);
+        }
+        if (step.scale) {
+          const positions = getScalePositions(
+            getInstrument('electric'),
+            step.scale.rootPc,
+            step.scale.scaleId,
+            12,
+          );
+          expect(positions.length).toBeGreaterThan(0);
+        }
+      }
     }
   });
 
