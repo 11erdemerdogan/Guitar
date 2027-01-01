@@ -25,6 +25,7 @@ import {
   CHAPTER_2_MISSIONS,
   CHAPTER_3_MISSIONS,
   CHAPTER_4_MISSIONS,
+  CHAPTER_5_MISSIONS,
   ROADMAP_CHAPTERS,
   getChapterMissions,
   type JourneyMission,
@@ -362,7 +363,8 @@ export function FirstChapterJourney({
       CHAPTER_1_MISSIONS.length +
       CHAPTER_2_MISSIONS.length +
       CHAPTER_3_MISSIONS.length +
-      CHAPTER_4_MISSIONS.length;
+      CHAPTER_4_MISSIONS.length +
+      CHAPTER_5_MISSIONS.length;
     return (
       <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-6rem)] w-full max-w-[390px] flex-col gap-3 overflow-y-auto rounded-2xl p-4">
         <div className="flex items-center justify-between">
@@ -381,8 +383,8 @@ export function FirstChapterJourney({
           </button>
         </div>
 
-        {/* Active chapters (1–4) */}
-        {[1, 2, 3, 4].map((num) => {
+        {/* Active chapters (1–5) */}
+        {[1, 2, 3, 4, 5].map((num) => {
           const ch = ROADMAP_CHAPTERS[num - 1];
           const list = getChapterMissions(num);
           const isCurrentCh = chapterNum === num;
@@ -427,9 +429,9 @@ export function FirstChapterJourney({
           );
         })}
 
-        {/* Upcoming chapters 5–8 */}
+        {/* Upcoming chapters 6–8 */}
         <div className="space-y-1.5">
-          {ROADMAP_CHAPTERS.slice(4).map((ch) => (
+          {ROADMAP_CHAPTERS.slice(5).map((ch) => (
             <div
               key={ch.number}
               className="flex items-start gap-2.5 rounded-xl bg-white/[0.03] p-2.5 ring-1 ring-white/[0.06]"
@@ -968,13 +970,25 @@ export function FirstChapterJourney({
           >
             🎉 Bölüm 4’e Geç (Parmak Stili & Arpejler)!
           </button>
+        ) : chapterNum === 4 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setInstrumentId('electric');
+              setChapterNum(5);
+              setMissionIdx(0);
+            }}
+            className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
+          >
+            🎉 Bölüm 5’e Geç (Bare & Elektro Gitar)!
+          </button>
         ) : (
           <button
             type="button"
             onClick={() => setView('roadmap')}
             className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
           >
-            🎉 Bölüm 4 Tamamlandı! Yol Haritası
+            🎉 Bölüm 5 Tamamlandı! Yol Haritası
           </button>
         )
       ) : (

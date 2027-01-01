@@ -89,7 +89,7 @@ export const ROADMAP_CHAPTERS: RoadmapChapter[] = [
     number: 5,
     title: 'Bölüm 5: Bare & Rock Dünyası',
     subtitle: 'Fa ve Sim bare akorları, Elektro Gitara geçiş ve güçlü riffler.',
-    status: 'coming-soon',
+    status: 'active',
     missionsCount: 8,
   },
   {
@@ -752,10 +752,164 @@ export const CHAPTER_4_MISSIONS: JourneyMission[] = [
   },
 ];
 
+export const CHAPTER_5_MISSIONS: JourneyMission[] = [
+  {
+    id: 'c5-m1-e5',
+    number: 1,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'İlk Rock Akorun: Mi5 (E5)',
+    subtitle: 'Sadece 2 tel ile dev gibi ses!',
+    instruction:
+      'Rock müziğin en güçlü sırrı! Sadece en üstteki kalın tellerden 2 noktaya bas ve elektro gitarda güçlü "power chord" sesini duy!',
+    friendlyTip:
+      'İnce telleri çalmana gerek yok; sadece üstteki 3 telin gürlemesi yeterli.',
+    chordId: 'E5',
+    chordLabel: 'Mi5 (E5)',
+    notes: [
+      { stringIndex: 1, fret: 2, solfege: 'Si', letter: 'B', finger: 1 },
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E', finger: 2 },
+    ],
+  },
+  {
+    id: 'c5-m2-a5',
+    number: 2,
+    kind: 'chord-build',
+    xp: 35,
+    title: 'La5 (A5) Power Chord',
+    subtitle: 'Aynı şekil, bir tel aşağı!',
+    instruction:
+      'Mi5 şeklini sadece bir tel aşağı indirerek La5 elde edersin. Parlayan 2 noktayı bul ve tara!',
+    friendlyTip:
+      'Power chord şekli sabit bir blok gibidir; nereye taşırsan aynı rock gücünü verir.',
+    chordId: 'A5',
+    chordLabel: 'La5 (A5)',
+    notes: [
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E', finger: 1 },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A', finger: 2 },
+    ],
+  },
+  {
+    id: 'c5-m3-g5',
+    number: 3,
+    kind: 'chord-build',
+    xp: 40,
+    title: 'Hareketli Rock Şekli: Sol5 (G5)',
+    subtitle: 'Aynı şekli 3. boşluğa kaydır!',
+    instruction:
+      'İşaret parmağını 3. boşluğa (kalın telde Sol), diğer iki parmağını 5. boşluğa koy. Tüm rock riffleri böyle doğar!',
+    friendlyTip:
+      'Artık aynı şekli 1., 3., 5., 7. boşluklara taşıyıp kendi rock riffini bile yapabilirsin.',
+    chordId: 'G5',
+    chordLabel: 'Sol5 (G5)',
+    notes: [
+      { stringIndex: 0, fret: 3, solfege: 'Sol', letter: 'G', finger: 1 },
+      { stringIndex: 1, fret: 5, solfege: 'Re', letter: 'D', finger: 3 },
+      { stringIndex: 2, fret: 5, solfege: 'Sol', letter: 'G', finger: 4 },
+    ],
+  },
+  {
+    id: 'c5-m4-switch-e5-g5',
+    number: 4,
+    kind: 'chord-switch',
+    xp: 40,
+    title: 'Rock Geçişi: Mi5 ↔ Sol5',
+    subtitle: 'Güçlü riffler için hızlan!',
+    instruction:
+      'Mi5 ve Sol5 arasında 6 kez ritmik geçiş yap ve elektro gitarın enerjisini hisset.',
+    friendlyTip:
+      'Sert basmak yerine rahat ve kararlı vur — net ses gevşek bilekten gelir.',
+    switchPair: [
+      { id: 'E5', solfege: 'Mi5', letter: 'E5' },
+      { id: 'G5', solfege: 'Sol5', letter: 'G5' },
+    ],
+  },
+  {
+    id: 'c5-m5-fa-barre',
+    number: 5,
+    kind: 'chord-build',
+    xp: 45,
+    title: 'İlk Bare Akorun: Fa (F)',
+    subtitle: 'İşaret parmağınla tüm 1. boşluk',
+    instruction:
+      'Fa akoru yeni başlayanların en büyük başarısıdır! İşaret parmağını 1. boşluğa hafifçe yan yatır ve parlayan noktaları tek tek bul.',
+    friendlyTip:
+      'Zorlanırsan ilk başta parmağınla sapı aşırı sıkma; kolunun ağırlığı sana yardım eder.',
+    chordId: 'F',
+    chordLabel: 'Fa (F)',
+    notes: [
+      { stringIndex: 0, fret: 1, solfege: 'Fa', letter: 'F', finger: 1 },
+      { stringIndex: 3, fret: 2, solfege: 'La', letter: 'A', finger: 2 },
+      { stringIndex: 1, fret: 3, solfege: 'Do', letter: 'C', finger: 3 },
+      { stringIndex: 2, fret: 3, solfege: 'Fa', letter: 'F', finger: 4 },
+    ],
+  },
+  {
+    id: 'c5-m6-sim-barre',
+    number: 6,
+    kind: 'chord-build',
+    xp: 45,
+    title: 'İkinci Bare Akor: Sim (Bm)',
+    subtitle: 'Duygusal ve güçlü rock tınısı',
+    instruction:
+      'Lam şeklinin 2 boşluk ileri kaydırılmış hali! Parlayan noktaları 3D gitarda tek tek bulup tara.',
+    friendlyTip:
+      'Bu bare şeklini öğrendiğinde artık neredeyse tüm şarkılar sana açılıyor!',
+    chordId: 'Bm',
+    chordLabel: 'Sim (Bm)',
+    notes: [
+      { stringIndex: 1, fret: 2, solfege: 'Si', letter: 'B', finger: 1 },
+      { stringIndex: 4, fret: 3, solfege: 'Re', letter: 'D', finger: 2 },
+      { stringIndex: 2, fret: 4, solfege: 'Fa#', letter: 'F#', finger: 3 },
+      { stringIndex: 3, fret: 4, solfege: 'Si', letter: 'B', finger: 4 },
+    ],
+  },
+  {
+    id: 'c5-m7-rock-song',
+    number: 7,
+    kind: 'rhythm-strum',
+    xp: 60,
+    title: 'Rock Riffi: Mi5 → Sol5 → La5 → Mi5',
+    subtitle: 'Canlı rock ritmiyle çal!',
+    instruction:
+      'Artık gerçek bir rock yürüyüşü çalıyorsun! Başlat’a basıp aşağı vuruşlarla ritmi takip et.',
+    friendlyTip:
+      'Üst menüden Elektro Gitarı seçili tutarsan tonun çok daha enerjik duyulur.',
+    chordId: 'E5',
+    strumArrows: ['↓', '↓', '↓', '↓'],
+    songSequence: [
+      { id: 'E5', solfege: 'Mi5', letter: 'E5' },
+      { id: 'G5', solfege: 'Sol5', letter: 'G5' },
+      { id: 'A5', solfege: 'La5', letter: 'A5' },
+      { id: 'E5', solfege: 'Mi5', letter: 'E5' },
+    ],
+  },
+  {
+    id: 'c5-m8-quiz',
+    number: 8,
+    kind: 'chord-quiz',
+    xp: 65,
+    title: 'Bölüm 5 Finali: Rock & Bare Testi!',
+    subtitle: 'Yeni güçlü akorlarını tanı',
+    instruction:
+      '3D gitarda gösterilen ve çalınan rock/bare akorunu tahmin et ve Bölüm 5’i tamamla!',
+    friendlyTip:
+      'Power chord’lar daha sert ve sade, bare majör/minör akorlar daha dolgun duyulur.',
+    quizChords: [
+      { id: 'E5', solfege: 'Mi5', letter: 'E5' },
+      { id: 'A5', solfege: 'La5', letter: 'A5' },
+      { id: 'G5', solfege: 'Sol5', letter: 'G5' },
+      { id: 'F', solfege: 'Fa', letter: 'F' },
+      { id: 'Bm', solfege: 'Sim', letter: 'Bm' },
+    ],
+  },
+];
+
 export function getChapterMissions(chapterNumber: number): JourneyMission[] {
   if (chapterNumber === 2) return CHAPTER_2_MISSIONS;
   if (chapterNumber === 3) return CHAPTER_3_MISSIONS;
   if (chapterNumber === 4) return CHAPTER_4_MISSIONS;
+  if (chapterNumber === 5) return CHAPTER_5_MISSIONS;
   return CHAPTER_1_MISSIONS;
 }
 
