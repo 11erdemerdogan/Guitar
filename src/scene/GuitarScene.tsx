@@ -99,7 +99,7 @@ function CameraRig({ target, position, resetNonce }: CameraRigProps) {
   );
 }
 
-function StageSpotlight() {
+function StageSpotlight({ isLight }: { isLight: boolean }) {
   const target = useMemo(() => {
     const obj = new THREE.Object3D();
     obj.position.set(0.2, -0.05, 0);
@@ -112,8 +112,8 @@ function StageSpotlight() {
       <spotLight
         position={[-6.2, 6.4, 5.4]}
         target={target}
-        intensity={48}
-        color="#ffe6c0"
+        intensity={isLight ? 42 : 50}
+        color={isLight ? '#f4fff8' : '#d6ffe6'}
         angle={0.46}
         penumbra={0.86}
         distance={26}
@@ -134,6 +134,8 @@ interface GuitarSceneProps {
 }
 
 export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarSceneProps) {
+  const theme = useStudioStore((s) => s.theme);
+  const isLight = theme === 'light';
   const instrumentId = useStudioStore((s) => s.instrumentId);
   const mode = useStudioStore((s) => s.mode);
   const explodeAmount = useStudioStore((s) => s.explodeAmount);
@@ -172,7 +174,7 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
           stringIndex: p.stringIndex,
           fret: p.fret,
           isRoot: p.isRoot,
-          color: p.isRoot ? '#d4a359' : '#38bdf8',
+          color: p.isRoot ? '#00e653' : '#00d9ff',
         }),
       );
     }
@@ -191,7 +193,7 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
               stringIndex,
               fret,
               isRoot: fret === 0 ? false : finger === 1,
-              color: fret === 0 ? '#10b981' : '#d4a359',
+              color: fret === 0 ? '#ff2a3c' : '#00e653',
               label: fret === 0 ? '0' : finger ? String(finger) : '',
             } as ActiveMarker;
           })
@@ -201,6 +203,9 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
     return highlightMarkers;
   }, [mode, instrument, activeChordId, activeScale, highlightMarkers]);
 
+  const bgHex = isLight ? '#e8f0eb' : '#050a08';
+  const floorHex = isLight ? '#d8e3dc' : '#030604';
+
   return (
     <div className="relative h-full w-full">
       <Canvas
@@ -209,24 +214,38 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
         gl={{
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.9,
+          toneMappingExposure: isLight ? 0.96 : 0.88,
         }}
         camera={{ position: DEFAULT_CAMERA, fov: 42, near: 0.1, far: 100 }}
         onPointerMissed={() => {
           if (mode === 'explore') setSelectedPartId(null);
         }}
       >
-        <color attach="background" args={['#080a10']} />
-        <fogExp2 attach="fog" args={['#080a10', 0.022]} />
+        <color attach="background" args={[bgHex]} />
+        <fogExp2 attach="fog" args={[bgHex, isLight ? 0.014 : 0.036]} />
 
-        {/* Subtle ambient + cool fill so the upper-left stage spotlight drives the mood */}
-        <ambientLight intensity={0.22} />
-        <StageSpotlight />
-        <VolumetricHaze />
-        <directionalLight position={[6, -1.5, 4.5]} intensity={0.42} color="#9bc4f0" />
-        <pointLight position={[-1.8, 1.4, 3.8]} intensity={0.55} color="#ffd49a" />
+        {/* Logo-matched studio lighting: neon mint key, electric cyan fill, subtle retro-red rim */}
+        <ambientLight intensity={isLight ? 0.58 : 0.24} />
+        <StageSpotlight isLight={isLight} />
+        <VolumetricHaze lightMode={isLight} />
+        <directionalLight
+          position={[6, -1.5, 4.5]}
+          intensity={isLight ? 0.55 : 0.58}
+          color={isLight ? '#bae6fd' : '#00d9ff'}
+        />
+        <pointLight
+          position={[-2.6, 1.8, -2.8]}
+          intensity={isLight ? 0.25 : 0.95}
+          color="#ff2a3c"
+          distance={14}
+        />
+        <pointLight
+          position={[-1.8, 1.4, 3.8]}
+          intensity={isLight ? 0.4 : 0.52}
+          color={isLight ? '#dcfce7' : '#86f5b0'}
+        />
 
-        <Environment preset="studio" environmentIntensity={0.38} />
+        <Environment preset="studio" environmentIntensity={isLight ? 0.62 : 0.36} />
 
         <group position={[0, -0.05, 0]}>
           {instrument.bodyStyle === 'piano' ? (
@@ -340,11 +359,11 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
             resolution={256}
             blur={[0, 0]}
             mixBlur={0}
-            mixStrength={1.08}
-            mirror={0.58}
-            roughness={0.42}
-            metalness={0.42}
-            color="#0a0d14"
+            mixStrength={isLight ? 0.55 : 0.72}
+            mirror={isLight ? 0.32 : 0.42}
+            roughness={isLight ? 0.58 : 0.52}
+            metalness={isLight ? 0.14 : 0.22}
+            color={floorHex}
             depthScale={0.9}
             minDepthThreshold={0.4}
             maxDepthThreshold={1.35}
@@ -354,18 +373,18 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
         {/* Vintage tube amp & effects pedalboard for guitars and lutes */}
         {instrument.family === 'string' && <StageProps />}
 
-        {/* Animated light caustics shimmering beneath the guitar */}
-        <StageCaustics />
+        {/* Animated neon green/cyan/red light caustics shimmering beneath the instrument */}
+        {!isLight && <StageCaustics />}
 
         {/* Smooth ambient occlusion contact shadow beneath the guitar (baked once for speed) */}
         <ContactShadows
           position={[0.35, -1.29, 0]}
           frames={1}
-          opacity={0.62}
+          opacity={isLight ? 0.38 : 0.62}
           scale={14}
           blur={2.8}
           far={4.2}
-          color="#020305"
+          color={isLight ? '#1e3028' : '#020503'}
         />
 
         <CameraRig

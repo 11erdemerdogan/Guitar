@@ -21,9 +21,9 @@ function createGlowTexture(): THREE.CanvasTexture {
 }
 
 const PEDALS = [
-  { name: 'overdrive', x: -0.58, body: '#14532d', led: '#22ff66', knob: '#d1fae5' },
-  { name: 'delay', x: 0, body: '#1e3a8a', led: '#38e8ff', knob: '#dbeafe' },
-  { name: 'reverb', x: 0.58, body: '#4c1d95', led: '#ff4fd8', knob: '#f3e8ff' },
+  { name: 'overdrive', x: -0.58, body: '#0d3b20', led: '#00f55e', knob: '#d1fae5' },
+  { name: 'delay', x: 0, body: '#0b2f45', led: '#00d9ff', knob: '#e0f2fe' },
+  { name: 'reverb', x: 0.58, body: '#451219', led: '#ff2a3c', knob: '#ffe4e6' },
 ];
 
 /**

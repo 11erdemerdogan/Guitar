@@ -126,29 +126,39 @@ function BeamCone({ from, to, radiusTop, radiusBottom, color, opacity }: BeamCon
 }
 
 /**
- * Volumetric stage haze shafts catching the upper-left warm spotlight
- * and subtle cool concert backlight.
+ * Volumetric stage haze shafts echoing the SYNTARA logo palette:
+ * neon green key beam, electric cyan counter-beam, and subtle retro red back accent.
  */
-export function VolumetricHaze() {
+export function VolumetricHaze({ lightMode = false }: { lightMode?: boolean }) {
+  const scale = lightMode ? 0.25 : 1;
   return (
     <group>
-      {/* Main warm stage spotlight beam from upper-left onto the guitar */}
+      {/* Main neon-mint stage spotlight beam from upper-left */}
       <BeamCone
         from={[-6.2, 6.4, 4.4]}
         to={[0.4, -1.25, -0.4]}
         radiusTop={0.28}
         radiusBottom={3.65}
-        color="#ffdfb0"
-        opacity={0.2}
+        color="#34f57f"
+        opacity={0.145 * scale}
       />
-      {/* Subtle cool atmospheric counter-beam from upper-right */}
+      {/* Electric cyan counter-beam from upper-right */}
       <BeamCone
         from={[6.6, 6.0, -2.5]}
         to={[-0.2, -1.25, 0.2]}
         radiusTop={0.35}
         radiusBottom={3.9}
-        color="#60a5fa"
-        opacity={0.095}
+        color="#00d9ff"
+        opacity={0.115 * scale}
+      />
+      {/* Subtle retro-red glitch accent haze from behind */}
+      <BeamCone
+        from={[-2.4, 5.2, -5.2]}
+        to={[0.8, -1.25, 0.6]}
+        radiusTop={0.3}
+        radiusBottom={3.2}
+        color="#ff2a3c"
+        opacity={0.06 * scale}
       />
     </group>
   );

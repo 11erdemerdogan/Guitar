@@ -39,7 +39,7 @@ interface FresnelRimMaterialProps {
  * silhouettes cleanly from dark concert backgrounds.
  */
 export function FresnelRimMaterial({
-  color = '#7dd3fc',
+  color = '#14f08c',
   power = 2.8,
   intensity = 0.85,
 }: FresnelRimMaterialProps) {

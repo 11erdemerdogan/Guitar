@@ -36,8 +36,8 @@ export function TopBar() {
       {/* Mobile Row 1 / Desktop Left: Brand + Instruments (+ mobile utilities) */}
       <div className="pointer-events-auto flex w-full items-center justify-between gap-1.5 md:w-auto md:justify-start md:gap-2">
         <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
-          <div className="studio-panel flex shrink-0 items-center gap-2 rounded-xl px-1.5 py-1 md:gap-2.5 md:rounded-2xl md:px-2.5 md:py-1.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-emerald-400/50 md:h-9 md:w-9">
+          <div className="studio-panel relative flex shrink-0 items-center gap-2 overflow-hidden rounded-xl px-1.5 py-1 md:gap-2.5 md:rounded-2xl md:px-2.5 md:py-1.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-[#00e653]/70 shadow-[0_0_12px_rgba(0,230,83,0.35)] md:h-9 md:w-9">
               <img
                 src="./syntara-logo.png"
                 alt="SYNTARA"
@@ -45,9 +45,10 @@ export function TopBar() {
               />
             </span>
             <div className="hidden leading-tight lg:block">
-              <h1 className="text-sm font-bold tracking-wide text-white">{t.appTitle}</h1>
+              <h1 className="text-sm font-bold tracking-wider text-white">{t.appTitle}</h1>
               <p className="hidden text-[11px] text-slate-400 xl:block">{t.appSubtitle}</p>
             </div>
+            <span className="syntara-accent-line pointer-events-none absolute inset-x-0 bottom-0 h-[2px] opacity-90" />
           </div>
 
           <nav

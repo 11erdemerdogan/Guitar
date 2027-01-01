@@ -50,12 +50,13 @@ const FRAGMENT_SHADER = /* glsl */ `
     float g = causticPattern(p, uTime + 0.12);
     float b = causticPattern(p - vec2(0.035, 0.02), uTime + 0.24);
 
-    vec3 warmGold = vec3(1.0, 0.78, 0.42);
-    vec3 coolHint = vec3(0.42, 0.76, 1.0);
-    vec3 col = mix(coolHint, warmGold, 0.72) * vec3(r, g * 0.95 + r * 0.08, b * 0.85);
+    vec3 neonGreen = vec3(0.0, 0.94, 0.36);
+    vec3 electricCyan = vec3(0.0, 0.85, 1.0);
+    vec3 glitchRed = vec3(1.0, 0.16, 0.24);
+    vec3 col = glitchRed * (r * 0.42) + neonGreen * (g * 0.95) + electricCyan * (b * 0.88);
 
-    float alpha = falloff * (0.28 + 0.55 * max(r, g));
-    gl_FragColor = vec4(col * falloff * 0.62, alpha * 0.55);
+    float alpha = falloff * (0.24 + 0.58 * max(g, b));
+    gl_FragColor = vec4(col * falloff * 0.58, alpha * 0.52);
   }
 `;
 

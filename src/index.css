@@ -3,25 +3,35 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Remap legacy amber accents cleanly to the SYNTARA neon-green emblem palette */
+  --color-amber-50: #ecfdf3;
+  --color-amber-100: #d1fae1;
+  --color-amber-200: #86f5b0;
+  --color-amber-300: #3bf080;
+  --color-amber-400: #14e864;
+  --color-amber-500: #00d952;
+  --color-amber-600: #00b343;
+  --color-amber-700: #008a34;
 }
 
-/* ── SYNTARA Design Tokens (4px/8px grid, typography, motion, themes) ── */
+/* ── SYNTARA Design Tokens (logo-matched neon green, cyan & retro red) ── */
 :root,
 [data-theme="dark"] {
-  --accent-primary: #f59e0b;
-  --accent-primary-soft: #d4a359;
-  --accent-secondary: #22c55e;
-  --accent-tertiary: #38bdf8;
+  --accent-primary: #00e653;
+  --accent-primary-soft: #22f572;
+  --accent-secondary: #00d9ff;
+  --accent-tertiary: #ff2a3c;
 
-  --surface-base: #0c0f16;
-  --surface-panel: rgba(16, 20, 30, 0.84);
-  --surface-elevated: rgba(255, 255, 255, 0.06);
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --shadow-panel: 0 20px 50px rgba(0, 0, 0, 0.42);
+  --surface-base: #050a08;
+  --surface-panel: rgba(8, 15, 12, 0.86);
+  --surface-elevated: rgba(0, 230, 83, 0.06);
+  --border-subtle: rgba(0, 230, 83, 0.14);
+  --shadow-panel: 0 20px 50px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(0, 217, 255, 0.04);
 
-  --text-primary: #f1f5f9;
+  --text-primary: #f0fdf4;
   --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-muted: #8fa399;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -38,23 +48,28 @@
   --duration-fast: 140ms;
   --duration-base: 220ms;
 
-  --skeleton-base: rgba(255, 255, 255, 0.06);
-  --skeleton-highlight: rgba(255, 255, 255, 0.14);
+  --skeleton-base: rgba(0, 230, 83, 0.06);
+  --skeleton-highlight: rgba(0, 217, 255, 0.16);
 }
 
 [data-theme="light"] {
-  --surface-base: #f4f1ea;
-  --surface-panel: rgba(255, 253, 249, 0.9);
-  --surface-elevated: rgba(15, 23, 42, 0.055);
-  --border-subtle: rgba(15, 23, 42, 0.12);
-  --shadow-panel: 0 18px 42px rgba(15, 23, 42, 0.14);
+  --accent-primary: #00a843;
+  --accent-primary-soft: #00c853;
+  --accent-secondary: #0284c7;
+  --accent-tertiary: #dc2626;
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
+  --surface-base: #f2f7f4;
+  --surface-panel: rgba(255, 255, 255, 0.9);
+  --surface-elevated: rgba(5, 15, 10, 0.055);
+  --border-subtle: rgba(5, 15, 10, 0.12);
+  --shadow-panel: 0 18px 42px rgba(5, 15, 10, 0.14);
 
-  --skeleton-base: rgba(15, 23, 42, 0.06);
-  --skeleton-highlight: rgba(15, 23, 42, 0.12);
+  --text-primary: #07110d;
+  --text-secondary: #263b32;
+  --text-muted: #52695f;
+
+  --skeleton-base: rgba(5, 15, 10, 0.06);
+  --skeleton-highlight: rgba(0, 168, 67, 0.14);
 }
 
 @layer base {
@@ -150,11 +165,11 @@ aside.studio-panel {
 }
 [data-theme="light"] .studio-panel .text-amber-200,
 [data-theme="light"] .studio-panel .text-amber-300 {
-  color: #b45309;
+  color: #047837;
 }
 [data-theme="light"] .studio-panel .text-emerald-200,
 [data-theme="light"] .studio-panel .text-emerald-300 {
-  color: #047857;
+  color: #047837;
 }
 [data-theme="light"] .studio-panel .text-sky-100,
 [data-theme="light"] .studio-panel .text-sky-200,
@@ -168,22 +183,32 @@ aside.studio-panel {
 [data-theme="light"] .studio-panel .bg-white\/\[0\.07\],
 [data-theme="light"] .studio-panel .bg-white\/\[0\.08\],
 [data-theme="light"] .studio-panel .bg-white\/10 {
-  background-color: rgba(15, 23, 42, 0.055);
+  background-color: rgba(5, 15, 10, 0.055);
 }
 [data-theme="light"] .studio-panel .bg-white\/15 {
-  background-color: rgba(217, 119, 6, 0.14);
+  background-color: rgba(0, 168, 67, 0.14);
 }
 [data-theme="light"] .studio-panel .ring-white\/10,
 [data-theme="light"] .studio-panel .ring-white\/\[0\.08\],
 [data-theme="light"] .studio-panel .ring-white\/\[0\.06\] {
-  --tw-ring-color: rgba(15, 23, 42, 0.12);
+  --tw-ring-color: rgba(5, 15, 10, 0.12);
 }
 [data-theme="light"] .studio-panel button:hover {
   filter: brightness(0.97);
 }
 [data-theme="light"] .studio-panel .bg-amber-500,
 [data-theme="light"] .studio-panel .bg-emerald-500 {
-  color: #0f172a;
+  color: #05110b;
+}
+
+/* Signature SYNTARA neon green → cyan → retro red hairline accent */
+.syntara-accent-line {
+  background: linear-gradient(
+    90deg,
+    #00e653 0%,
+    #00d9ff 52%,
+    #ff2a3c 100%
+  );
 }
 
 @media (max-width: 767px) {
@@ -236,7 +261,7 @@ aside.studio-panel {
   border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 163, 89, 0.55);
+  background: rgba(0, 230, 83, 0.5);
 }
 
 input[type="range"].studio-slider {
@@ -256,7 +281,7 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   background: var(--accent-primary-soft);
   border: 2px solid var(--surface-base);
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(212, 163, 89, 0.55);
+  box-shadow: 0 0 12px rgba(0, 230, 83, 0.55);
 }
 input[type="range"].studio-slider::-moz-range-thumb {
   width: 16px;
