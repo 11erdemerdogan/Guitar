@@ -28,6 +28,9 @@ const LessonsPanel = lazy(() =>
 const QuizPanel = lazy(() =>
   import('./components/QuizPanel').then((m) => ({ default: m.QuizPanel })),
 );
+const StudyTools = lazy(() =>
+  import('./components/StudyTools').then((m) => ({ default: m.StudyTools })),
+);
 
 export function App() {
   const instrumentId = useStudioStore((s) => s.instrumentId);
@@ -42,8 +45,9 @@ export function App() {
   const triggerCameraReset = useStudioStore((s) => s.triggerCameraReset);
 
   const [mobilePanelOpen, setMobilePanelOpen] = useState(true);
+  const [focusMode, setFocusMode] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [modalTab, setModalTab] = useState<'progress' | 'help'>('progress');
+  const [modalTab, setModalTab] = useState<'study' | 'progress' | 'help'>('study');
   const [engagement, setEngagement] = useState(() => loadEngagement());
   const [stageLoading, setStageLoading] = useState(true);
   const [quizHighlightPartId, setQuizHighlightPartId] = useState<string | null>(null);
@@ -139,6 +143,10 @@ export function App() {
               : 'Sound enabled',
           'info',
         );
+      } else if (e.key === 'f' || e.key === 'F') {
+        setFocusMode((v) => !v);
+        haptic(8);
+        playUiClick();
       } else if (e.key === 'r' || e.key === 'R') {
         triggerCameraReset();
         haptic(8);
@@ -272,8 +280,8 @@ export function App() {
         </ErrorBoundary>
       </div>
 
-      {/* Top navigation HUD */}
-      <TopBar />
+      {/* Top navigation HUD (hidden in distraction-free focus mode) */}
+      {!focusMode && <TopBar />}
 
       {/* Mobile collapsible bottom sheet / Desktop left floating learning panel */}
       <main
@@ -358,12 +366,29 @@ export function App() {
       <Modal
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
-        title={language === 'tr' ? 'SYNTARA — İlerleme & Yardım' : 'SYNTARA — Progress & Help'}
+        title={language === 'tr' ? 'SYNTARA — Çalışma & Yardım' : 'SYNTARA — Study & Help'}
       >
         <div
           role="tablist"
-          className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-white/[0.05] p-1"
+          className="mb-3 grid grid-cols-3 gap-1 rounded-xl bg-white/[0.05] p-1"
         >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={modalTab === 'study'}
+            onClick={() => {
+              haptic(6);
+              playUiClick();
+              setModalTab('study');
+            }}
+            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              modalTab === 'study'
+                ? 'bg-amber-500 text-slate-950'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            {language === 'tr' ? 'Çalışma' : 'Study'}
+          </button>
           <button
             type="button"
             role="tab"
@@ -379,7 +404,7 @@ export function App() {
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            {language === 'tr' ? 'Seri & Rozetler' : 'Streak & Badges'}
+            {language === 'tr' ? 'Rozetler' : 'Badges'}
           </button>
           <button
             type="button"
@@ -396,11 +421,29 @@ export function App() {
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            {language === 'tr' ? 'Kısayollar & Yardım' : 'Shortcuts & Help'}
+            {language === 'tr' ? 'Yardım' : 'Help'}
           </button>
         </div>
 
-        {modalTab === 'progress' ? (
+        {modalTab === 'study' ? (
+          <Suspense
+            fallback={
+              <div className="flex flex-col gap-2">
+                <div className="studio-skeleton h-9 w-full" />
+                <div className="studio-skeleton h-32 w-full" />
+              </div>
+            }
+          >
+            <StudyTools
+              language={language}
+              focusMode={focusMode}
+              onToggleFocusMode={() => {
+                setFocusMode((v) => !v);
+                setHelpOpen(false);
+              }}
+            />
+          </Suspense>
+        ) : modalTab === 'progress' ? (
           <div className="scroll-reveal flex flex-col gap-3">
             <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] p-3 ring-1 ring-white/[0.08]">
               <ProgressRing
