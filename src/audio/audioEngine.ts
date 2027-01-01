@@ -98,6 +98,22 @@ class HybridAudioEngine {
     }
   }
 
+  private getKarplusOptions(instrument: InstrumentDefinition) {
+    if (instrument.id === 'saz') {
+      return { pickPosition: 0.18, courseDetuneCents: 4.8, sympatheticOctaveGain: 0.14 };
+    }
+    if (instrument.id === 'oud') {
+      return { pickPosition: 0.26, courseDetuneCents: 3.4, sympatheticOctaveGain: 0 };
+    }
+    if (instrument.id === 'classical') {
+      return { pickPosition: 0.27, courseDetuneCents: 0, sympatheticOctaveGain: 0 };
+    }
+    if (instrument.id === 'acoustic') {
+      return { pickPosition: 0.22, courseDetuneCents: 0, sympatheticOctaveGain: 0 };
+    }
+    return { pickPosition: 0.2, courseDetuneCents: 0, sympatheticOctaveGain: 0 };
+  }
+
   private playSynthesizedVoice(
     ctx: AudioContext,
     instrument: InstrumentDefinition,
@@ -115,130 +131,221 @@ class HybridAudioEngine {
     out.connect(chain.input);
 
     if (mode === 'piano') {
-      // Rich harmonic piano: fundamental + 2nd + 3rd + subtle detuned unison + hammer click
-      const ratios = [1, 1.0012, 2, 3];
-      const weights = [0.62, 0.36, 0.28, 0.14];
-      const types: OscillatorType[] = ['triangle', 'sine', 'sine', 'sine'];
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(Math.min(6200, freq * 8), now);
-      lp.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 2.2), now + durationSec * 0.75);
-      lp.connect(out);
+      // Real piano string inharmonicity: f_n = n * f * sqrt(1 + B * n^2)
+      const B = freq < 200 ? 0.00018 : 0.00038;
+      const partials = [
+        { n: 1, amp: 0.56, detune: -0.9, decayMul: 1.0 },
+        { n: 1, amp: 0.42, detune: 0.9, decayMul: 0.96 },
+        { n: 2, amp: 0.28, detune: 0.4, decayMul: 0.72 },
+        { n: 3, amp: 0.16, detune: -0.3, decayMul: 0.52 },
+        { n: 4, amp: 0.09, detune: 0, decayMul: 0.36 },
+        { n: 5, amp: 0.05, detune: 0, decayMul: 0.26 },
+        { n: 6, amp: 0.028, detune: 0, decayMul: 0.2 },
+      ];
 
-      ratios.forEach((ratio, i) => {
+      const bodyLP = ctx.createBiquadFilter();
+      bodyLP.type = 'lowpass';
+      bodyLP.frequency.setValueAtTime(Math.min(7200, freq * (4.5 + velocity * 5)), now);
+      bodyLP.frequency.exponentialRampToValueAtTime(
+        Math.max(380, freq * 2.1),
+        now + durationSec * 0.65,
+      );
+      bodyLP.Q.setValueAtTime(0.7, now);
+      bodyLP.connect(out);
+
+      // Soft felt hammer strike transient (18ms)
+      const hLen = Math.floor(ctx.sampleRate * 0.028);
+      const hBuf = ctx.createBuffer(1, hLen, ctx.sampleRate);
+      const hd = hBuf.getChannelData(0);
+      for (let i = 0; i < hLen; i++) {
+        hd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.005));
+      }
+      const hammer = ctx.createBufferSource();
+      hammer.buffer = hBuf;
+      const hFilter = ctx.createBiquadFilter();
+      hFilter.type = 'bandpass';
+      hFilter.frequency.setValueAtTime(Math.min(2600, 420 + freq * 2.2), now);
+      hFilter.Q.setValueAtTime(1.1, now);
+      const hGain = ctx.createGain();
+      hGain.gain.setValueAtTime(velocity * 0.22, now);
+      hammer.connect(hFilter);
+      hFilter.connect(hGain);
+      hGain.connect(out);
+      hammer.start(now);
+
+      // Natural frequency-dependent sustain
+      const baseDecay = Math.max(1.2, Math.min(3.8, durationSec * (260 / Math.max(120, freq)) * 0.85));
+
+      for (const p of partials) {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
-        osc.type = types[i];
-        osc.frequency.setValueAtTime(freq * ratio, now);
-        g.gain.setValueAtTime(velocity * weights[i], now);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + durationSec / (1 + i * 0.45));
+        const stretched = p.n * freq * Math.sqrt(1 + B * p.n * p.n);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(stretched, now);
+        osc.detune.setValueAtTime(p.detune, now);
+        const pd = baseDecay * p.decayMul;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(velocity * p.amp * 0.65, now + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + pd);
         osc.connect(g);
-        g.connect(lp);
+        g.connect(bodyLP);
         osc.start(now);
-        osc.stop(now + durationSec + 0.05);
-      });
+        osc.stop(now + pd + 0.06);
+      }
 
-      out.gain.setValueAtTime(0.001, now);
-      out.gain.linearRampToValueAtTime(0.85, now + 0.006);
-      out.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+      out.gain.setValueAtTime(0.88, now);
       return true;
     }
 
     if (mode === 'ney') {
-      // Breathy Turkish ney: warm flute sine + soft 2nd harmonic + gentle vibrato + bandpassed breath noise
+      // Expressive Turkish ney: gentle pitch scoop + delayed human vibrato + airy breath chiff
       const vib = ctx.createOscillator();
-      const vibGain = ctx.createGain();
-      vib.frequency.setValueAtTime(4.8, now);
-      vibGain.gain.setValueAtTime(freq * 0.0085, now);
-      vib.connect(vibGain);
+      const vibDepth = ctx.createGain();
+      vib.frequency.setValueAtTime(4.9, now);
+      // Human vibrato enters smoothly AFTER attack (never robotic from t=0!)
+      vibDepth.gain.setValueAtTime(0, now);
+      vibDepth.gain.linearRampToValueAtTime(0, now + 0.18);
+      vibDepth.gain.linearRampToValueAtTime(freq * 0.0075, now + 0.58);
+      vib.connect(vibDepth);
 
-      const osc1 = ctx.createOscillator();
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, now);
-      vibGain.connect(osc1.frequency);
+      const core = ctx.createOscillator();
+      core.type = 'sine';
+      // Soft upward lip-breath scoop on attack
+      core.frequency.setValueAtTime(freq * 0.986, now);
+      core.frequency.exponentialRampToValueAtTime(freq, now + 0.12);
+      vibDepth.connect(core.frequency);
 
-      const osc2 = ctx.createOscillator();
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(freq * 2, now);
-      const o2g = ctx.createGain();
-      o2g.gain.setValueAtTime(0.11, now);
+      const h2 = ctx.createOscillator();
+      h2.type = 'sine';
+      h2.frequency.setValueAtTime(freq * 2 * 0.99, now);
+      h2.frequency.exponentialRampToValueAtTime(freq * 2, now + 0.12);
+      const h2g = ctx.createGain();
+      h2g.gain.setValueAtTime(0.14, now);
 
-      // Soft breath turbulence noise
-      const nLen = Math.floor(ctx.sampleRate * Math.min(2.2, durationSec));
+      const h3 = ctx.createOscillator();
+      h3.type = 'sine';
+      h3.frequency.setValueAtTime(freq * 3, now);
+      const h3g = ctx.createGain();
+      h3g.gain.setValueAtTime(0.035, now);
+
+      // Warm filtered pink-ish breath air stream (louder on initial chiff, softer during sustain)
+      const nLen = Math.floor(ctx.sampleRate * durationSec);
       const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
       const nd = nBuf.getChannelData(0);
-      for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+      let b0 = 0;
+      let b1 = 0;
+      for (let i = 0; i < nLen; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.97 * b0 + w * 0.04;
+        b1 = 0.85 * b1 + w * 0.12;
+        nd[i] = (b0 + b1 + w * 0.08) * 1.4;
+      }
       const noise = ctx.createBufferSource();
       noise.buffer = nBuf;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(freq * 1.4, now);
-      bp.Q.setValueAtTime(3.2, now);
-      const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0.18, now);
+      bp.frequency.setValueAtTime(freq * 1.65, now);
+      bp.Q.setValueAtTime(2.6, now);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.001, now);
+      nGain.gain.linearRampToValueAtTime(0.28 * velocity, now + 0.06);
+      nGain.gain.exponentialRampToValueAtTime(0.09 * velocity, now + 0.28);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
 
-      osc1.connect(out);
-      osc2.connect(o2g);
-      o2g.connect(out);
+      core.connect(out);
+      h2.connect(h2g);
+      h2g.connect(out);
+      h3.connect(h3g);
+      h3g.connect(out);
       noise.connect(bp);
-      bp.connect(ng);
-      ng.connect(out);
+      bp.connect(nGain);
+      nGain.connect(out);
 
       out.gain.setValueAtTime(0.001, now);
-      out.gain.linearRampToValueAtTime(velocity * 0.72, now + instrument.audio.attack);
-      out.gain.setValueAtTime(velocity * 0.65, now + Math.max(instrument.audio.attack + 0.05, durationSec * 0.6));
-      out.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      out.gain.linearRampToValueAtTime(velocity * 0.62, now + 0.14);
+      out.gain.setValueAtTime(velocity * 0.56, now + Math.max(0.2, durationSec * 0.58));
+      out.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
 
       vib.start(now);
-      osc1.start(now);
-      osc2.start(now);
+      core.start(now);
+      h2.start(now);
+      h3.start(now);
       noise.start(now);
-      vib.stop(now + durationSec + 0.05);
-      osc1.stop(now + durationSec + 0.05);
-      osc2.stop(now + durationSec + 0.05);
-      noise.stop(now + durationSec + 0.05);
+      const stopAt = now + durationSec + 0.05;
+      vib.stop(stopAt);
+      core.stop(stopAt);
+      h2.stop(stopAt);
+      h3.stop(stopAt);
+      noise.stop(stopAt);
       return true;
     }
 
-    // Clarinet: warm odd-harmonic square/triangle reed filtered through wood body resonance + vibrato
+    // Clarinet: warm rounded odd-harmonic additive synthesis (zero harsh square wave!)
     const vib = ctx.createOscillator();
-    const vibGain = ctx.createGain();
-    vib.frequency.setValueAtTime(5.4, now);
-    vibGain.gain.setValueAtTime(freq * 0.006, now);
-    vib.connect(vibGain);
+    const vibDepth = ctx.createGain();
+    vib.frequency.setValueAtTime(5.2, now);
+    vibDepth.gain.setValueAtTime(0, now);
+    vibDepth.gain.linearRampToValueAtTime(0, now + 0.16);
+    vibDepth.gain.linearRampToValueAtTime(freq * 0.0055, now + 0.45);
+    vib.connect(vibDepth);
 
-    const osc = ctx.createOscillator();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(freq, now);
-    vibGain.connect(osc.frequency);
+    const toneFilter = ctx.createBiquadFilter();
+    toneFilter.type = 'lowpass';
+    toneFilter.frequency.setValueAtTime(Math.min(3100, freq * 4.2), now);
+    toneFilter.frequency.exponentialRampToValueAtTime(Math.min(2400, freq * 2.9), now + durationSec);
+    toneFilter.Q.setValueAtTime(0.9, now);
+    toneFilter.connect(out);
 
-    const sub = ctx.createOscillator();
-    sub.type = 'triangle';
-    sub.frequency.setValueAtTime(freq, now);
-    const subG = ctx.createGain();
-    subG.gain.setValueAtTime(0.35, now);
+    const harmonics = [
+      { n: 1, amp: 0.62 },
+      { n: 2, amp: 0.09 }, // subtle warm wooden body coloration
+      { n: 3, amp: 0.29 },
+      { n: 5, amp: 0.13 },
+      { n: 7, amp: 0.055 },
+      { n: 9, amp: 0.022 },
+    ];
 
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(Math.min(2800, freq * 3.4), now);
-    lp.Q.setValueAtTime(1.4, now);
+    harmonics.forEach((h) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * h.n * 0.993, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * h.n, now + 0.06);
+      if (h.n === 1) vibDepth.connect(osc.frequency);
+      g.gain.setValueAtTime(velocity * h.amp * 0.72, now);
+      osc.connect(g);
+      g.connect(toneFilter);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.05);
+    });
 
-    osc.connect(lp);
-    sub.connect(subG);
-    subG.connect(lp);
-    lp.connect(out);
+    // Subtle soft reed chiff on attack (35ms)
+    const rLen = Math.floor(ctx.sampleRate * 0.045);
+    const rBuf = ctx.createBuffer(1, rLen, ctx.sampleRate);
+    const rd = rBuf.getChannelData(0);
+    for (let i = 0; i < rLen; i++) {
+      rd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
+    }
+    const reed = ctx.createBufferSource();
+    reed.buffer = rBuf;
+    const rbp = ctx.createBiquadFilter();
+    rbp.type = 'bandpass';
+    rbp.frequency.setValueAtTime(Math.min(2800, freq * 2.5), now);
+    rbp.Q.setValueAtTime(1.8, now);
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(velocity * 0.12, now);
+    reed.connect(rbp);
+    rbp.connect(rg);
+    rg.connect(out);
+    reed.start(now);
 
     out.gain.setValueAtTime(0.001, now);
-    out.gain.linearRampToValueAtTime(velocity * 0.42, now + instrument.audio.attack);
-    out.gain.setValueAtTime(velocity * 0.36, now + Math.max(instrument.audio.attack + 0.05, durationSec * 0.65));
-    out.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+    out.gain.linearRampToValueAtTime(velocity * 0.68, now + 0.075);
+    out.gain.setValueAtTime(velocity * 0.58, now + Math.max(0.12, durationSec * 0.62));
+    out.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
 
     vib.start(now);
-    osc.start(now);
-    sub.start(now);
     vib.stop(now + durationSec + 0.05);
-    osc.stop(now + durationSec + 0.05);
-    sub.stop(now + durationSec + 0.05);
     return true;
   }
 
@@ -290,6 +397,7 @@ class HybridAudioEngine {
       instrument.audio.decay,
       instrument.audio.damping,
       velocity,
+      this.getKarplusOptions(instrument),
     );
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -328,6 +436,7 @@ class HybridAudioEngine {
       durationSec,
       instrument.audio.damping,
       velocity,
+      this.getKarplusOptions(instrument),
     );
     const source = ctx.createBufferSource();
     source.buffer = buffer;
