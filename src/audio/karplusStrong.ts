@@ -5,6 +5,17 @@
  * - Frequency-calibrated natural decay & DC blocker
  * - Optional double-course sympathetic detuned string (for authentic Saz & Oud chorus)
  */
+/**
+ * Step 10: Computes frequency-dependent loop damping (0.14..0.52) so bass
+ * strings sustain richly while high treble strings damp harsh harmonics faster.
+ */
+export function computeFrequencyDependentDamping(frequency: number, baseDamping: number): number {
+  const f = Math.max(32, frequency);
+  // Higher pitches increase loop-filter smoothing slightly to prevent metallic buzz
+  const pitchBoost = Math.max(0, Math.log2(f / 110)) * 0.045;
+  return Math.max(0.14, Math.min(0.52, 0.24 + baseDamping * 0.2 + pitchBoost));
+}
+
 function renderSingleString(
   output: Float32Array,
   sampleRate: number,
@@ -47,8 +58,8 @@ function renderSingleString(
   const perSampleDecay = Math.pow(0.001, 1 / (desiredT60 * sampleRate));
   const periodDecay = Math.min(0.9992, Math.pow(perSampleDecay, exactPeriod));
 
-  // Damping blend: lower value = warmer & mellower, higher = brighter/more metallic
-  const dampAlpha = Math.max(0.18, Math.min(0.49, 0.48 - damping * 0.28));
+  // Frequency-dependent loop damping (higher notes damp upper harmonics faster)
+  const dampAlpha = computeFrequencyDependentDamping(f, damping);
 
   let writeIdx = exciteLen;
   let prevFiltered = 0;

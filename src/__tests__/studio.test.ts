@@ -221,3 +221,23 @@ describe('Multi-Sample Library (Step 1)', () => {
   });
 });
 
+import { computeFrequencyDependentDamping } from '../audio/karplusStrong';
+import { NATURAL_NOISE_GAIN } from '../audio/naturalNoises';
+
+describe('Physical Modeling Fallback & Natural Noises (Steps 6 & 10)', () => {
+  it('increases loop damping smoothly for higher frequencies', () => {
+    const lowE = computeFrequencyDependentDamping(82.4, 0.48);
+    const a4 = computeFrequencyDependentDamping(440, 0.48);
+    const highE = computeFrequencyDependentDamping(1318, 0.48);
+    expect(a4).toBeGreaterThan(lowE);
+    expect(highE).toBeGreaterThan(a4);
+    expect(highE).toBeLessThanOrEqual(0.52);
+  });
+
+  it('keeps natural noise layer approximately -18 dB beneath the main note', () => {
+    const db = 20 * Math.log10(NATURAL_NOISE_GAIN);
+    expect(db).toBeGreaterThan(-19);
+    expect(db).toBeLessThan(-17);
+  });
+});
+
