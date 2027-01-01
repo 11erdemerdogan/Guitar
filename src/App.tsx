@@ -126,7 +126,7 @@ export function App() {
           target.isContentEditable);
       if (isEditable || e.metaKey || e.ctrlKey || e.altKey) return;
 
-      if (e.key === '?') {
+      if (e.key === '?' || e.key === 'p' || e.key === 'P') {
         setHelpOpen((o) => !o);
       } else if (e.key === 'Escape') {
         if (helpOpen) {

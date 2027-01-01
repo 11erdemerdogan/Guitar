@@ -18,6 +18,7 @@ import { StageClarinet, StageNey, StagePiano } from './StageKeyboardAndWinds';
 import { StringsLayer } from './StringsLayer';
 import { StageCaustics } from './StageCaustics';
 import { VolumetricHaze } from './VolumetricHaze';
+import { StageParticles } from './StageParticles';
 import { StageProps } from './StageProps';
 import { audioEngine } from '../audio/audioEngine';
 import { EffectComposer, Bloom, ToneMapping } from '@react-three/postprocessing';
@@ -70,8 +71,9 @@ function CameraRig({ target, position, resetNonce }: CameraRigProps) {
     }
   }, [resetNonce, isPortrait]);
 
-  useFrame((_, delta) => {
+  useFrame((_, rawDelta) => {
     if (!goalPos.current || !goalTarget.current || !controlsRef.current) return;
+    const delta = Math.min(rawDelta, 0.05);
     const t = 1 - Math.exp(-delta * 5);
     camera.position.lerp(goalPos.current, t);
     controlsRef.current.target.lerp(goalTarget.current, t);
@@ -228,6 +230,7 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
         <ambientLight intensity={isLight ? 0.58 : 0.24} />
         <StageSpotlight isLight={isLight} />
         <VolumetricHaze lightMode={isLight} />
+        <StageParticles lightMode={isLight} />
         <directionalLight
           position={[6, -1.5, 4.5]}
           intensity={isLight ? 0.55 : 0.58}
