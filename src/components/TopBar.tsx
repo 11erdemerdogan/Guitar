@@ -1,4 +1,4 @@
-import { Volume2, VolumeX, RotateCcw, Compass, Music, BookOpen, Trophy, Guitar } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Compass, Music, BookOpen, Trophy } from 'lucide-react';
 import { listInstruments } from '../instruments/registry';
 import type { StudioMode } from '../instruments/types';
 import { useStudioStore } from '../store/useStudioStore';
@@ -34,12 +34,16 @@ export function TopBar() {
       {/* Mobile Row 1 / Desktop Left: Brand + Instruments (+ mobile utilities) */}
       <div className="pointer-events-auto flex w-full items-center justify-between gap-1.5 md:w-auto md:justify-start md:gap-2">
         <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
-          <div className="studio-panel flex shrink-0 items-center gap-2 rounded-xl px-2 py-1.5 md:gap-2.5 md:rounded-2xl md:px-3.5 md:py-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400 ring-1 ring-amber-400/30 md:h-8 md:w-8 md:rounded-xl">
-              <Guitar className="h-4 w-4 md:h-4.5 md:w-4.5" />
+          <div className="studio-panel flex shrink-0 items-center gap-2 rounded-xl px-1.5 py-1 md:gap-2.5 md:rounded-2xl md:px-2.5 md:py-1.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f3ef] ring-1 ring-emerald-400/40 md:h-9 md:w-9">
+              <img
+                src="./syntara-logo.jpeg"
+                alt="SYNTARA"
+                className="h-full w-full scale-[1.32] object-cover"
+              />
             </span>
             <div className="hidden leading-tight lg:block">
-              <h1 className="text-sm font-semibold tracking-tight text-white">{t.appTitle}</h1>
+              <h1 className="text-sm font-bold tracking-wide text-white">{t.appTitle}</h1>
               <p className="text-[11px] text-slate-400">{t.appSubtitle}</p>
             </div>
           </div>

@@ -2,7 +2,7 @@ import type { Language } from '../instruments/types';
 
 export const TRANSLATIONS = {
   tr: {
-    appTitle: 'Guitar 3D Studio',
+    appTitle: 'SYNTARA',
     appSubtitle: 'İnteraktif Enstrüman Öğrenme',
     modes: {
       explore: 'Keşfet',
@@ -122,7 +122,7 @@ export const TRANSLATIONS = {
     },
   },
   en: {
-    appTitle: 'Guitar 3D Studio',
+    appTitle: 'SYNTARA',
     appSubtitle: 'Interactive Instrument Learning',
     modes: {
       explore: 'Explore',
