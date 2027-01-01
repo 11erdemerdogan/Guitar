@@ -188,6 +188,9 @@ aside.studio-panel {
 [data-theme="light"] .studio-panel .bg-white\/15 {
   background-color: rgba(0, 168, 67, 0.14);
 }
+[data-theme="light"] .studio-panel [class*="bg-slate-950"] {
+  background-color: rgba(5, 15, 10, 0.055);
+}
 [data-theme="light"] .studio-panel .ring-white\/10,
 [data-theme="light"] .studio-panel .ring-white\/\[0\.08\],
 [data-theme="light"] .studio-panel .ring-white\/\[0\.06\] {

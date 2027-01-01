@@ -130,12 +130,12 @@ export function ChordDiagram2D({ chordId }: ChordDiagram2DProps) {
 
           return (
             <g key={`p-${strIdx}`}>
-              <circle cx={x} cy={y} r={8.5} fill="#d4a359" stroke="#0b0d12" strokeWidth={1.5} />
+              <circle cx={x} cy={y} r={8.5} fill="#00e653" stroke="#050a08" strokeWidth={1.5} />
               <text
                 x={x}
                 y={y + 3.5}
                 textAnchor="middle"
-                fill="#0b0d12"
+                fill="#050a08"
                 fontSize="10"
                 fontWeight="700"
                 fontFamily="JetBrains Mono, monospace"
@@ -168,7 +168,7 @@ export function ChordDiagram2D({ chordId }: ChordDiagram2DProps) {
         </div>
         <div className="mt-1 space-y-1 text-[11px] text-slate-400">
           <div className="flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#d4a359]" />
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#00e653]" />
             <span>1–4: Parmak / Finger</span>
           </div>
           <div className="flex items-center gap-1.5">

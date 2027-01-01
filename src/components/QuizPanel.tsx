@@ -133,7 +133,7 @@ export function QuizPanel({ onQuizStateChange }: QuizPanelProps) {
                 : {
                     stringIndex,
                     fret,
-                    color: '#d4a359',
+                    color: '#00e653',
                     label: '',
                   },
             )

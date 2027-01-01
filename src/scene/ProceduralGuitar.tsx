@@ -158,10 +158,10 @@ export function ProceduralGuitar({
       return { emissive: '#38bdf8', emissiveIntensity: 0.45 };
     }
     if (selectedPartId === partId) {
-      return { emissive: '#d4a359', emissiveIntensity: 0.35 };
+      return { emissive: '#00e653', emissiveIntensity: 0.35 };
     }
     if (hoveredPartId === partId) {
-      return { emissive: '#d4a359', emissiveIntensity: 0.2 };
+      return { emissive: '#00e653', emissiveIntensity: 0.2 };
     }
     return { emissive: '#000000', emissiveIntensity: 0 };
   };

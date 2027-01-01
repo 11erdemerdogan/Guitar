@@ -113,8 +113,8 @@ export function ProceduralLute({
 
   const emissiveFor = (partId: string) => {
     if (highlightPartId === partId) return { emissive: '#38bdf8', emissiveIntensity: 0.4 };
-    if (selectedPartId === partId) return { emissive: '#d4a359', emissiveIntensity: 0.35 };
-    if (hoveredPartId === partId) return { emissive: '#d4a359', emissiveIntensity: 0.18 };
+    if (selectedPartId === partId) return { emissive: '#00e653', emissiveIntensity: 0.35 };
+    if (hoveredPartId === partId) return { emissive: '#00e653', emissiveIntensity: 0.18 };
     return { emissive: '#000000', emissiveIntensity: 0 };
   };
 

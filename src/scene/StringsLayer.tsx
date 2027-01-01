@@ -187,7 +187,7 @@ export function StringsLayer({
         const y = getStringY(instrument, marker.stringIndex, x);
         const z = FRETBOARD_Z + 0.075 + explodeAmount * 0.55;
         const midi = str.midi + marker.fret;
-        const color = marker.color ?? (marker.isRoot ? '#d4a359' : '#38bdf8');
+        const color = marker.color ?? (marker.isRoot ? '#00e653' : '#00d9ff');
         const label =
           marker.label !== undefined
             ? marker.label

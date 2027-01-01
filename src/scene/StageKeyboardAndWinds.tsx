@@ -108,7 +108,7 @@ export function StagePiano({ instrument, onSelectPart, onNotePlay }: StageInstru
             <boxGeometry args={[keyW - 0.025, 0.16, 1.32]} />
             <meshStandardMaterial
               color={pressed ? '#fde68a' : '#f8fafc'}
-              emissive={pressed ? '#f59e0b' : '#000000'}
+              emissive={pressed ? '#00e653' : '#000000'}
               emissiveIntensity={pressed ? 0.55 : 0}
               roughness={0.22}
               metalness={0.04}
@@ -141,7 +141,7 @@ export function StagePiano({ instrument, onSelectPart, onNotePlay }: StageInstru
           >
             <boxGeometry args={[keyW * 0.62, 0.16, 0.86]} />
             <meshStandardMaterial
-              color={pressed ? '#f59e0b' : '#14171f'}
+              color={pressed ? '#00e653' : '#14171f'}
               emissive={pressed ? '#d97706' : '#000000'}
               emissiveIntensity={pressed ? 0.8 : 0}
               roughness={0.26}
@@ -247,7 +247,7 @@ export function StageNey({ instrument, onSelectPart, onNotePlay }: StageInstrume
               <circleGeometry args={[0.072, 20]} />
               <meshStandardMaterial
                 color={active ? '#fde047' : '#231407'}
-                emissive={active ? '#f59e0b' : '#92400e'}
+                emissive={active ? '#00e653' : '#92400e'}
                 emissiveIntensity={active ? 2.8 : 0.45}
                 toneMapped={!active}
               />

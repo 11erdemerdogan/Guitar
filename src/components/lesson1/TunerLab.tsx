@@ -113,7 +113,7 @@ export function TunerLab({ onComplete }: TunerLabProps) {
               y1="96"
               x2="110"
               y2="24"
-              stroke={inTune ? '#34d399' : '#f59e0b'}
+              stroke={inTune ? '#00e653' : '#00d9ff'}
               strokeWidth="3"
               strokeLinecap="round"
             />

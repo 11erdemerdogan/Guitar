@@ -193,7 +193,7 @@ export function FirstChapterJourney({
         {
           stringIndex: target.stringIndex,
           fret: target.fret,
-          color: '#f59e0b',
+          color: '#00e653',
           label: `${target.solfege} (${target.letter})`,
         },
       ]);
@@ -752,7 +752,7 @@ export function FirstChapterJourney({
                   y1="90"
                   x2="110"
                   y2="18"
-                  stroke={tuneOk ? '#34d399' : '#f59e0b'}
+                  stroke={tuneOk ? '#00e653' : '#00d9ff'}
                   strokeWidth="3.5"
                   strokeLinecap="round"
                 />

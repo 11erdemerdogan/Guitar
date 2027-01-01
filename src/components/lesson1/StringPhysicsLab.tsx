@@ -33,7 +33,7 @@ export function StringPhysicsLab({ onComplete }: StringPhysicsLabProps) {
       {
         stringIndex: 0,
         fret,
-        color: fret === 12 ? '#10b981' : '#d4a359',
+        color: fret === 12 ? '#00d9ff' : '#00e653',
         label: String(fret),
       },
     ]);
