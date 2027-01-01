@@ -467,7 +467,34 @@ class HybridAudioEngine {
       // Step 1: exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
       source.playbackRate.value = 1.0;
       // Step 3: subtle round-robin micro-detune (max ±2.4 cents)
-      source.detune.value = rr.detuneCents;
+      source.detune.setValueAtTime(rr.detuneCents, now);
+
+      // Step 8: Expressive pitch bend/slide & delayed human vibrato (skip fixed-pitch piano)
+      if (instrument.family !== 'keyboard' && totalDur > 0.45) {
+        const isVocal =
+          instrument.id === 'oud' || instrument.id === 'ney' || instrument.id === 'clarinet';
+        const isLead = instrument.id === 'electric' || instrument.id === 'saz';
+        const scoopCents = isVocal ? -18 : isLead ? -9 : -4;
+        const scoopDur = isVocal ? 0.095 : 0.055;
+        const vibDepthCents = isVocal ? 13 : isLead ? 9.5 : 5.5;
+        const vibDelay = isVocal ? 0.22 : 0.28;
+        const vibRamp = 0.32;
+
+        source.detune.setValueAtTime(rr.detuneCents + scoopCents, now);
+        source.detune.linearRampToValueAtTime(rr.detuneCents, now + scoopDur);
+
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        // Slight per-note human rate variation (4.7–5.5 Hz)
+        lfo.frequency.setValueAtTime(4.7 + Math.random() * 0.8, now);
+        lfoGain.gain.setValueAtTime(0, now);
+        lfoGain.gain.setValueAtTime(0, now + vibDelay);
+        lfoGain.gain.linearRampToValueAtTime(vibDepthCents, now + vibDelay + vibRamp);
+        lfo.connect(lfoGain);
+        lfoGain.connect(source.detune);
+        lfo.start(now);
+        lfo.stop(now + totalDur + 0.05);
+      }
 
       const filter = ctx.createBiquadFilter();
       filter.type = layer.filterType;
