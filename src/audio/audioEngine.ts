@@ -158,6 +158,40 @@ class HybridAudioEngine {
     source.stop(now + instrument.audio.decay + 0.05);
   }
 
+  /** Plays an arbitrary frequency in Hz through the instrument's effect chain (for Tuner & Intonation labs). */
+  public playFrequency(
+    instrument: InstrumentDefinition,
+    freqHz: number,
+    durationSec = 1.8,
+    velocity = 0.85,
+  ): void {
+    if (this.muted || this.masterVolume <= 0.001) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const chain = this.getChain(ctx, instrument);
+    const buffer = synthesizeKarplusStrongBuffer(
+      ctx,
+      Math.max(35, freqHz),
+      durationSec,
+      instrument.audio.damping,
+      velocity,
+    );
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    const env = ctx.createGain();
+    const now = ctx.currentTime;
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(velocity, now + instrument.audio.attack);
+    env.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+    source.connect(env);
+    env.connect(chain.input);
+    source.start(now);
+    source.stop(now + durationSec + 0.05);
+  }
+
   public playMetronomeClick(accent = false): void {
     if (this.muted || this.masterVolume <= 0.001) return;
     const ctx = this.ensureContext();

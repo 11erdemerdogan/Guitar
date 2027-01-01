@@ -115,3 +115,28 @@ describe('Lessons & Quiz Generator', () => {
     }
   });
 });
+
+import {
+  applyCents,
+  centsToNeedleAngle,
+  computeIntonationCents,
+  frequencyAtFret,
+  stringLengthRatioAtFret,
+} from '../components/lesson1/lesson1Math';
+
+describe('Lesson 1 Interactive Lab Math', () => {
+  it('computes exact string length ratios and octave doubling at fret 12', () => {
+    expect(stringLengthRatioAtFret(0)).toBeCloseTo(1, 5);
+    expect(stringLengthRatioAtFret(12)).toBeCloseTo(0.5, 5);
+    expect(frequencyAtFret(82.4069, 12)).toBeCloseTo(164.8138, 3);
+  });
+
+  it('applies cents detuning, maps tuner needle angles, and adjusts intonation', () => {
+    expect(applyCents(440, 0)).toBeCloseTo(440, 5);
+    expect(applyCents(440, 1200)).toBeCloseTo(880, 4);
+    expect(centsToNeedleAngle(-50)).toBe(-48);
+    expect(centsToNeedleAngle(0)).toBe(0);
+    expect(centsToNeedleAngle(50)).toBe(48);
+    expect(Math.abs(computeIntonationCents(16, 5))).toBeLessThanOrEqual(1);
+  });
+});

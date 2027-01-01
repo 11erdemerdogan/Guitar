@@ -27,6 +27,7 @@ import { audioEngine } from '../audio/audioEngine';
 import { ChordDiagram2D } from './ChordDiagram2D';
 import { LessonBottomBar } from './LessonBottomBar';
 import { OneMinuteTimer } from './OneMinuteTimer';
+import { Lesson1Studio } from './lesson1/Lesson1Studio';
 
 type LevelFilter = 'all' | LessonLevel;
 type StepTab = 'learn' | 'theory' | 'quiz';
@@ -106,6 +107,7 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
 
   // Apply 3D scene cues & reset per-step state
   useEffect(() => {
+    if (activeLessonId === 'anatomy-basics') return;
     if (!activeStep) {
       onLessonPartChallengeChange(null);
       return;
@@ -127,10 +129,11 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
       setActiveScale(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStep, setExplodeAmount, setSelectedPartId, setActiveChordId, setActiveScale]);
+  }, [activeLessonId, activeStep, setExplodeAmount, setSelectedPartId, setActiveChordId, setActiveScale]);
 
   // Register 3D part click handler for 'part' challenges
   useEffect(() => {
+    if (activeLessonId === 'anatomy-basics') return;
     if (activeStep?.challenge?.type === 'part' && activeStep.challenge.targetPartId) {
       const target = activeStep.challenge.targetPartId;
       onLessonPartChallengeChange((partId: string) => {
@@ -144,7 +147,7 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
     } else {
       onLessonPartChallengeChange(null);
     }
-  }, [activeStep, onLessonPartChallengeChange]);
+  }, [activeLessonId, activeStep, onLessonPartChallengeChange]);
 
   // Listen to 3D note plucks for 'note' challenges
   const lastNoteTimestampRef = useRef<string | null>(null);
@@ -379,6 +382,19 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
           })}
         </div>
       </aside>
+    );
+  }
+
+  // ── DEDICATED INTERACTIVE LESSON 1 STUDIO ──────────────────────────────
+  if (activeLesson.id === 'anatomy-basics') {
+    return (
+      <Lesson1Studio
+        onBack={() => {
+          stopDemo();
+          setActiveLessonId(null);
+        }}
+        onRegisterPartClick={onLessonPartChallengeChange}
+      />
     );
   }
 
