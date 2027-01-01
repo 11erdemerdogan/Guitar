@@ -45,11 +45,16 @@ export function TopBar() {
           </div>
 
           <nav
-            className="studio-panel no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl p-0.5 md:gap-1 md:rounded-2xl md:p-1"
+            className="studio-panel no-scrollbar flex min-w-0 max-w-full items-center gap-0.5 overflow-x-auto rounded-xl p-0.5 md:max-w-[46vw] md:gap-1 md:rounded-2xl md:p-1"
             aria-label="Instruments"
           >
             {instruments.map((inst) => {
               const active = inst.id === instrumentId;
+              const shortName = inst.name[language]
+                .replace(' Guitar', '')
+                .replace(' Gitar', '')
+                .replace(' (Bağlama)', '')
+                .replace(' (Baglama)', '');
               return (
                 <button
                   key={inst.id}
@@ -64,7 +69,7 @@ export function TopBar() {
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  {inst.name[language].replace(' Guitar', '').replace(' Gitar', '')}
+                  {shortName}
                 </button>
               );
             })}
@@ -141,7 +146,7 @@ export function TopBar() {
         <button
           type="button"
           onClick={() => setNotation(notation === 'letters' ? 'solfege' : 'letters')}
-          className="rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-medium text-slate-200 transition hover:bg-white/10"
+          className="shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-medium text-slate-200 transition hover:bg-white/10"
           title={t.controls.notation}
         >
           {notation === 'letters' ? t.controls.notationLetters : t.controls.notationSolfege}

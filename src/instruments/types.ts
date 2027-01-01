@@ -1,4 +1,13 @@
-export type InstrumentId = 'acoustic' | 'classical' | 'electric' | 'bass';
+export type InstrumentId =
+  | 'acoustic'
+  | 'classical'
+  | 'electric'
+  | 'bass'
+  | 'saz'
+  | 'oud'
+  | 'piano'
+  | 'ney'
+  | 'clarinet';
 
 export type Language = 'tr' | 'en';
 export type NoteNotation = 'letters' | 'solfege';
@@ -29,6 +38,7 @@ export interface StringConfig {
 
 export interface AudioProfile {
   sampleBasePath?: string;
+  synthesis?: 'karplus' | 'piano' | 'ney' | 'clarinet';
   attack: number;
   decay: number;
   damping: number;        // 0..1 Karplus-Strong high-frequency damping
@@ -54,7 +64,7 @@ export interface InstrumentMaterials {
 
 export interface InstrumentDefinition {
   id: InstrumentId;
-  family: 'string' | 'keyboard' | 'percussion';
+  family: 'string' | 'keyboard' | 'wind' | 'percussion';
   name: LocalizedText;
   subtitle: LocalizedText;
   description: LocalizedText;
@@ -63,7 +73,16 @@ export interface InstrumentDefinition {
   nutWidth: number;    // scene units
   bridgeWidth: number; // scene units
   bodyDepth: number;   // scene units
-  bodyStyle: 'dreadnought' | 'classical' | 'strat' | 'precision-bass';
+  bodyStyle:
+    | 'dreadnought'
+    | 'classical'
+    | 'strat'
+    | 'precision-bass'
+    | 'saz'
+    | 'oud'
+    | 'piano'
+    | 'ney'
+    | 'clarinet';
   materials: InstrumentMaterials;
   strings: StringConfig[];
   parts: AnatomyPart[];

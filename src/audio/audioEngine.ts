@@ -98,6 +98,150 @@ class HybridAudioEngine {
     }
   }
 
+  private playSynthesizedVoice(
+    ctx: AudioContext,
+    instrument: InstrumentDefinition,
+    freqHz: number,
+    durationSec: number,
+    velocity: number,
+  ): boolean {
+    const mode = instrument.audio.synthesis;
+    if (!mode || mode === 'karplus') return false;
+
+    const chain = this.getChain(ctx, instrument);
+    const now = ctx.currentTime;
+    const freq = Math.max(40, freqHz);
+    const out = ctx.createGain();
+    out.connect(chain.input);
+
+    if (mode === 'piano') {
+      // Rich harmonic piano: fundamental + 2nd + 3rd + subtle detuned unison + hammer click
+      const ratios = [1, 1.0012, 2, 3];
+      const weights = [0.62, 0.36, 0.28, 0.14];
+      const types: OscillatorType[] = ['triangle', 'sine', 'sine', 'sine'];
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(Math.min(6200, freq * 8), now);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 2.2), now + durationSec * 0.75);
+      lp.connect(out);
+
+      ratios.forEach((ratio, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = types[i];
+        osc.frequency.setValueAtTime(freq * ratio, now);
+        g.gain.setValueAtTime(velocity * weights[i], now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + durationSec / (1 + i * 0.45));
+        osc.connect(g);
+        g.connect(lp);
+        osc.start(now);
+        osc.stop(now + durationSec + 0.05);
+      });
+
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(0.85, now + 0.006);
+      out.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+      return true;
+    }
+
+    if (mode === 'ney') {
+      // Breathy Turkish ney: warm flute sine + soft 2nd harmonic + gentle vibrato + bandpassed breath noise
+      const vib = ctx.createOscillator();
+      const vibGain = ctx.createGain();
+      vib.frequency.setValueAtTime(4.8, now);
+      vibGain.gain.setValueAtTime(freq * 0.0085, now);
+      vib.connect(vibGain);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+      vibGain.connect(osc1.frequency);
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      const o2g = ctx.createGain();
+      o2g.gain.setValueAtTime(0.11, now);
+
+      // Soft breath turbulence noise
+      const nLen = Math.floor(ctx.sampleRate * Math.min(2.2, durationSec));
+      const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+      const nd = nBuf.getChannelData(0);
+      for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = nBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(freq * 1.4, now);
+      bp.Q.setValueAtTime(3.2, now);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.18, now);
+
+      osc1.connect(out);
+      osc2.connect(o2g);
+      o2g.connect(out);
+      noise.connect(bp);
+      bp.connect(ng);
+      ng.connect(out);
+
+      out.gain.setValueAtTime(0.001, now);
+      out.gain.linearRampToValueAtTime(velocity * 0.72, now + instrument.audio.attack);
+      out.gain.setValueAtTime(velocity * 0.65, now + Math.max(instrument.audio.attack + 0.05, durationSec * 0.6));
+      out.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+      vib.start(now);
+      osc1.start(now);
+      osc2.start(now);
+      noise.start(now);
+      vib.stop(now + durationSec + 0.05);
+      osc1.stop(now + durationSec + 0.05);
+      osc2.stop(now + durationSec + 0.05);
+      noise.stop(now + durationSec + 0.05);
+      return true;
+    }
+
+    // Clarinet: warm odd-harmonic square/triangle reed filtered through wood body resonance + vibrato
+    const vib = ctx.createOscillator();
+    const vibGain = ctx.createGain();
+    vib.frequency.setValueAtTime(5.4, now);
+    vibGain.gain.setValueAtTime(freq * 0.006, now);
+    vib.connect(vibGain);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq, now);
+    vibGain.connect(osc.frequency);
+
+    const sub = ctx.createOscillator();
+    sub.type = 'triangle';
+    sub.frequency.setValueAtTime(freq, now);
+    const subG = ctx.createGain();
+    subG.gain.setValueAtTime(0.35, now);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(Math.min(2800, freq * 3.4), now);
+    lp.Q.setValueAtTime(1.4, now);
+
+    osc.connect(lp);
+    sub.connect(subG);
+    subG.connect(lp);
+    lp.connect(out);
+
+    out.gain.setValueAtTime(0.001, now);
+    out.gain.linearRampToValueAtTime(velocity * 0.42, now + instrument.audio.attack);
+    out.gain.setValueAtTime(velocity * 0.36, now + Math.max(instrument.audio.attack + 0.05, durationSec * 0.65));
+    out.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+    vib.start(now);
+    osc.start(now);
+    sub.start(now);
+    vib.stop(now + durationSec + 0.05);
+    osc.stop(now + durationSec + 0.05);
+    sub.stop(now + durationSec + 0.05);
+    return true;
+  }
+
   public playNote(
     instrument: InstrumentDefinition,
     stringIndex: number,
@@ -115,6 +259,10 @@ class HybridAudioEngine {
 
     const midi = str.midi + fret;
     const freq = midiToFrequency(midi);
+    if (this.playSynthesizedVoice(ctx, instrument, freq, instrument.audio.decay, velocity)) {
+      return;
+    }
+
     const chain = this.getChain(ctx, instrument);
 
     const cachedSample = this.sampleCache.get(`${instrument.id}:${stringIndex}`);
@@ -158,7 +306,7 @@ class HybridAudioEngine {
     source.stop(now + instrument.audio.decay + 0.05);
   }
 
-  /** Plays an arbitrary frequency in Hz through the instrument's effect chain (for Tuner & Intonation labs). */
+  /** Plays an arbitrary frequency in Hz through the instrument's effect chain (for Tuner, Piano, Ney, Clarinet). */
   public playFrequency(
     instrument: InstrumentDefinition,
     freqHz: number,
@@ -168,6 +316,10 @@ class HybridAudioEngine {
     if (this.muted || this.masterVolume <= 0.001) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
+
+    if (this.playSynthesizedVoice(ctx, instrument, freqHz, durationSec, velocity)) {
+      return;
+    }
 
     const chain = this.getChain(ctx, instrument);
     const buffer = synthesizeKarplusStrongBuffer(

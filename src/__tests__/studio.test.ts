@@ -7,18 +7,30 @@ import { generateQuizRound } from '../quiz/quizGenerator';
 import { LESSONS } from '../lessons/lessons';
 
 describe('Instrument Registry', () => {
-  it('registers all 4 guitar family instruments with unique part IDs', () => {
+  it('registers all 9 instruments with unique part IDs', () => {
     const all = listInstruments();
-    expect(all.map((i) => i.id).sort()).toEqual(['acoustic', 'bass', 'classical', 'electric']);
+    expect(all.map((i) => i.id).sort()).toEqual([
+      'acoustic',
+      'bass',
+      'clarinet',
+      'classical',
+      'electric',
+      'ney',
+      'oud',
+      'piano',
+      'saz',
+    ]);
     for (const inst of all) {
-      expect(inst.strings.length).toBeGreaterThanOrEqual(4);
+      expect(inst.strings.length).toBeGreaterThanOrEqual(3);
       const ids = inst.parts.map((p) => p.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
   });
 
-  it('gives bass guitar 4 strings and others 6 strings', () => {
+  it('gives bass guitar 4 strings, saz 3 courses, and classical/acoustic/electric/oud 6 strings', () => {
     expect(getInstrument('bass').strings).toHaveLength(4);
+    expect(getInstrument('saz').strings).toHaveLength(3);
+    expect(getInstrument('oud').strings).toHaveLength(6);
     expect(getInstrument('acoustic').strings).toHaveLength(6);
     expect(getInstrument('classical').strings).toHaveLength(6);
     expect(getInstrument('electric').strings).toHaveLength(6);

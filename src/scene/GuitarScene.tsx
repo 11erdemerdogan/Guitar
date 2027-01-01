@@ -13,6 +13,8 @@ import { useStudioStore, type ActiveMarker } from '../store/useStudioStore';
 import { CHORDS, getChordFretsForStringCount } from '../theory/chords';
 import { getScalePositions } from '../theory/scales';
 import { ProceduralGuitar } from './ProceduralGuitar';
+import { ProceduralLute } from './ProceduralLute';
+import { StageClarinet, StageNey, StagePiano } from './StageKeyboardAndWinds';
 import { StringsLayer } from './StringsLayer';
 import { StageCaustics } from './StageCaustics';
 import { VolumetricHaze } from './VolumetricHaze';
@@ -222,33 +224,108 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
         <Environment preset="studio" environmentIntensity={0.38} />
 
         <group position={[0, -0.05, 0]}>
-          <ProceduralGuitar
-            instrument={instrument}
-            explodeAmount={explodeAmount}
-            selectedPartId={mode === 'quiz' ? null : selectedPartId}
-            hoveredPartId={hoveredPartId}
-            highlightPartId={quizHighlightPartId}
-            onSelectPart={(partId) => {
-              if (onAnatomyPartClick) {
-                onAnatomyPartClick(partId);
-                return;
-              }
-              setSelectedPartId(partId);
-            }}
-            onHoverPart={setHoveredPartId}
-          />
-          <StringsLayer
-            instrument={instrument}
-            markers={computedMarkers}
-            explodeAmount={explodeAmount}
-            interactive={mode !== 'explore'}
-            onNotePlay={(stringIndex, fret) => {
-              const str = instrument.strings[stringIndex];
-              if (str) {
-                setLastPlayedNote({ stringIndex, fret, midi: str.midi + fret });
-              }
-            }}
-          />
+          {instrument.bodyStyle === 'piano' ? (
+            <StagePiano
+              instrument={instrument}
+              selectedPartId={mode === 'quiz' ? null : selectedPartId}
+              hoveredPartId={hoveredPartId}
+              onSelectPart={(partId) => {
+                if (onAnatomyPartClick) {
+                  onAnatomyPartClick(partId);
+                  return;
+                }
+                setSelectedPartId(partId);
+              }}
+              onHoverPart={setHoveredPartId}
+              onNotePlay={(stringIndex, fret) => {
+                setLastPlayedNote({ stringIndex, fret, midi: 48 + fret });
+              }}
+            />
+          ) : instrument.bodyStyle === 'ney' ? (
+            <StageNey
+              instrument={instrument}
+              selectedPartId={mode === 'quiz' ? null : selectedPartId}
+              hoveredPartId={hoveredPartId}
+              onSelectPart={(partId) => {
+                if (onAnatomyPartClick) {
+                  onAnatomyPartClick(partId);
+                  return;
+                }
+                setSelectedPartId(partId);
+              }}
+              onHoverPart={setHoveredPartId}
+              onNotePlay={(stringIndex, fret) => {
+                const str = instrument.strings[stringIndex];
+                if (str) setLastPlayedNote({ stringIndex, fret, midi: str.midi });
+              }}
+            />
+          ) : instrument.bodyStyle === 'clarinet' ? (
+            <StageClarinet
+              instrument={instrument}
+              selectedPartId={mode === 'quiz' ? null : selectedPartId}
+              hoveredPartId={hoveredPartId}
+              onSelectPart={(partId) => {
+                if (onAnatomyPartClick) {
+                  onAnatomyPartClick(partId);
+                  return;
+                }
+                setSelectedPartId(partId);
+              }}
+              onHoverPart={setHoveredPartId}
+              onNotePlay={(stringIndex, fret) => {
+                const str = instrument.strings[stringIndex];
+                if (str) setLastPlayedNote({ stringIndex, fret, midi: str.midi });
+              }}
+            />
+          ) : (
+            <>
+              {instrument.bodyStyle === 'saz' || instrument.bodyStyle === 'oud' ? (
+                <ProceduralLute
+                  instrument={instrument}
+                  explodeAmount={explodeAmount}
+                  selectedPartId={mode === 'quiz' ? null : selectedPartId}
+                  hoveredPartId={hoveredPartId}
+                  highlightPartId={quizHighlightPartId}
+                  onSelectPart={(partId) => {
+                    if (onAnatomyPartClick) {
+                      onAnatomyPartClick(partId);
+                      return;
+                    }
+                    setSelectedPartId(partId);
+                  }}
+                  onHoverPart={setHoveredPartId}
+                />
+              ) : (
+                <ProceduralGuitar
+                  instrument={instrument}
+                  explodeAmount={explodeAmount}
+                  selectedPartId={mode === 'quiz' ? null : selectedPartId}
+                  hoveredPartId={hoveredPartId}
+                  highlightPartId={quizHighlightPartId}
+                  onSelectPart={(partId) => {
+                    if (onAnatomyPartClick) {
+                      onAnatomyPartClick(partId);
+                      return;
+                    }
+                    setSelectedPartId(partId);
+                  }}
+                  onHoverPart={setHoveredPartId}
+                />
+              )}
+              <StringsLayer
+                instrument={instrument}
+                markers={computedMarkers}
+                explodeAmount={explodeAmount}
+                interactive={mode !== 'explore'}
+                onNotePlay={(stringIndex, fret) => {
+                  const str = instrument.strings[stringIndex];
+                  if (str) {
+                    setLastPlayedNote({ stringIndex, fret, midi: str.midi + fret });
+                  }
+                }}
+              />
+            </>
+          )}
         </group>
 
         {/* Glossy stage floor with real-time planar reflections */}
@@ -269,8 +346,8 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
           />
         </mesh>
 
-        {/* Vintage tube amp & effects pedalboard with emissive pilot light & LEDs */}
-        <StageProps />
+        {/* Vintage tube amp & effects pedalboard for guitars and lutes */}
+        {instrument.family === 'string' && <StageProps />}
 
         {/* Animated light caustics shimmering beneath the guitar */}
         <StageCaustics />
