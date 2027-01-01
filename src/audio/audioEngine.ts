@@ -158,6 +158,29 @@ class HybridAudioEngine {
     source.stop(now + instrument.audio.decay + 0.05);
   }
 
+  public playMetronomeClick(accent = false): void {
+    if (this.muted || this.masterVolume <= 0.001) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(accent ? 1180 : 780, now);
+    osc.frequency.exponentialRampToValueAtTime(accent ? 520 : 380, now + 0.045);
+
+    const peak = Math.min(0.45, this.masterVolume * (accent ? 0.42 : 0.24));
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
   public stopScheduled(): void {
     for (const id of this.activeTimers) {
       window.clearTimeout(id);

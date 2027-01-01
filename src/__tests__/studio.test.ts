@@ -67,6 +67,12 @@ describe('Lessons & Quiz Generator', () => {
     const chordIds = new Set(CHORDS.map((c) => c.id));
     for (const lesson of LESSONS) {
       expect(lesson.steps.length).toBeGreaterThan(0);
+      expect(lesson.quiz.length).toBeGreaterThan(0);
+      for (const q of lesson.quiz) {
+        expect(q.options.length).toBeGreaterThanOrEqual(2);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThan(q.options.length);
+      }
       for (const step of lesson.steps) {
         if (step.chordId) {
           expect(chordIds.has(step.chordId)).toBe(true);

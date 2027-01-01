@@ -40,6 +40,7 @@ interface StudioState {
 
   // Progress persisted to localStorage
   completedLessons: string[];
+  masteredLessons: string[];
   quizBestScores: Partial<Record<QuizType, number>>;
 
   // Actions
@@ -61,6 +62,7 @@ interface StudioState {
   setHighlightMarkers: (markers: ActiveMarker[]) => void;
 
   markLessonCompleted: (lessonId: string) => void;
+  markLessonMastered: (lessonId: string) => void;
   recordQuizScore: (type: QuizType, score: number) => void;
 }
 
@@ -85,6 +87,7 @@ export const useStudioStore = create<StudioState>()(
       highlightMarkers: [],
 
       completedLessons: [],
+      masteredLessons: [],
       quizBestScores: {},
 
       setInstrumentId: (instrumentId) =>
@@ -127,6 +130,15 @@ export const useStudioStore = create<StudioState>()(
             ? state.completedLessons
             : [...state.completedLessons, lessonId],
         })),
+      markLessonMastered: (lessonId) =>
+        set((state) => ({
+          completedLessons: state.completedLessons.includes(lessonId)
+            ? state.completedLessons
+            : [...state.completedLessons, lessonId],
+          masteredLessons: state.masteredLessons.includes(lessonId)
+            ? state.masteredLessons
+            : [...state.masteredLessons, lessonId],
+        })),
       recordQuizScore: (type, score) =>
         set((state) => ({
           quizBestScores: {
@@ -142,6 +154,7 @@ export const useStudioStore = create<StudioState>()(
         notation: state.notation,
         volume: state.volume,
         completedLessons: state.completedLessons,
+        masteredLessons: state.masteredLessons,
         quizBestScores: state.quizBestScores,
       }),
     },

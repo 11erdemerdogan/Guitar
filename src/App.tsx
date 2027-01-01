@@ -12,6 +12,7 @@ export function App() {
   const [quizHighlightPartId, setQuizHighlightPartId] = useState<string | null>(null);
   const anatomyCallbackRef = useRef<((partId: string) => void) | null>(null);
   const waitingForAnatomyRef = useRef(false);
+  const lessonPartCallbackRef = useRef<((partId: string) => void) | null>(null);
 
   const handleQuizStateChange = useCallback(
     (state: {
@@ -22,6 +23,13 @@ export function App() {
       waitingForAnatomyRef.current = state.waitingForAnatomyPart;
       anatomyCallbackRef.current = state.submitAnatomyClick;
       setQuizHighlightPartId(state.highlightPartId);
+    },
+    [],
+  );
+
+  const handleLessonPartChallengeChange = useCallback(
+    (cb: ((partId: string) => void) | null) => {
+      lessonPartCallbackRef.current = cb;
     },
     [],
   );
@@ -38,7 +46,13 @@ export function App() {
                   anatomyCallbackRef.current(partId);
                 }
               }
-            : undefined
+            : mode === 'lessons'
+              ? (partId) => {
+                  if (lessonPartCallbackRef.current) {
+                    lessonPartCallbackRef.current(partId);
+                  }
+                }
+              : undefined
         }
       />
 
@@ -49,7 +63,9 @@ export function App() {
       <main className="pointer-events-none fixed inset-x-0 bottom-0 top-[4.5rem] z-10 flex items-start justify-start p-3 sm:p-4">
         {mode === 'explore' && <ExplorePanel />}
         {mode === 'play' && <PlayPanel />}
-        {mode === 'lessons' && <LessonsPanel />}
+        {mode === 'lessons' && (
+          <LessonsPanel onLessonPartChallengeChange={handleLessonPartChallengeChange} />
+        )}
         {mode === 'quiz' && <QuizPanel onQuizStateChange={handleQuizStateChange} />}
       </main>
     </div>
