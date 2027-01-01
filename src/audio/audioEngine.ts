@@ -34,6 +34,17 @@ class HybridAudioEngine {
     return variants[idx];
   }
 
+  /** Step 4: Natural human velocity variance (±10%). */
+  private humanizeVelocity(velocity: number): number {
+    const jitter = 0.9 + Math.random() * 0.2;
+    return Math.max(0.1, Math.min(1, velocity * jitter));
+  }
+
+  /** Step 4: Natural human timing jitter (ms). */
+  private humanizeDelayMs(spreadMs = 18): number {
+    return Math.round(Math.random() * spreadMs);
+  }
+
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
@@ -410,7 +421,7 @@ class HybridAudioEngine {
   ): void {
     const chain = this.getChain(ctx, instrument);
     const rr = this.getNextRoundRobinVariant(instrument.id, midi);
-    const v = Math.max(0.05, Math.min(1, velocity * rr.gainMul));
+    const v = Math.max(0.05, Math.min(1, this.humanizeVelocity(velocity) * rr.gainMul));
     const now = ctx.currentTime;
     const playDur = Math.max(durationSec, Math.min(buffer.duration, 4.5));
 
@@ -639,13 +650,22 @@ class HybridAudioEngine {
     velocity = 0.8,
   ): void {
     this.stopScheduled();
+    // Ensure simultaneous notes are still slightly staggered (min 12ms feel)
+    const baseStepMs = Math.max(12, delayMs);
     let step = 0;
+    let cumulativeMs = 0;
     frets.forEach((fret, stringIndex) => {
       if (fret < 0 || !instrument.strings[stringIndex]) return;
-      const delay = step * delayMs;
+      const jitter = step === 0 ? 0 : this.humanizeDelayMs(16);
+      // Natural wrist acceleration: slight stagger per string + subtle jitter
+      const delay = step === 0 ? 0 : cumulativeMs + jitter;
+      cumulativeMs += baseStepMs * (0.92 + Math.random() * 0.16);
+      // Real hands hit bass strings slightly warmer/stronger on downstrokes
+      const accentMul = step === 0 ? 1.04 : Math.max(0.82, 1 - step * 0.025);
+      const noteVel = this.humanizeVelocity(velocity * accentMul);
       step += 1;
       const timer = window.setTimeout(() => {
-        this.playNote(instrument, stringIndex, fret, velocity);
+        this.playNote(instrument, stringIndex, fret, noteVel);
       }, delay);
       this.activeTimers.push(timer);
     });
@@ -658,9 +678,12 @@ class HybridAudioEngine {
   ): void {
     this.stopScheduled();
     notes.forEach((item, idx) => {
+      const jitter = idx === 0 ? 0 : this.humanizeDelayMs(20) - 10;
+      const delay = Math.max(0, idx * stepMs + jitter);
+      const noteVel = this.humanizeVelocity(idx % 4 === 0 ? 0.88 : 0.78);
       const timer = window.setTimeout(() => {
-        this.playNote(instrument, item.stringIndex, item.fret, 0.82);
-      }, idx * stepMs);
+        this.playNote(instrument, item.stringIndex, item.fret, noteVel);
+      }, delay);
       this.activeTimers.push(timer);
     });
   }
