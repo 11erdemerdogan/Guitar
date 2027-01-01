@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronRight,
-  Lock,
   Map as MapIcon,
   Minus,
   Music2,
@@ -28,6 +27,7 @@ import {
   CHAPTER_5_MISSIONS,
   CHAPTER_6_MISSIONS,
   CHAPTER_7_MISSIONS,
+  CHAPTER_8_MISSIONS,
   ROADMAP_CHAPTERS,
   getChapterMissions,
   type JourneyMission,
@@ -368,7 +368,8 @@ export function FirstChapterJourney({
       CHAPTER_4_MISSIONS.length +
       CHAPTER_5_MISSIONS.length +
       CHAPTER_6_MISSIONS.length +
-      CHAPTER_7_MISSIONS.length;
+      CHAPTER_7_MISSIONS.length +
+      CHAPTER_8_MISSIONS.length;
     return (
       <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-6rem)] w-full max-w-[390px] flex-col gap-3 overflow-y-auto rounded-2xl p-4">
         <div className="flex items-center justify-between">
@@ -387,8 +388,8 @@ export function FirstChapterJourney({
           </button>
         </div>
 
-        {/* Active chapters (1–7) */}
-        {[1, 2, 3, 4, 5, 6, 7].map((num) => {
+        {/* Active chapters (1–8) */}
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
           const ch = ROADMAP_CHAPTERS[num - 1];
           const list = getChapterMissions(num);
           const isCurrentCh = chapterNum === num;
@@ -432,24 +433,6 @@ export function FirstChapterJourney({
             </div>
           );
         })}
-
-        {/* Upcoming chapter 8 */}
-        <div className="space-y-1.5">
-          {ROADMAP_CHAPTERS.slice(7).map((ch) => (
-            <div
-              key={ch.number}
-              className="flex items-start gap-2.5 rounded-xl bg-white/[0.03] p-2.5 ring-1 ring-white/[0.06]"
-            >
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-slate-400">
-                <Lock className="h-3.5 w-3.5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-slate-200">{ch.title}</div>
-                <p className="text-[10px] text-slate-400">{ch.subtitle}</p>
-              </div>
-            </div>
-          ))}
-        </div>
 
         {onOpenClassicLessons && (
           <button
@@ -1008,13 +991,25 @@ export function FirstChapterJourney({
           >
             🎉 Bölüm 7’ye Geç (İlk Soloların)!
           </button>
+        ) : chapterNum === 7 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setInstrumentId('bass');
+              setChapterNum(8);
+              setMissionIdx(0);
+            }}
+            className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
+          >
+            🎉 Bölüm 8’e Geç (Kendi Müziğin & Bas Gitar)!
+          </button>
         ) : (
           <button
             type="button"
             onClick={() => setView('roadmap')}
             className="w-full rounded-xl bg-amber-500 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
           >
-            🎉 Bölüm 7 Tamamlandı! Yol Haritası
+            🎉 Tüm 8 Bölümü Tamamladın! Yol Haritası
           </button>
         )
       ) : (

@@ -140,3 +140,52 @@ describe('Lesson 1 Interactive Lab Math', () => {
     expect(Math.abs(computeIntonationCents(16, 5))).toBeLessThanOrEqual(1);
   });
 });
+
+import { ROADMAP_CHAPTERS, getChapterMissions } from '../components/journey/journeyData';
+
+describe('Interactive 8-Chapter Guitar Journey', () => {
+  it('activates all 8 chapters totaling 64 missions with valid chord and note references', () => {
+    expect(ROADMAP_CHAPTERS).toHaveLength(8);
+    expect(ROADMAP_CHAPTERS.every((c) => c.status === 'active')).toBe(true);
+
+    const chordIds = new Set(CHORDS.map((c) => c.id));
+    let totalMissions = 0;
+
+    for (let ch = 1; ch <= 8; ch++) {
+      const missions = getChapterMissions(ch);
+      expect(missions.length).toBeGreaterThan(0);
+      totalMissions += missions.length;
+
+      for (const m of missions) {
+        if (m.chordId) {
+          expect(chordIds.has(m.chordId)).toBe(true);
+        }
+        if (m.switchPair) {
+          for (const pairItem of m.switchPair) {
+            expect(chordIds.has(pairItem.id)).toBe(true);
+          }
+        }
+        if (m.songSequence) {
+          for (const seqItem of m.songSequence) {
+            expect(chordIds.has(seqItem.id)).toBe(true);
+          }
+        }
+        if (m.quizChords) {
+          for (const qItem of m.quizChords) {
+            expect(chordIds.has(qItem.id)).toBe(true);
+          }
+        }
+        if (m.notes) {
+          for (const n of m.notes) {
+            expect(n.stringIndex).toBeGreaterThanOrEqual(0);
+            expect(n.stringIndex).toBeLessThanOrEqual(5);
+            expect(n.fret).toBeGreaterThanOrEqual(0);
+          }
+        }
+      }
+    }
+
+    expect(totalMissions).toBe(64);
+  });
+});
+

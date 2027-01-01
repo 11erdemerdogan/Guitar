@@ -110,7 +110,7 @@ export const ROADMAP_CHAPTERS: RoadmapChapter[] = [
     number: 8,
     title: 'Bölüm 8: Kendi Müziğini Yap & Bas Gitar',
     subtitle: 'Kendi akor yürüyüşlerini kur, doğaçlama yap ve Bas gitara geç.',
-    status: 'coming-soon',
+    status: 'active',
     missionsCount: 8,
   },
 ];
@@ -1206,6 +1206,158 @@ export const CHAPTER_7_MISSIONS: JourneyMission[] = [
   },
 ];
 
+export const CHAPTER_8_MISSIONS: JourneyMission[] = [
+  {
+    id: 'c8-m1-bass-strings',
+    number: 1,
+    kind: 'string-tour',
+    xp: 35,
+    title: 'Bas Gitara Merhaba!',
+    subtitle: '4 kalın tel, derin ve güçlü ses',
+    instruction:
+      'Bas gitarın sadece 4 kalın teli vardır: Mi – La – Re – Sol. Hepsine sırayla dokun ve şarkıların temel ritim sesini duy!',
+    friendlyTip:
+      'Üst menüden Bas Gitarı seçili tutarsan 3D model de 4 telli bas gitara dönüşür.',
+    notes: [
+      { stringIndex: 0, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 1, fret: 0, solfege: 'La', letter: 'A' },
+      { stringIndex: 2, fret: 0, solfege: 'Re', letter: 'D' },
+      { stringIndex: 3, fret: 0, solfege: 'Sol', letter: 'G' },
+    ],
+  },
+  {
+    id: 'c8-m2-bass-groove',
+    number: 2,
+    kind: 'melody',
+    xp: 45,
+    title: 'İlk Bas Yürüyüşün!',
+    subtitle: 'Mi → Sol → La → Si groove',
+    instruction:
+      'Şarkıların dans ettiren kalp atışı! Parlayan 4 bas notayı sırayla çal ve ritmik yürüyüşü hisset.',
+    friendlyTip:
+      'Kendi şarkında her akorun sadece ilk (kök) notasını bas gitarda çalmak harika bir temel verir.',
+    notes: [
+      { stringIndex: 0, fret: 0, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 0, fret: 3, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 0, fret: 5, solfege: 'La', letter: 'A' },
+      { stringIndex: 0, fret: 7, solfege: 'Si', letter: 'B' },
+    ],
+  },
+  {
+    id: 'c8-m3-own-pop',
+    number: 3,
+    kind: 'first-song',
+    xp: 50,
+    title: 'Kendi Pop Şarkı Kalıbın',
+    subtitle: 'Do → Sol → Lam → Fa',
+    instruction:
+      'Dünyada en çok hit çıkaran 4 akor yürüyüşü! Başlat’a bas, ritmi takip et ve kendi sözlerini mırıldanmayı dene.',
+    friendlyTip:
+      'Bu 4 akorun sırasını değiştirerek bile bambaşka şarkılar yazabilirsin.',
+    chordId: 'C',
+    chordLabel: 'Do → Sol → Lam → Fa',
+    songSequence: [
+      { id: 'C', solfege: 'Do', letter: 'C' },
+      { id: 'G', solfege: 'Sol', letter: 'G' },
+      { id: 'Am', solfege: 'Lam', letter: 'Am' },
+      { id: 'F', solfege: 'Fa', letter: 'F' },
+    ],
+  },
+  {
+    id: 'c8-m4-cmaj7',
+    number: 4,
+    kind: 'chord-build',
+    xp: 45,
+    title: 'Rüya Gibi Akor: Domaj7 (Cmaj7)',
+    subtitle: 'Tek parmak kaldır, sihir başlasın!',
+    instruction:
+      'Do (C) akorundan sadece işaret parmağını kaldırınca ortaya sıcak, sinematik Domaj7 çıkar. Parlayan 2 noktayı bul ve tara!',
+    friendlyTip:
+      'Diğer teller tamamen boş — sesinin nasıl yayıldığını dinle!',
+    chordId: 'Cmaj7',
+    chordLabel: 'Domaj7 (Cmaj7)',
+    notes: [
+      { stringIndex: 2, fret: 2, solfege: 'Mi', letter: 'E', finger: 2 },
+      { stringIndex: 1, fret: 3, solfege: 'Do', letter: 'C', finger: 3 },
+    ],
+  },
+  {
+    id: 'c8-m5-chill-switch',
+    number: 5,
+    kind: 'chord-switch',
+    xp: 45,
+    title: 'Modern & Yumuşak Geçiş: Lam7 ↔ Rem7',
+    subtitle: 'Chill / lo-fi şarkı dokusu',
+    instruction:
+      'Bu iki kolay akor arasında 6 kez geçiş yap ve şarkılarına modern, yumuşak bir hava kat.',
+    friendlyTip:
+      'Lo-fi ve akustik akşam şarkılarında bu ikili tek başına bile büyüleyici duyulur.',
+    switchPair: [
+      { id: 'Am7', solfege: 'Lam7', letter: 'Am7' },
+      { id: 'Dm7', solfege: 'Rem7', letter: 'Dm7' },
+    ],
+  },
+  {
+    id: 'c8-m6-jazz-cadence',
+    number: 6,
+    kind: 'rhythm-strum',
+    xp: 55,
+    title: 'Caz Dokunuşu: Rem7 → Sol7 → Domaj7',
+    subtitle: 'Efsanevi 3 akorlu final çözümü',
+    instruction:
+      'Gerilimden huzura en zarif akış! Başlat’a bas ve Rem7 → Sol7 → Domaj7 çözümünün nasıl "eve döndüğünü" duy.',
+    friendlyTip:
+      'Bu 3 akoru bilen herkes caz ve modern pop armonisinin kapısını açmış demektir.',
+    chordId: 'Dm7',
+    strumArrows: ['↓', '↓', '↑', '↓'],
+    songSequence: [
+      { id: 'Dm7', solfege: 'Rem7', letter: 'Dm7' },
+      { id: 'G7', solfege: 'Sol7', letter: 'G7' },
+      { id: 'Cmaj7', solfege: 'Domaj7', letter: 'Cmaj7' },
+      { id: 'Cmaj7', solfege: 'Domaj7', letter: 'Cmaj7' },
+    ],
+  },
+  {
+    id: 'c8-m7-improv',
+    number: 7,
+    kind: 'melody',
+    xp: 55,
+    title: 'Son Melodin: Özgür Doğaçlama Cümlesi',
+    subtitle: 'Kendi solonu çal ve geliştir!',
+    instruction:
+      '5 notalı kolay solo kutusunu bu kez özgürce bir melodi gibi çal. Bitirdikten sonra istediğin notalara basıp kendi cümleni kurabilirsin!',
+    friendlyTip:
+      'İyi müzik yapmak için yüzlerce nota gerekmez — temiz duyulan 5 nota bile yeter!',
+    notes: [
+      { stringIndex: 3, fret: 5, solfege: 'Do', letter: 'C' },
+      { stringIndex: 3, fret: 7, solfege: 'Re', letter: 'D' },
+      { stringIndex: 4, fret: 5, solfege: 'Mi', letter: 'E' },
+      { stringIndex: 4, fret: 8, solfege: 'Sol', letter: 'G' },
+      { stringIndex: 5, fret: 5, solfege: 'La', letter: 'A' },
+    ],
+  },
+  {
+    id: 'c8-m8-grand-quiz',
+    number: 8,
+    kind: 'chord-quiz',
+    xp: 100,
+    title: 'Büyük Final: Gitar Ustası Sınavı!',
+    subtitle: '8 bölümün özet testi',
+    instruction:
+      'Son meydan okuma! Öğrendiğin açık, bare, rock ve modern akorları sesinden tahmin edip tüm yolculuğu taçlandır!',
+    friendlyTip:
+      'Sıfırdan başladın ve artık gitarı tanıyor, akort ediyor, akor/arpej/solo ve şarkı çalabiliyorsun — tebrikler!',
+    quizChords: [
+      { id: 'Cmaj7', solfege: 'Domaj7', letter: 'Cmaj7' },
+      { id: 'Am7', solfege: 'Lam7', letter: 'Am7' },
+      { id: 'G7', solfege: 'Sol7', letter: 'G7' },
+      { id: 'F', solfege: 'Fa', letter: 'F' },
+      { id: 'E5', solfege: 'Mi5', letter: 'E5' },
+      { id: 'Em', solfege: 'Mim', letter: 'Em' },
+    ],
+  },
+];
+
 export function getChapterMissions(chapterNumber: number): JourneyMission[] {
   if (chapterNumber === 2) return CHAPTER_2_MISSIONS;
   if (chapterNumber === 3) return CHAPTER_3_MISSIONS;
@@ -1213,6 +1365,7 @@ export function getChapterMissions(chapterNumber: number): JourneyMission[] {
   if (chapterNumber === 5) return CHAPTER_5_MISSIONS;
   if (chapterNumber === 6) return CHAPTER_6_MISSIONS;
   if (chapterNumber === 7) return CHAPTER_7_MISSIONS;
+  if (chapterNumber === 8) return CHAPTER_8_MISSIONS;
   return CHAPTER_1_MISSIONS;
 }
 
