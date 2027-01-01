@@ -35,11 +35,11 @@ export function TopBar() {
       <div className="pointer-events-auto flex w-full items-center justify-between gap-1.5 md:w-auto md:justify-start md:gap-2">
         <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
           <div className="studio-panel flex shrink-0 items-center gap-2 rounded-xl px-1.5 py-1 md:gap-2.5 md:rounded-2xl md:px-2.5 md:py-1.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4f3ef] ring-1 ring-emerald-400/40 md:h-9 md:w-9">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-emerald-400/50 md:h-9 md:w-9">
               <img
-                src="./syntara-logo.jpeg"
+                src="./syntara-logo.png"
                 alt="SYNTARA"
-                className="h-full w-full scale-[1.32] object-cover"
+                className="h-full w-full object-cover"
               />
             </span>
             <div className="hidden leading-tight lg:block">
