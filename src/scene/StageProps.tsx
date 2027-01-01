@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -33,6 +33,12 @@ const PEDALS = [
 export function StageProps() {
   const glowTex = useMemo(() => createGlowTexture(), []);
   const pilotRef = useRef<THREE.MeshStandardMaterial | null>(null);
+
+  useEffect(() => {
+    return () => {
+      glowTex.dispose();
+    };
+  }, [glowTex]);
 
   useFrame(({ clock }) => {
     // Subtle warm tube-amp pilot breathing

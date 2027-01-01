@@ -38,11 +38,17 @@ export function TopBar() {
         <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
           <div className="studio-panel relative flex shrink-0 items-center gap-2 overflow-hidden rounded-xl px-1.5 py-1 md:gap-2.5 md:rounded-2xl md:px-2.5 md:py-1.5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-[#00e653]/70 shadow-[0_0_12px_rgba(0,230,83,0.35)] md:h-9 md:w-9">
-              <img
-                src="./syntara-logo.png"
-                alt="SYNTARA"
-                className="h-full w-full object-cover"
-              />
+              <picture className="h-full w-full">
+                <source srcSet="./syntara-logo.webp" type="image/webp" />
+                <img
+                  src="./syntara-logo.png"
+                  alt="SYNTARA"
+                  width={36}
+                  height={36}
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </picture>
             </span>
             <div className="hidden leading-tight lg:block">
               <h1 className="text-sm font-bold tracking-wider text-white">{t.appTitle}</h1>

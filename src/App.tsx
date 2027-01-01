@@ -1,14 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { TopBar } from './components/TopBar';
-import { ExplorePanel } from './components/ExplorePanel';
-import { PlayPanel } from './components/PlayPanel';
-import { LessonsPanel } from './components/LessonsPanel';
-import { QuizPanel } from './components/QuizPanel';
 import { StageSkeleton } from './components/ui/StageSkeleton';
 import { GuitarScene } from './scene/GuitarScene';
 import { useStudioStore } from './store/useStudioStore';
 import { audioEngine } from './audio/audioEngine';
+
+const ExplorePanel = lazy(() =>
+  import('./components/ExplorePanel').then((m) => ({ default: m.ExplorePanel })),
+);
+const PlayPanel = lazy(() =>
+  import('./components/PlayPanel').then((m) => ({ default: m.PlayPanel })),
+);
+const LessonsPanel = lazy(() =>
+  import('./components/LessonsPanel').then((m) => ({ default: m.LessonsPanel })),
+);
+const QuizPanel = lazy(() =>
+  import('./components/QuizPanel').then((m) => ({ default: m.QuizPanel })),
+);
 
 export function App() {
   const mode = useStudioStore((s) => s.mode);
@@ -171,12 +180,25 @@ export function App() {
             mobilePanelOpen ? 'flex' : 'hidden md:flex'
           }`}
         >
-          {mode === 'explore' && <ExplorePanel />}
-          {mode === 'play' && <PlayPanel />}
-          {mode === 'lessons' && (
-            <LessonsPanel onLessonPartChallengeChange={handleLessonPartChallengeChange} />
-          )}
-          {mode === 'quiz' && <QuizPanel onQuizStateChange={handleQuizStateChange} />}
+          <Suspense
+            fallback={
+              <aside
+                aria-busy="true"
+                className="studio-panel flex w-full max-w-[360px] flex-col gap-3 rounded-2xl p-4"
+              >
+                <div className="studio-skeleton h-5 w-28" />
+                <div className="studio-skeleton h-4 w-full" />
+                <div className="studio-skeleton h-20 w-full" />
+              </aside>
+            }
+          >
+            {mode === 'explore' && <ExplorePanel />}
+            {mode === 'play' && <PlayPanel />}
+            {mode === 'lessons' && (
+              <LessonsPanel onLessonPartChallengeChange={handleLessonPartChallengeChange} />
+            )}
+            {mode === 'quiz' && <QuizPanel onQuizStateChange={handleQuizStateChange} />}
+          </Suspense>
         </div>
       </main>
     </div>
