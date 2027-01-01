@@ -130,15 +130,15 @@ export function createEffectChain(
   limiter.release.value = 0.08;
 
   // Clean room reverb (15–22% wet)
-  const clampedWet = Math.max(0.15, Math.min(0.22, profile.reverbMix));
+  const clampedWet = Math.max(0.16, Math.min(0.24, profile.reverbMix));
   const dryGain = ctx.createGain();
-  dryGain.gain.value = 1 - clampedWet * 0.4;
+  dryGain.gain.value = 1 - clampedWet * 0.35;
 
   const wetGain = ctx.createGain();
-  wetGain.gain.value = clampedWet * 0.85;
+  wetGain.gain.value = clampedWet;
 
   const convolver = ctx.createConvolver();
-  convolver.buffer = createWarmHallImpulse(ctx, 1.35, 2.9);
+  convolver.buffer = createWarmHallImpulse(ctx, 1.75, 2.2);
 
   const output = ctx.createGain();
   output.gain.value = Math.max(0, Math.min(0.9, masterGainValue * profile.gain));

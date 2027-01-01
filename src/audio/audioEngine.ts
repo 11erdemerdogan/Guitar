@@ -408,54 +408,68 @@ class HybridAudioEngine {
 
   /**
    * Plays a single phase-clean multi-sampled AudioBuffer per note.
-   * Velocity smoothly sculpts brightness, attack, and level without duplicating
-   * the same recording across parallel phase-shifting filters (which caused
-   * comb filtering, warble, and clipping on chords).
+   * Preserves the real recording's own natural sustain/decay (no double-exponential
+   * choking!) while letting note length breathe naturally — shorter & snappier
+   * on soft/high/fast plucks, fuller & longer on strong/bass/sustained notes.
    */
   private playDecodedSample(
     ctx: AudioContext,
-    _instrument: InstrumentDefinition,
+    instrument: InstrumentDefinition,
     buffer: AudioBuffer,
     midi: number,
     durationSec: number,
     velocity: number,
   ): void {
-    const chain = this.getChain(ctx, _instrument);
-    const rr = this.getNextRoundRobinVariant(_instrument.id, midi);
+    const chain = this.getChain(ctx, instrument);
+    const rr = this.getNextRoundRobinVariant(instrument.id, midi);
     const v = Math.max(0.08, Math.min(0.95, this.humanizeVelocity(velocity) * rr.gainMul));
     const now = ctx.currentTime;
 
-    // Natural frequency-dependent decay — bass rings longer, high notes decay faster
-    const pitchScale = Math.max(0.6, Math.min(1.4, Math.pow(2, (56 - midi) / 28)));
-    const rawDecay = durationSec * pitchScale;
-    const maxBufDur = Math.max(0.3, buffer.duration);
-    const decayDur = Math.max(0.3, Math.min(rawDecay, maxBufDur - 0.14, 4.5));
-    const releaseFadeSec = 0.14;
-    const totalDur = Math.min(maxBufDur, decayDur + releaseFadeSec);
-    const startOffset = Math.min(rr.startOffsetSec, Math.max(0, buffer.duration - 0.14));
+    const maxBufDur = Math.max(0.35, buffer.duration);
+    const startOffset = Math.min(rr.startOffsetSec, Math.max(0, maxBufDur - 0.2));
+    const availableDur = Math.max(0.25, maxBufDur - startOffset);
+
+    // Pitch-scaled natural length: low notes ring longer, high notes release sooner
+    const pitchScale = Math.max(0.55, Math.min(1.45, Math.pow(2, (58 - midi) / 26)));
+    // Velocity & subtle human articulation: soft notes breathe shorter, strong notes ring longer
+    const isLongVoice =
+      instrument.id === 'bass' ||
+      instrument.id === 'electric' ||
+      instrument.id === 'acoustic' ||
+      instrument.id === 'piano' ||
+      instrument.id === 'ney';
+    const articulation = (isLongVoice ? 0.92 : 0.72) + v * 0.45 + (Math.random() - 0.35) * 0.28;
+    const desiredDur = Math.max(
+      0.38,
+      Math.min(availableDur, durationSec * pitchScale * articulation),
+    );
+
+    // Smooth release tail only at the end — NEVER choke the real recording's natural decay early
+    const releaseSec = Math.min(0.45, Math.max(0.14, desiredDur * 0.24));
+    const holdEnd = Math.max(0.04, desiredDur - releaseSec);
+    const totalDur = Math.min(availableDur, desiredDur);
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     // Exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
     source.playbackRate.value = 1.0;
-    // Very subtle round-robin micro-variation so repeated notes sound natural yet in tune
+    // Very subtle round-robin micro-variation so repeated notes sound organic yet in tune
     source.detune.setValueAtTime(rr.detuneCents * 0.45, now);
 
-    // Single gentle velocity-sensitive lowpass filter (no parallel phase cancellation!)
+    // Single gentle velocity-sensitive lowpass filter (zero parallel phase cancellation!)
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    const baseCutoff = 1600 + v * 5800;
-    filter.frequency.setValueAtTime(Math.min(9500, baseCutoff * rr.filterMul), now);
+    const baseCutoff = 2200 + v * 6800;
+    filter.frequency.setValueAtTime(Math.min(11000, baseCutoff * rr.filterMul), now);
     filter.Q.setValueAtTime(0.55, now);
 
-    // Click-free smooth attack -> natural exponential decay -> clean release fade
+    // Click-free attack -> FULL natural hold (preserves real sample decay) -> smooth tail fade
     const gain = ctx.createGain();
-    const attackSec = 0.004 + (1 - v) * 0.012;
-    const peak = Math.max(0.001, v * 0.72);
-    const decayTarget = Math.max(0.0008, peak * 0.06);
+    const attackSec = 0.004 + (1 - v) * 0.01;
+    const peak = Math.max(0.001, v * 0.8);
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(peak, now + attackSec);
-    gain.gain.exponentialRampToValueAtTime(decayTarget, now + attackSec + decayDur);
+    gain.gain.setValueAtTime(peak, now + Math.max(attackSec + 0.01, holdEnd));
     gain.gain.exponentialRampToValueAtTime(0.0001, now + totalDur);
 
     source.connect(filter);
