@@ -106,6 +106,9 @@ export const useStudioStore = create<StudioState>()(
           hoveredPartId: null,
           lastPlayedNote: null,
           explodeAmount: 0,
+          activeChordId: null,
+          activeScale: null,
+          highlightMarkers: [],
         }),
       setMode: (mode) =>
         set((state) => ({

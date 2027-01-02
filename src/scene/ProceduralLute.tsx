@@ -154,15 +154,16 @@ export function ProceduralLute({
           <FresnelRimMaterial color="#fbbf24" power={3.2} intensity={0.48} />
         </mesh>
 
-        {/* Rounded rear ribbed bowl */}
+        {/* Rounded rear ribbed bowl oriented properly behind soundboard (-Z) */}
         <mesh
-          position={[isOud ? -1.25 : -1.35, 0, -instrument.bodyDepth * 0.42]}
-          scale={[isOud ? 1.08 : 0.92, isOud ? 0.98 : 0.68, 0.56]}
+          position={[isOud ? -1.28 : -1.35, 0, -instrument.bodyDepth * 0.44]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[isOud ? 1.06 : 0.92, 0.56, isOud ? 1.0 : 0.7]}
           castShadow
           receiveShadow
           {...makeHandlers('body')}
         >
-          <sphereGeometry args={[isOud ? 1.02 : 0.95, 32, 20, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5]} />
+          <sphereGeometry args={[isOud ? 1.0 : 0.94, 32, 20, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5]} />
           <meshStandardMaterial color={instrument.materials.bodySide} roughness={0.42} metalness={0.05} />
         </mesh>
       </group>

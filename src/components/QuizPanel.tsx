@@ -176,16 +176,39 @@ export function QuizPanel({ onQuizStateChange }: QuizPanelProps) {
     }
   };
 
+  const isGuitar =
+    instrument.id === 'acoustic' ||
+    instrument.id === 'classical' ||
+    instrument.id === 'electric' ||
+    instrument.id === 'bass';
+
+  useEffect(() => {
+    setQuizType(null);
+    setQuestions([]);
+    setSelectedAnswer(null);
+    setFinished(false);
+    setHighlightMarkers([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [instrumentId]);
+
   if (!quizType) {
-    const cards: Array<{ id: QuizType; icon: typeof Target }> = [
+    const allCards: Array<{ id: QuizType; icon: typeof Target }> = [
       { id: 'anatomy', icon: Target },
       { id: 'note', icon: Music },
       { id: 'chord', icon: Guitar },
       { id: 'ear', icon: Ear },
     ];
+    const cards = isGuitar ? allCards : allCards.filter((c) => c.id === 'anatomy');
     return (
       <aside className="pointer-events-auto studio-panel custom-scrollbar flex max-h-[calc(100vh-6rem)] w-full max-w-[330px] flex-col gap-3 overflow-y-auto rounded-2xl p-4">
         <h2 className="text-sm font-semibold text-white">{t.quiz.title}</h2>
+        {!isGuitar && (
+          <p className="rounded-xl bg-sky-500/10 px-3 py-2 text-[11px] leading-relaxed text-sky-200 ring-1 ring-sky-400/25">
+            {language === 'tr'
+              ? `${instrument.name.tr} için 3D parça bulma testi aktif. Gitar akor testleri yalnızca gitarlarda gösterilir.`
+              : `3D anatomy quiz is active for ${instrument.name.en}. Guitar chord quizzes appear only on guitars.`}
+          </p>
+        )}
         <div className="flex flex-col gap-2">
           {cards.map(({ id, icon: Icon }) => {
             const best = quizBestScores[id];

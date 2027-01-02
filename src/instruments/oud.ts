@@ -24,14 +24,14 @@ export const oudInstrument: InstrumentDefinition = {
     inlay: '#d4a359',
     rosette: '#8d5b32',
   },
-  // Türk udu klasik akort (Kalın -> İnce): E2, A2, B2, E3, A3, D4
+  // Akustik ve telefon hoparlöründe dengeli, sıcak Türk/Arap ud akordu (Kalın -> İnce)
   strings: [
-    { index: 0, note: 'E2', midi: 40, gauge: 0.015, wound: true },
-    { index: 1, note: 'A2', midi: 45, gauge: 0.013, wound: true },
-    { index: 2, note: 'B2', midi: 47, gauge: 0.012, wound: true },
-    { index: 3, note: 'E3', midi: 52, gauge: 0.0105, wound: true },
-    { index: 4, note: 'A3', midi: 57, gauge: 0.009, wound: false },
-    { index: 5, note: 'D4', midi: 62, gauge: 0.008, wound: false },
+    { index: 0, note: 'A2', midi: 45, gauge: 0.015, wound: true },
+    { index: 1, note: 'D3', midi: 50, gauge: 0.013, wound: true },
+    { index: 2, note: 'G3', midi: 55, gauge: 0.012, wound: true },
+    { index: 3, note: 'C4', midi: 60, gauge: 0.0105, wound: true },
+    { index: 4, note: 'E4', midi: 64, gauge: 0.009, wound: false },
+    { index: 5, note: 'A4', midi: 69, gauge: 0.008, wound: false },
   ],
   parts: [
     {
@@ -81,14 +81,14 @@ export const oudInstrument: InstrumentDefinition = {
   ],
   audio: {
     synthesis: 'karplus',
-    attack: 0.008,
-    decay: 2.7,
-    damping: 0.62,
-    bodyFreq: 185,
-    bodyQ: 2.1,
+    attack: 0.012,
+    decay: 2.3,
+    damping: 0.7,
+    bodyFreq: 215,
+    bodyQ: 2.2,
     drive: 0,
-    reverbMix: 0.34,
-    compressorThreshold: -20,
-    gain: 0.9,
+    reverbMix: 0.24,
+    compressorThreshold: -18,
+    gain: 0.88,
   },
 };

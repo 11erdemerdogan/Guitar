@@ -142,7 +142,7 @@ export function StagePiano({ instrument, onSelectPart, onNotePlay }: StageInstru
             <boxGeometry args={[keyW * 0.62, 0.16, 0.86]} />
             <meshStandardMaterial
               color={pressed ? '#00e653' : '#14171f'}
-              emissive={pressed ? '#d97706' : '#000000'}
+              emissive={pressed ? '#00e653' : '#000000'}
               emissiveIntensity={pressed ? 0.8 : 0}
               roughness={0.26}
               metalness={0.1}
@@ -215,7 +215,7 @@ export function StageNey({ instrument, onSelectPart, onNotePlay }: StageInstrume
           onSelectPart('mouthpiece');
         }}
       >
-        <cylinderGeometry args={[0.2, 0.14, 0.42, 24]} />
+        <cylinderGeometry args={[0.14, 0.2, 0.42, 24]} />
         <meshPhysicalMaterial color="#f5ebd8" roughness={0.22} clearcoat={0.85} />
       </mesh>
 
@@ -331,7 +331,7 @@ export function StageClarinet({ instrument, onSelectPart, onNotePlay }: StageIns
 
       {/* Tapered mouthpiece & silver ligature on right */}
       <mesh position={[2.46, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.075, 0.125, 0.56, 20]} />
+        <cylinderGeometry args={[0.125, 0.075, 0.56, 20]} />
         <meshPhysicalMaterial color="#111318" roughness={0.22} clearcoat={0.8} />
       </mesh>
 

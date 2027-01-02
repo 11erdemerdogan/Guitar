@@ -459,9 +459,10 @@ class HybridAudioEngine {
     // Single gentle velocity-sensitive lowpass filter (zero parallel phase cancellation!)
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    const baseCutoff = 2200 + v * 6800;
-    filter.frequency.setValueAtTime(Math.min(11000, baseCutoff * rr.filterMul), now);
-    filter.Q.setValueAtTime(0.55, now);
+    const isOud = instrument.id === 'oud';
+    const baseCutoff = isOud ? 1350 + v * 2800 : 2200 + v * 6800;
+    filter.frequency.setValueAtTime(Math.min(isOud ? 4400 : 11000, baseCutoff * rr.filterMul), now);
+    filter.Q.setValueAtTime(isOud ? 0.85 : 0.55, now);
 
     // Click-free attack -> FULL natural hold (preserves real sample decay) -> smooth tail fade
     const gain = ctx.createGain();
