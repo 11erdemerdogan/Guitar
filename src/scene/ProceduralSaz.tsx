@@ -206,9 +206,6 @@ export function ProceduralSaz({
     return list;
   }, [instrument, joinX]);
 
-  // Alternating mulberry & walnut wooden rib staves along the rounded rear bowl
-  const bowlRibs = useMemo(() => [-0.85, -0.56, -0.28, 0, 0.28, 0.56, 0.85], []);
-
   return (
     <group name="procedural-saz">
       {/* TEKNE (RIBBED BOWL) & GÖĞÜS KAPAĞI (SPRUCE SOUNDBOARD) */}
@@ -241,16 +238,16 @@ export function ProceduralSaz({
           <FresnelRimMaterial color="#fde68a" power={3.4} intensity={0.36} />
         </mesh>
 
-        {/* Deep rounded rear bowl (oriented properly along -Z) */}
+        {/* Smooth rounded walnut rear bowl (oriented properly along -Z) */}
         <mesh
           position={[-1.42, 0, -0.14]}
           rotation={[Math.PI / 2, 0, 0]}
-          scale={[1.0, 0.58, 0.72]}
+          scale={[0.94, 0.56, 0.68]}
           castShadow
           receiveShadow
           {...makeHandlers('body')}
         >
-          <sphereGeometry args={[0.98, 36, 22, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5]} />
+          <sphereGeometry args={[0.96, 36, 22, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5]} />
           <meshPhysicalMaterial
             color="#5c3317"
             roughness={0.4}
@@ -259,24 +256,6 @@ export function ProceduralSaz({
             clearcoatRoughness={0.24}
           />
         </mesh>
-
-        {/* Alternating light/dark carved stave ribs across the bowl silhouette */}
-        {bowlRibs.map((ry, i) => (
-          <mesh
-            key={i}
-            position={[-1.42, ry * 0.62, -0.16]}
-            rotation={[Math.PI / 2, 0, 0]}
-            scale={[0.98, 0.59, 0.11]}
-            raycast={() => null}
-          >
-            <torusGeometry args={[0.98, 0.06, 8, 36, Math.PI]} />
-            <meshStandardMaterial
-              color={i % 2 === 0 ? '#8c5527' : '#3a1d0c'}
-              roughness={0.46}
-              metalness={0.04}
-            />
-          </mesh>
-        ))}
 
         {/* Small decorative lower-bout rosette / sound port */}
         <mesh position={[-1.06, 0.24, 0.056]}>
