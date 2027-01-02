@@ -498,6 +498,51 @@ class HybridAudioEngine {
       return;
     }
 
+    const isSaz = instrument.id === 'saz';
+
+    if (isSaz) {
+      // Authentic double-course Turkish Bağlama (Saz):
+      // Crisp bright steel-string tezene snap swept 5ms apart with micro-detune shimmer.
+      const courses = [
+        { delaySec: 0, detune: -4.2, amp: 0.46 },
+        { delaySec: 0.005, detune: 4.2, amp: 0.36 },
+      ];
+      for (const c of courses) {
+        const t0 = now + c.delaySec;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.playbackRate.value = 1.0;
+        src.detune.setValueAtTime(rr.detuneCents * 0.4 + c.detune, t0);
+
+        const presence = ctx.createBiquadFilter();
+        presence.type = 'peaking';
+        presence.frequency.setValueAtTime(2450, t0);
+        presence.Q.setValueAtTime(1.5, t0);
+        presence.gain.setValueAtTime(2.6, t0);
+
+        const lpf = ctx.createBiquadFilter();
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(Math.min(10500, 4600 + v * 4800), t0);
+        lpf.Q.setValueAtTime(0.65, t0);
+
+        const g = ctx.createGain();
+        const atk = 0.002 + (1 - v) * 0.004;
+        const peak = Math.max(0.001, v * c.amp);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak, t0 + atk);
+        g.gain.setValueAtTime(peak, t0 + Math.max(atk + 0.015, holdEnd));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + totalDur);
+
+        src.connect(presence);
+        presence.connect(lpf);
+        lpf.connect(g);
+        g.connect(chain.input);
+        src.start(t0, startOffset);
+        src.stop(t0 + totalDur + 0.05);
+      }
+      return;
+    }
+
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     // Exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)

@@ -14,6 +14,7 @@ import { CHORDS, getChordFretsForStringCount } from '../theory/chords';
 import { getScalePositions } from '../theory/scales';
 import { ProceduralGuitar } from './ProceduralGuitar';
 import { ProceduralLute } from './ProceduralLute';
+import { ProceduralSaz } from './ProceduralSaz';
 import { StageClarinet, StageNey, StagePiano } from './StageKeyboardAndWinds';
 import { StringsLayer } from './StringsLayer';
 import { StageCaustics } from './StageCaustics';
@@ -306,7 +307,23 @@ export function GuitarScene({ quizHighlightPartId, onAnatomyPartClick }: GuitarS
             />
           ) : (
             <>
-              {instrument.bodyStyle === 'saz' || instrument.bodyStyle === 'oud' ? (
+              {instrument.bodyStyle === 'saz' ? (
+                <ProceduralSaz
+                  instrument={instrument}
+                  explodeAmount={explodeAmount}
+                  selectedPartId={mode === 'quiz' ? null : selectedPartId}
+                  hoveredPartId={hoveredPartId}
+                  highlightPartId={quizHighlightPartId}
+                  onSelectPart={(partId) => {
+                    if (onAnatomyPartClick) {
+                      onAnatomyPartClick(partId);
+                      return;
+                    }
+                    setSelectedPartId(partId);
+                  }}
+                  onHoverPart={setHoveredPartId}
+                />
+              ) : instrument.bodyStyle === 'oud' ? (
                 <ProceduralLute
                   instrument={instrument}
                   explodeAmount={explodeAmount}
