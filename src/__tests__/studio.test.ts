@@ -241,3 +241,31 @@ describe('Physical Modeling Fallback & Natural Noises (Steps 6 & 10)', () => {
   });
 });
 
+import { OTHER_INSTRUMENT_IDS, getLessonsForOtherInstrument } from '../lessons/otherInstruments';
+
+describe('8-Chapter Non-Guitar Journeys (Saz, Ud, Piano, Ney, Clarinet)', () => {
+  it('provides exactly 8 ordered lessons with valid MIDI notes and quizzes for each instrument', () => {
+    const seenIds = new Set<string>();
+    for (const id of OTHER_INSTRUMENT_IDS) {
+      const list = getLessonsForOtherInstrument(id);
+      expect(list.length).toBe(8);
+      list.forEach((lesson, idx) => {
+        expect(seenIds.has(lesson.id)).toBe(false);
+        seenIds.add(lesson.id);
+        expect(lesson.order).toBe(idx + 1);
+        expect(lesson.demoNotes.length).toBeGreaterThan(0);
+        for (const n of lesson.demoNotes) {
+          expect(n.midi).toBeGreaterThanOrEqual(24);
+          expect(n.midi).toBeLessThanOrEqual(96);
+          expect(n.durationSec).toBeGreaterThan(0);
+        }
+        if (lesson.quiz) {
+          expect(lesson.quiz.correctIndex).toBeGreaterThanOrEqual(0);
+          expect(lesson.quiz.correctIndex).toBeLessThan(lesson.quiz.options.tr.length);
+          expect(lesson.quiz.options.tr.length).toBe(lesson.quiz.options.en.length);
+        }
+      });
+    }
+  });
+});
+
