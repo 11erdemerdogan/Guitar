@@ -269,3 +269,23 @@ describe('8-Chapter Non-Guitar Journeys (Saz, Ud, Piano, Ney, Clarinet)', () => 
   });
 });
 
+import { parseNoteText } from '../theory/noteParser';
+
+describe('Zero-AI Note Parser', () => {
+  it('parses Turkish solfege, English letters, accidentals, octaves, rests, and hold suffix', () => {
+    const tokens = parseNoteText('La Sib Do# Re~ - E4 G4~', 4);
+    expect(tokens.length).toBe(7);
+    expect(tokens[0]).toMatchObject({ midi: 69, isRest: false, beats: 1 });
+    expect(tokens[1]).toMatchObject({ midi: 70, isRest: false });
+    expect(tokens[2]).toMatchObject({ midi: 61, isRest: false });
+    expect(tokens[3]).toMatchObject({ midi: 62, beats: 2 });
+    expect(tokens[4]).toMatchObject({ isRest: true, midi: null });
+    expect(tokens[5]).toMatchObject({ midi: 64, beats: 1 });
+    expect(tokens[6]).toMatchObject({ midi: 67, beats: 2 });
+  });
+
+  it('ignores junk text cleanly without throwing', () => {
+    expect(parseNoteText('hello 999 !!! Do,,, Re', 4).map((t) => t.midi)).toEqual([60, 62]);
+  });
+});
+

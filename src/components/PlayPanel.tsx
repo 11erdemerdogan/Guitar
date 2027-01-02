@@ -12,6 +12,7 @@ import { SCALES, getScalePositions } from '../theory/scales';
 import { NOTE_LETTERS, formatNoteName, formatPitchClass, midiToFrequency } from '../theory/notes';
 import { audioEngine } from '../audio/audioEngine';
 import { haptic } from '../utils/haptics';
+import { NotePlayerPanel } from './NotePlayerPanel';
 
 const PIANO_CHORDS = [
   { id: 'C', label: 'C (Do Majör)', midis: [60, 64, 67] },
@@ -113,6 +114,7 @@ export function PlayPanel() {
             </button>
           ))}
         </div>
+        <NotePlayerPanel instrument={instrument} language={language} />
       </aside>
     );
   }
@@ -152,6 +154,7 @@ export function PlayPanel() {
           <Play className="h-3.5 w-3.5" aria-hidden="true" />
           {language === 'tr' ? 'Diziyi Baştan Sona Çal' : 'Play Full Scale'}
         </button>
+        <NotePlayerPanel instrument={instrument} language={language} />
       </aside>
     );
   }
@@ -207,6 +210,7 @@ export function PlayPanel() {
             ))}
           </div>
         </div>
+        <NotePlayerPanel instrument={instrument} language={language} />
       </aside>
     );
   }
@@ -393,6 +397,7 @@ export function PlayPanel() {
           </button>
         </div>
       )}
+      <NotePlayerPanel instrument={instrument} language={language} />
     </aside>
   );
 }
