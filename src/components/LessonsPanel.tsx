@@ -28,6 +28,8 @@ import { LessonBottomBar } from './LessonBottomBar';
 import { OneMinuteTimer } from './OneMinuteTimer';
 import { Lesson1Studio } from './lesson1/Lesson1Studio';
 import { FirstChapterJourney } from './journey/FirstChapterJourney';
+import { OtherInstrumentLessons } from './OtherInstrumentLessons';
+import { isOtherInstrument } from '../lessons/otherInstruments';
 
 type LevelFilter = 'all' | LessonLevel;
 type StepTab = 'learn' | 'theory' | 'quiz';
@@ -288,7 +290,12 @@ export function LessonsPanel({ onLessonPartChallengeChange }: LessonsPanelProps)
     return t.lessons.levelAdvanced;
   };
 
-  // ── GUIDED ZERO-TO-MASTER JOURNEY (DEFAULT) ────────────────────────────
+  // ── DEDICATED LESSONS FOR SAZ, OUD, PIANO, NEY, CLARINET ───────────────
+  if (isOtherInstrument(instrumentId)) {
+    return <OtherInstrumentLessons instrumentId={instrumentId} />;
+  }
+
+  // ── GUIDED ZERO-TO-MASTER JOURNEY (GUITAR DEFAULT) ─────────────────────
   if (showJourney) {
     return (
       <FirstChapterJourney
