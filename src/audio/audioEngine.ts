@@ -502,10 +502,10 @@ class HybridAudioEngine {
 
     if (isSaz) {
       // Authentic double-course Turkish Bağlama (Saz):
-      // Crisp bright steel-string tezene snap swept 5ms apart with micro-detune shimmer.
+      // Bright steel-string acoustic foundation swept 4.5ms apart with warm mulberry-bowl body.
       const courses = [
-        { delaySec: 0, detune: -4.2, amp: 0.46 },
-        { delaySec: 0.005, detune: 4.2, amp: 0.36 },
+        { delaySec: 0, detune: -4.0, amp: 0.45 },
+        { delaySec: 0.0045, detune: 4.0, amp: 0.37 },
       ];
       for (const c of courses) {
         const t0 = now + c.delaySec;
@@ -514,26 +514,33 @@ class HybridAudioEngine {
         src.playbackRate.value = 1.0;
         src.detune.setValueAtTime(rr.detuneCents * 0.4 + c.detune, t0);
 
+        const bowl = ctx.createBiquadFilter();
+        bowl.type = 'peaking';
+        bowl.frequency.setValueAtTime(330, t0);
+        bowl.Q.setValueAtTime(1.7, t0);
+        bowl.gain.setValueAtTime(2.0, t0);
+
         const presence = ctx.createBiquadFilter();
         presence.type = 'peaking';
-        presence.frequency.setValueAtTime(2450, t0);
-        presence.Q.setValueAtTime(1.5, t0);
-        presence.gain.setValueAtTime(2.6, t0);
+        presence.frequency.setValueAtTime(2750, t0);
+        presence.Q.setValueAtTime(1.3, t0);
+        presence.gain.setValueAtTime(1.2, t0);
 
         const lpf = ctx.createBiquadFilter();
         lpf.type = 'lowpass';
-        lpf.frequency.setValueAtTime(Math.min(10500, 4600 + v * 4800), t0);
-        lpf.Q.setValueAtTime(0.65, t0);
+        lpf.frequency.setValueAtTime(Math.min(7600, 3600 + v * 3600), t0);
+        lpf.Q.setValueAtTime(0.6, t0);
 
         const g = ctx.createGain();
-        const atk = 0.002 + (1 - v) * 0.004;
+        const atk = 0.003 + (1 - v) * 0.005;
         const peak = Math.max(0.001, v * c.amp);
         g.gain.setValueAtTime(0.0001, t0);
         g.gain.linearRampToValueAtTime(peak, t0 + atk);
-        g.gain.setValueAtTime(peak, t0 + Math.max(atk + 0.015, holdEnd));
+        g.gain.setValueAtTime(peak, t0 + Math.max(atk + 0.02, holdEnd));
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + totalDur);
 
-        src.connect(presence);
+        src.connect(bowl);
+        bowl.connect(presence);
         presence.connect(lpf);
         lpf.connect(g);
         g.connect(chain.input);

@@ -15,7 +15,7 @@ const FLUID_SOUND_MAP: Record<InstrumentId, string> = {
   piano: 'bright_acoustic_piano',
   clarinet: 'clarinet',
   ney: 'shakuhachi',
-  saz: 'shamisen',
+  saz: 'acoustic_guitar_steel',
   oud: 'acoustic_guitar_nylon',
 };
 
