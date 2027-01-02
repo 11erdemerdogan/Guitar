@@ -449,6 +449,55 @@ class HybridAudioEngine {
     const holdEnd = Math.max(0.04, desiredDur - releaseSec);
     const totalDur = Math.min(availableDur, desiredDur);
 
+    const isOud = instrument.id === 'oud';
+
+    if (isOud) {
+      // Authentic double-course (çift tel) Turkish/Arabic Oud:
+      // Two micro-detuned strings swept ~7ms apart by the risha create a lush
+      // woody chorus bloom without phase cancellation.
+      const courses = [
+        { delaySec: 0, detune: -3.8, amp: 0.48 },
+        { delaySec: 0.007, detune: 3.8, amp: 0.38 },
+      ];
+      for (const c of courses) {
+        const t0 = now + c.delaySec;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.playbackRate.value = 1.0;
+        src.detune.setValueAtTime(rr.detuneCents * 0.4 + c.detune, t0);
+
+        // Flexible risha attack -> warm cedar/pear-bowl wooden decay sweep
+        const lpf = ctx.createBiquadFilter();
+        lpf.type = 'lowpass';
+        lpf.frequency.setValueAtTime(2400 + v * 1900, t0);
+        lpf.frequency.exponentialRampToValueAtTime(1150 + v * 650, t0 + Math.max(0.35, totalDur * 0.85));
+        lpf.Q.setValueAtTime(1.1, t0);
+
+        // Hollow wooden bowl body bump (~235 Hz)
+        const bowl = ctx.createBiquadFilter();
+        bowl.type = 'peaking';
+        bowl.frequency.setValueAtTime(235, t0);
+        bowl.Q.setValueAtTime(1.8, t0);
+        bowl.gain.setValueAtTime(3.2, t0);
+
+        const g = ctx.createGain();
+        const atk = 0.008 + (1 - v) * 0.008;
+        const peak = Math.max(0.001, v * c.amp);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak, t0 + atk);
+        g.gain.setValueAtTime(peak, t0 + Math.max(atk + 0.02, holdEnd));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + totalDur);
+
+        src.connect(bowl);
+        bowl.connect(lpf);
+        lpf.connect(g);
+        g.connect(chain.input);
+        src.start(t0, startOffset);
+        src.stop(t0 + totalDur + 0.05);
+      }
+      return;
+    }
+
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     // Exact per-note recording -> playbackRate strictly 1.0 (zero pitch-shifting!)
@@ -459,10 +508,9 @@ class HybridAudioEngine {
     // Single gentle velocity-sensitive lowpass filter (zero parallel phase cancellation!)
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    const isOud = instrument.id === 'oud';
-    const baseCutoff = isOud ? 1350 + v * 2800 : 2200 + v * 6800;
-    filter.frequency.setValueAtTime(Math.min(isOud ? 4400 : 11000, baseCutoff * rr.filterMul), now);
-    filter.Q.setValueAtTime(isOud ? 0.85 : 0.55, now);
+    const baseCutoff = 2200 + v * 6800;
+    filter.frequency.setValueAtTime(Math.min(11000, baseCutoff * rr.filterMul), now);
+    filter.Q.setValueAtTime(0.55, now);
 
     // Click-free attack -> FULL natural hold (preserves real sample decay) -> smooth tail fade
     const gain = ctx.createGain();
